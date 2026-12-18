@@ -28,7 +28,7 @@ To prepare a GitHub release:
 3. GitHub Actions installs the SDK and MAUI Windows workload, publishes the tagged source, and creates a draft release with generated notes, the ZIP, and a `.sha256` checksum. The tag also determines the application's assembly and file versions.
 4. Review the workflow run, test the downloaded ZIP, edit the draft release notes, and publish the draft on GitHub when ready. The workflow does not publish the release automatically.
 
-The workflow requires GitHub Actions to be enabled and permission for its `GITHUB_TOKEN` to write repository contents. It can also be started from **Actions > Windows release > Run workflow** by selecting an existing release tag. It does not overwrite existing releases: if a release for the tag already exists, manage it in GitHub before retrying. Workflow artifacts are also available from the Actions run, subject to GitHub's retention policy.
+The workflow requires GitHub Actions to be enabled and permission for its `GITHUB_TOKEN` to write repository contents. To retry using the current workflow without moving an existing tag, open **Actions > Windows release > Run workflow**, select the default branch, and enter the existing tag in the **Existing release tag** field. The workflow checks out and builds that tag. It does not overwrite existing releases: if a release for the tag already exists, manage it in GitHub before retrying. Workflow artifacts are also available from the Actions run, subject to GitHub's retention policy.
 
 To publish a local self-contained build from the solution directory:
 

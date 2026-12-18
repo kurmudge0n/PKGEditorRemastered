@@ -5,12 +5,17 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v1.0.0)
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -21,16 +26,16 @@ jobs:
         id: version
         shell: pwsh
         env:
-          REF_TYPE: ${{ github.ref_type }}
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
-          if ($env:REF_TYPE -ne 'tag' -or $env:TAG_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
-            throw 'Select a release tag in the form vMAJOR.MINOR.PATCH, for example v1.2.3.';
+          if ($env:TAG_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw 'Specify a release tag in the form vMAJOR.MINOR.PATCH, for example v1.2.3.';
           }
 
           [string]$version = $env:TAG_NAME.Substring(1);
+          [string[]]$components = $version.Split('.');
 
-          foreach ([string]$component in $version.Split('.')) {
+          foreach ($component in $components) {
             [uint32]$number = 0;
 
             if (-not [uint32]::TryParse($component, [ref]$number) -or $number -gt 65534) {
@@ -39,9 +44,12 @@ jobs:
           }
 
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append;
+          "tag=$($env:TAG_NAME)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append;
 
       - name: Check out tagged source
         uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
 
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
@@ -71,7 +79,7 @@ jobs:
         id: package
         shell: pwsh
         env:
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ steps.version.outputs.tag }}
           PUBLISH_DIR: ${{ runner.temp }}\pkg-editor-publish
           OUTPUT_DIR: ${{ runner.temp }}
         run: |
@@ -98,7 +106,7 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PKGEditorRemastered-${{ github.ref_name }}-win-x64
+          name: PKGEditorRemastered-${{ steps.version.outputs.tag }}-win-x64
           path: |
             ${{ steps.package.outputs.archive }}
             ${{ steps.package.outputs.checksum }}
@@ -107,7 +115,7 @@ jobs:
       - name: Create draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ steps.version.outputs.tag }}
           ARCHIVE: ${{ steps.package.outputs.archive }}
           CHECKSUM: ${{ steps.package.outputs.checksum }}
         run: gh release create "$env:TAG_NAME" "$env:ARCHIVE" "$env:CHECKSUM" --verify-tag --draft --generate-notes --title "PKG Editor Remastered $env:TAG_NAME"
