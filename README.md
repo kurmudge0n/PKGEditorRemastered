@@ -2,6 +2,32 @@
 
 PKG Editor Remastered is a Windows desktop application for inspecting and working with PS4 PKG packages, PFS images, GP4 projects, and SFO metadata. It combines the editor and its format-handling code in a single .NET MAUI application.
 
+## Screenshots
+
+### Package information and headers
+
+| Dark mode | Light mode |
+|---|---|
+| ![PKG package information, artwork, and header details in dark mode](docs/screenshots/package-info.png) | ![PKG package information, artwork, and header details in light mode](docs/screenshots/package-info-light.png) |
+
+The package view combines copyable package information, artwork, package and PFS header trees, and document tabs for entries, files, SFO metadata, and digest validation.
+
+### GP4 project editor
+
+| Dark mode | Light mode |
+|---|---|
+| ![GP4 project editor in dark mode](docs/screenshots/gp4-editor.png) | ![GP4 project editor in light mode](docs/screenshots/gp4-editor-light.png) |
+
+The GP4 editor provides package metadata and an independently scrolling project-file browser with directory navigation and file editing controls.
+
+### Merge PKG parts
+
+| Dark mode | Light mode |
+|---|---|
+| ![Merge PKG parts tool in dark mode](docs/screenshots/merge-pkg-parts.png) | ![Merge PKG parts tool in light mode](docs/screenshots/merge-pkg-parts-light.png) |
+
+The Merge PKG Parts tool discovers and combines numbered package parts, with an editable destination and progress reporting.
+
 ## Requirements and dependencies
 
 - **Runtime:** 64-bit Windows 10 version 2004 (build 19041) or later. The project targets `win-x64` and is configured as an unpackaged Windows application. Deployment prerequisites depend on how the application is published.
