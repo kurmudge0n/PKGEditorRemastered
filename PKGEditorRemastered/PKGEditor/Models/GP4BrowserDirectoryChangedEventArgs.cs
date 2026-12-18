@@ -1,0 +1,17 @@
+using PKGEditorRemastered.GP4.Models;
+
+namespace PKGEditorRemastered.PKGEditor.Models;
+
+/// <summary>Reports navigation to a directory or Image0.</summary>
+/// <param name="directory">Current Directory Or Root</param>
+public sealed class GP4BrowserDirectoryChangedEventArgs(DirectoryModel? directory) : EventArgs
+{
+
+    #region Properties
+
+    /// <summary>Current directory, or null for Image0.</summary>
+    public DirectoryModel? Directory { get; } = directory;
+
+    #endregion Properties
+
+}

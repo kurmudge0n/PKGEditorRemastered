@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:PKGEditorRemastered.PKGEditor.Views.GP4Editor"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.GP4Editor.GP4EditorView"
+>
+    <Grid x:Name="EditorPanel" RowDefinitions="Auto,*" RowSpacing="3" IsEnabled="False">
+        <Border Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1" Padding="8">
+            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+                <Label Text="Content ID" VerticalOptions="Center" />
+                <Entry x:Name="ContentEntry" Grid.Column="1" HeightRequest="32" TextChanged="OnDraftChanged" ToolTipProperties.Text="The package content ID must contain 36 characters." />
+                <Label Grid.Column="2" Text="Package type" VerticalOptions="Center" />
+                <Picker x:Name="TypePicker" Grid.Column="3" Margin="0,4" HeightRequest="32" SelectedIndexChanged="OnDraftChanged" ToolTipProperties.Text="Choose the package type." />
+                <Label Grid.Row="1" Text="Passcode" VerticalOptions="Center" />
+                <Entry x:Name="PasscodeEntry" Grid.Row="1" Grid.Column="1" HeightRequest="32" TextChanged="OnDraftChanged" ToolTipProperties.Text="The package passcode must contain 32 characters." />
+                <Label Grid.Row="1" Grid.Column="2" Text="Volume timestamp" VerticalOptions="Center" />
+                <Entry x:Name="VolumeEntry" Grid.Row="1" Grid.Column="3" HeightRequest="32" TextChanged="OnDraftChanged" ToolTipProperties.Text="UTC timestamp in yyyy-MM-dd HH:mm:ss format." />
+                <Label Grid.Row="2" Text="Entitlement key" VerticalOptions="Center" ToolTipProperties.Text="The entitlement key contains 32 hexadecimal characters." />
+                <Entry x:Name="EntitlementEntry" Grid.Row="2" Grid.Column="1" HeightRequest="32" TextChanged="OnDraftChanged" ToolTipProperties.Text="A 32-character hexadecimal key is required for additional-content packages." />
+                <Label Grid.Row="2" Grid.Column="2" Text="Creation date mode" VerticalOptions="Center" />
+                <Picker x:Name="CreationModePicker" Grid.Row="2" Grid.Column="3" Margin="0,4" HeightRequest="32" SelectedIndexChanged="OnDraftChanged" ToolTipProperties.Text="Use the build date or a fixed creation date, with or without time." />
+                <Label Grid.Row="3" Text="Volume type" VerticalOptions="Center" />
+                <Entry x:Name="VolumeTypeEntry" Grid.Row="3" Grid.Column="1" HeightRequest="32" IsReadOnly="True" ToolTipProperties.Text="The GP4 volume type corresponding to the package type." />
+                <Label Grid.Row="3" Grid.Column="2" Text="Creation date" VerticalOptions="Center" />
+                <Grid Grid.Row="3" Grid.Column="3">
+                    <Entry x:Name="CreationEntry" HeightRequest="32" TextChanged="OnDraftChanged" ToolTipProperties.Text="For fixed dates, enter UTC yyyy-MM-dd or yyyy-MM-dd HH:mm:ss." />
+                    <BoxView x:Name="CreationDateDisabledOverlay" Color="Transparent" IsVisible="False" ToolTipProperties.Text="The creation date is determined at build time in this mode. Select a fixed date mode to enter a date." />
+                </Grid>
+                <Button Grid.Row="4" Grid.ColumnSpan="4" Margin="0,8,0,2"  Padding="12,4" Text="Apply Edits" HorizontalOptions="Start" Clicked="OnApplyClicked" ToolTipProperties.Text="Apply the edited project fields." />
+            </Grid>
+        </Border>
+        <Border Grid.Row="1" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1"
+            BackgroundColor="{AppThemeBinding Light=#E2EDF7, Dark=#252D36}" Padding="4" Margin="0,2,0,0">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="2">
+                <Label Text="Project files" FontSize="16" FontAttributes="Bold" Margin="5,0,0,0"/>
+                <local:GP4BrowserView x:Name="ProjectBrowser" Grid.Row="1" />
+                <Grid Grid.Row="2" Margin="4,0,4,4" ColumnDefinitions="Auto,120,*,Auto" ColumnSpacing="8">
+                    <Label Text="Tree width" VerticalOptions="Center" />
+                    <Slider x:Name="TreeWidthSlider" Grid.Column="1" Minimum="140" Maximum="500" Value="220"
+                        VerticalOptions="Center" SemanticProperties.Description="Tree width" />
+                    <Label x:Name="StatusLabel" Grid.Column="2" HorizontalTextAlignment="End" VerticalOptions="Center"
+                        TextColor="{AppThemeBinding Light=#B00020, Dark=#FFB4AB}" LineBreakMode="WordWrap" />
+                    <ActivityIndicator x:Name="ImportBusyIndicator" Grid.Column="3" IsRunning="False" IsVisible="False" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

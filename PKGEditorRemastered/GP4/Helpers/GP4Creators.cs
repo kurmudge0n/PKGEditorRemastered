@@ -1,0 +1,407 @@
+using PKGEditorRemastered.GP4.Enums;
+using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers.Cryptography;
+using PKGEditorRemastered.PFS.Helpers;
+using PKGEditorRemastered.PFS.Readers;
+using PKGEditorRemastered.PKG.Enums;
+using PKGEditorRemastered.PKG.Helpers;
+using PKGEditorRemastered.PKG.Models;
+using PKGEditorRemastered.RIF;
+using PKGEditorRemastered.SFO;
+using PKGEditorRemastered.SFO.Models;
+using System.IO.MemoryMappedFiles;
+using PKGData = PKGEditorRemastered.PKG.PKG;
+
+namespace PKGEditorRemastered.GP4.Helpers;
+
+/// <summary>
+/// Contains functionality to create a GP4 from a PKG.
+/// </summary>
+public static class GP4Creators
+{
+
+    #region Properties
+
+    /// <summary>
+    /// Gets or sets the generated entry identifiers.
+    /// </summary>
+    /// <value>The entry identifiers generated for the PKG.</value>
+    public static ENTRY_ID[] GeneratedEntries { get; set; } =
+    [
+        ENTRY_ID.Digests,
+        ENTRY_ID.EntryKeys,
+        ENTRY_ID.ImageKey,
+        ENTRY_ID.GeneralDigests,
+        ENTRY_ID.Metas,
+        ENTRY_ID.EntryNames,
+        ENTRY_ID.LicenseDAT,
+        ENTRY_ID.LicenseInfo,
+        ENTRY_ID.PSReservedDAT,
+        ENTRY_ID.PlayGoChunkDAT,
+        ENTRY_ID.PlayGoChunkSHA,
+        ENTRY_ID.PlayGoManifestXML,
+    ];
+
+    #endregion Properties
+
+    #region Public Methods
+
+    /// <summary>
+    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// </summary>
+    /// <param name="outputDir">Output Dir</param>
+    /// <param name="pkgFile">PKG File</param>
+    /// <param name="passcode">Passcode</param>
+    public static void CreateProjectFromPKG(
+        string outputDir,
+        MemoryMappedFile pkgFile,
+        string? passcode = null
+    )
+    {
+        CreateProjectFromPKG(outputDir, pkgFile, passcode, null);
+    }
+
+    /// <summary>
+    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// </summary>
+    /// <param name="outputDir">Output Dir</param>
+    /// <param name="pkgFile">PKG File</param>
+    /// <param name="passcode">Passcode</param>
+    /// <param name="progress">Progress</param>
+    /// <param name="projectPath">Optional Project File Path</param>
+    /// <param name="EKPFSKey">Optional EKPFS Key</param>
+    /// <param name="dataKey">Optional XTS Data Key</param>
+    /// <param name="tweakKey">Optional XTS Tweak Key</param>
+    public static void CreateProjectFromPKG(
+        string outputDir,
+        MemoryMappedFile pkgFile,
+        string? passcode,
+        IProgress<(int Completed, int Total, string Message)>? progress,
+        string? projectPath = null,
+        byte[]? ekpfsKey = null,
+        byte[]? dataKey = null,
+        byte[]? tweakKey = null
+    )
+    {
+        int count = 0;
+
+        Directory.CreateDirectory(outputDir);
+
+        PKGData pkg;
+
+        using (MemoryMappedViewStream f = pkgFile.CreateViewStream(0, 0, MemoryMappedFileAccess.Read))
+        {
+            pkg = new PKGReader(f).ReadPKG();
+        }
+
+        int total = pkg.Metas.Metas.Count(
+            meta => !GeneratedEntries.Contains(meta.ID) && EntryNames.IDToName.ContainsKey(meta.ID)
+        );
+
+        progress?.Report((count, 0, "Counting package files..."));
+
+        passcode ??= "00000000000000000000000000000000";
+
+        if (
+            passcode.Length != 32
+            || passcode.Any(character => character > 127)
+            || ekpfsKey is { Length: not 32 }
+            || dataKey is { Length: not 16 }
+            || tweakKey is { Length: not 16 }
+            || (dataKey is null) != (tweakKey is null)
+            || (
+                ekpfsKey is not null
+                && dataKey is not null
+            )
+        )
+        {
+            throw new ArgumentException(
+                "Supply a 32-character ASCII passcode, a 32-byte EKPFS key, or both 16-byte XTS keys."
+            );
+        }
+
+        byte[]? ekpfs = ekpfsKey;
+
+        if (ekpfs is null && dataKey is null)
+        {
+            ekpfs = pkg.CheckPasscode(passcode)
+                ? Crypto.ComputeKeys(pkg.Header.content_id, passcode, 1)
+                : pkg.GetEKPFS();
+        }
+
+        using MemoryMappedViewAccessor pfsAccessor = pkgFile.CreateViewAccessor(
+            (long)pkg.Header.PFS_image_offset,
+            (long)pkg.Header.PFS_image_size,
+            MemoryMappedFileAccess.Read
+        );
+
+        PFSReader outerReader = new(pfsAccessor, pkg.Header.PFS_flags, ekpfs, tweakKey, dataKey);
+
+        PFSReaderFile innerFile = outerReader.GetFile("pfs_image.dat")
+            ?? throw new InvalidDataException("The outer PFS image does not contain pfs_image.dat.");
+
+        PFSReader inner = new(new PFSCReader(innerFile.GetView()));
+        PFSReaderDir rootDirectory = inner.GetURoot();
+
+        total += rootDirectory.GetAllFiles().Count();
+
+        progress?.Report((count, total, "Extracting package files..."));
+
+        // Initialize project parameters
+        GP4Project project = GP4Project.Create(ContentTypeToVolumeType(pkg.Header.content_type));
+
+        project.Volume.Package.Passcode = passcode;
+
+        project.Volume.Package.ContentID = pkg.Header.content_id;
+
+        project.Volume.Package.ApplicationType = project.Volume.Type == VOLUME_TYPE.PKGPS4App
+            ? "full"
+            : null;
+
+        project.Volume.Package.StorageType = project.Volume.Type == VOLUME_TYPE.PKGPS4App
+            ? "digital50"
+            : null;
+
+        if (pkg.Header.content_type == CONTENT_TYPE.AC || pkg.Header.content_type == CONTENT_TYPE.AL)
+        {
+            LicenseDat license = pkg.LicenseDat
+                ?? throw new InvalidDataException("The package license could not be read.");
+
+            license.DecryptSecretWithDebugKey();
+
+            byte[] entitlementKey = new byte[16];
+
+            Buffer.BlockCopy(license.Secret, 0x70, entitlementKey, 0, 16);
+            license.EncryptSecretWithDebugKey();
+
+            project.Volume.Package.EntitlementKey = Convert.ToHexString(entitlementKey);
+        }
+
+        // Extract entry filesystem
+        string sysDir = Path.Combine(outputDir, "sce_sys");
+        DirectoryModel sysProjectDir = project.AddDirectory(null, "sce_sys");
+
+        Directory.CreateDirectory(sysDir);
+
+        foreach (MetaEntryModel meta in pkg.Metas.Metas)
+        {
+            // Skip entries that are auto-generated or that we don't know the filenames for
+            if (GeneratedEntries.Contains(meta.ID))
+            {
+                continue;
+            }
+
+            if (!EntryNames.IDToName.ContainsKey(meta.ID))
+            {
+                continue;
+            }
+
+            string entryName = EntryNames.IDToName[meta.ID];
+            string filename = Path.Combine(sysDir, entryName);
+
+            // Create directories for entries within directories
+            if (entryName.Contains('/'))
+            {
+                string entryDir = entryName[..entryName.LastIndexOf('/')];
+
+                Directory.CreateDirectory(Path.Combine(sysDir, entryDir));
+
+                DirectoryModel currentDirectory = sysProjectDir;
+
+                foreach (string breadcrumb in entryDir.Split('/'))
+                {
+                    currentDirectory = project.AddDirectory(currentDirectory, breadcrumb);
+                }
+            }
+
+            // Add the entry to the project
+            project.Files.Files.Add(
+                new GP4FileModel()
+                {
+                    OriginalPath = "sce_sys/" + entryName,
+                    TargetPath = "sce_sys/" + entryName
+                }
+            );
+
+            // Save to the filesystem
+            using MemoryMappedViewStream s = pkgFile.CreateViewStream(
+                meta.DataOffset,
+                meta.DataSize,
+                MemoryMappedFileAccess.Read
+            );
+
+            using FileStream entryFile = File.Create(filename);
+
+            s.CopyTo(entryFile);
+
+            count++;
+
+            progress?.Report((count, total, $"Extracted {entryName}"));
+        }
+
+        // Fixup the param.sfo
+        using (FileStream f = File.Open(Path.Combine(outputDir, "sce_sys/param.sfo"), FileMode.Open))
+        {
+            ParamSFO sfo = ParamSFO.FromStream(f);
+
+            UTF8ValueModel pubtoolValue = sfo["PUBTOOLINFO"] as UTF8ValueModel
+                ?? throw new InvalidDataException("param.sfo is missing a UTF-8 PUBTOOLINFO entry.");
+
+            string pubtoolInfo = pubtoolValue.Value;
+            string cDate = string.Empty;
+            string cTime = string.Empty;
+
+            foreach (string infoSplit1 in pubtoolInfo.Split(','))
+            {
+                string[] infoSplit2 = infoSplit1.Split('=');
+
+                switch (infoSplit2[0])
+                {
+                    case "c_date":
+                        cDate = infoSplit2[1][..4]
+                            + "-"
+                            + infoSplit2[1].Substring(4, 2)
+                            + "-"
+                            + infoSplit2[1].Substring(6, 2);
+
+                        break;
+                    case "c_time":
+                        cTime = " "
+                            + infoSplit2[1][..2]
+                            + ":"
+                            + infoSplit2[1].Substring(2, 2)
+                            + ":"
+                            + infoSplit2[1].Substring(4, 2);
+
+                        break;
+                }
+            }
+
+            project.Volume.Package.CreationDate = cDate + cTime;
+            sfo["PUBTOOLVER"] = null;
+            sfo["PUBTOOLINFO"] = null;
+
+            sfo.Write(f);
+        }
+
+        #region Extract PFS Files
+
+        // Convert PFS image timestamp from UNIX time and save it in the project
+        project.Volume.Timestamp = new DateTime(1970, 1, 1).AddSeconds(inner.Header.InodeBlockSig.Time1_sec);
+
+        progress?.Report((count, total, "Extracting PFS files..."));
+
+        DirectoryModel? currentDir = null;
+        Queue<DirectoryModel?> projectDirs = new();
+        Queue<PFSReaderDir> pfsDirs = new();
+
+        pfsDirs.Enqueue(rootDirectory);
+        projectDirs.Enqueue(currentDir);
+
+        while (pfsDirs.Count > 0)
+        {
+            currentDir = projectDirs.Dequeue();
+
+            if (currentDir is not null)
+            {
+                Directory.CreateDirectory(Path.Combine(outputDir, currentDir.Path));
+            }
+
+            foreach (PFSReaderNode node in pfsDirs.Dequeue().Children)
+            {
+                if (node is PFSReaderDir directory)
+                {
+                    pfsDirs.Enqueue(directory);
+                    projectDirs.Enqueue(project.AddDirectory(currentDir, directory.Name));
+                }
+                else if (node is PFSReaderFile file)
+                {
+                    // Remove "/uroot/"
+                    string path = file.FullName[7..];
+
+                    project.Files.Files.Add(
+                        new GP4FileModel()
+                        {
+                            OriginalPath = path,
+                            TargetPath = path
+                        }
+                    );
+
+                    file.Save(Path.Combine(outputDir, path));
+
+                    count++;
+
+                    progress?.Report((count, total, $"Extracted {path}"));
+                }
+            }
+        }
+
+        #endregion Extract PFS Files
+
+        // Last step: save the project file
+        using (FileStream f = File.Create(projectPath ?? Path.Combine(outputDir, "Project.gp4")))
+        {
+            GP4Project.WriteTo(project, f);
+        }
+    }
+
+    /// <summary>
+    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// </summary>
+    /// <param name="outputDir">Directory in which to save the project and files</param>
+    /// <param name="pkgFilename">Path to the PKG file</param>
+    /// <param name="passcode">The PKG's passcode</param>
+    public static void CreateProjectFromPKG(
+        string outputDir,
+        string pkgFilename,
+        string? passcode = null
+    )
+    {
+        CreateProjectFromPKG(outputDir, pkgFilename, passcode, null);
+    }
+
+    /// <summary>
+    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// </summary>
+    /// <param name="outputDir">Output Dir</param>
+    /// <param name="pkgFilename">PKG Filename</param>
+    /// <param name="passcode">Passcode</param>
+    /// <param name="progress">Progress</param>
+    public static void CreateProjectFromPKG(
+        string outputDir,
+        string pkgFilename,
+        string? passcode,
+        IProgress<(int Completed, int Total, string Message)>? progress
+    )
+    {
+        using MemoryMappedFile pkgFile = MemoryMappedFile.CreateFromFile(pkgFilename, FileMode.Open);
+
+        CreateProjectFromPKG(outputDir, pkgFile, passcode, progress);
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Converts a CONTENT_TYPE to a VOLUME_TYPE.
+    /// </summary>
+    /// <param name="t">T</param>
+    /// <returns>Volume Type Result</returns>
+    private static VOLUME_TYPE ContentTypeToVolumeType(
+        CONTENT_TYPE t
+    )
+    {
+        return t switch
+        {
+            CONTENT_TYPE.GD => VOLUME_TYPE.PKGPS4App,
+            CONTENT_TYPE.DP => VOLUME_TYPE.PKGPS4Patch,
+            CONTENT_TYPE.AC => VOLUME_TYPE.PKGPS4ACData,
+            CONTENT_TYPE.AL => VOLUME_TYPE.PKGPS4ACNoData,
+            _ => 0,
+        };
+    }
+
+    #endregion Private Methods
+
+}

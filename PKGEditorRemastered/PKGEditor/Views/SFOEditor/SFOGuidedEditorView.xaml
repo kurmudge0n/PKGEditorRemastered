@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.SFOEditor.SFOGuidedEditorView">
+    <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="8">
+        <ScrollView>
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Guided SFO editor" FontSize="20" FontAttributes="Bold" />
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Category" />
+                    <Picker x:Name="CategoryPicker" Title="Select category"
+                        SelectedIndexChanged="OnPickerChanged" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Content ID" />
+                    <Entry x:Name="ContentIdEntry" Placeholder="UP0000-CUSA00000_00-GAMETITLE0000001"
+                        TextChanged="OnTextChanged" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Title" />
+                    <Entry x:Name="TitleEntry" TextChanged="OnTextChanged" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Label Text="Version" />
+                    <Entry x:Name="VersionEntry" Grid.Row="1" Placeholder="01.00"
+                        TextChanged="OnTextChanged" />
+                    <Label Grid.Column="1" Text="App version" />
+                    <Entry x:Name="AppVersionEntry" Grid.Row="1" Grid.Column="1"
+                        Placeholder="01.00" MaxLength="5" TextChanged="OnTextChanged" />
+                    <Label Grid.Row="2" Text="App type" />
+                    <Picker x:Name="AppTypePicker" Grid.Row="3" Title="Select app type"
+                        SelectedIndexChanged="OnPickerChanged" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="Download data size" />
+                    <Picker x:Name="DownloadSizePicker" Grid.Row="3" Grid.Column="1"
+                        Title="Select download size" SelectedIndexChanged="OnPickerChanged" />
+                </Grid>
+
+                <Border Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1" Padding="8">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="ATTRIBUTE flags" FontAttributes="Bold" />
+                        <VerticalStackLayout x:Name="AttributesPanel" Spacing="0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1" Padding="8">
+                    <VerticalStackLayout Spacing="4">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="ATTRIBUTE2 flags" FontAttributes="Bold"
+                                VerticalOptions="Center" />
+                            <CheckBox x:Name="Attribute2EnabledCheckBox"
+                                CheckedChanged="OnAttribute2EnabledChanged" />
+                            <Label Text="Enable ATTRIBUTE2" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <VerticalStackLayout x:Name="Attributes2Panel" Spacing="0" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <FlexLayout Grid.Row="1" Direction="Row" Wrap="Wrap">
+            <Button x:Name="ApplyButton" Text="Apply Guided Changes"
+                Padding="12,4,12,4" Clicked="OnApplyClicked" IsEnabled="False" Margin="0,0,2,0" ToolTipProperties.Text="Apply the guided form changes to the SFO entries." />
+            <Button Text="Discard Guided Changes" Padding="12,4,12,4" Clicked="OnDiscardClicked"
+                Margin="0,0,2,0" ToolTipProperties.Text="Discard the guided draft and restore the current SFO values." />
+        </FlexLayout>
+        <Label x:Name="PendingLabel" Grid.Row="2"
+            Text="Uncommitted guided edits: apply or discard them before saving"
+            IsVisible="False" LineBreakMode="WordWrap" />
+        <Label x:Name="StatusLabel" Grid.Row="3"
+            TextColor="{AppThemeBinding Light=#B00020, Dark=#FFB4AB}"
+            LineBreakMode="WordWrap" />
+    </Grid>
+</ContentView>

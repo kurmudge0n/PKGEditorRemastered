@@ -1,0 +1,331 @@
+using PKGEditorRemastered.PKGEditor.Views.Documents;
+using PKGEditorRemastered.PKGEditor.Views.Tools;
+
+namespace PKGEditorRemastered.PKGEditor.Views.Main;
+
+/// <summary>Hosts independent open documents and their File menu.</summary>
+public partial class MainPage : ContentPage
+{
+
+    #region Fields
+
+    /// <summary>Open Documents</summary>
+    private readonly List<DocumentView> _documents = [];
+
+    /// <summary>Document Tab Buttons</summary>
+    private readonly Dictionary<DocumentView, Button> _tabs = [];
+
+    /// <summary>Active Document</summary>
+    private DocumentView? _activeDocument;
+
+    /// <summary>Whether A Shell Or Crypto Operation Is Active</summary>
+    private bool _interactionBusy;
+
+    /// <summary>Most Recently Opened Crypto Tool</summary>
+    private CryptoDebugView? _cryptoDebugger;
+
+    /// <summary>Currently Open Merge Tool</summary>
+    private MergePKGPartsView? _mergeView;
+
+    /// <summary>Whether The Merge Tool Is Open</summary>
+    private bool _mergeOpen;
+
+    #endregion Fields
+
+    #region Constructors
+
+    /// <summary>Creates The Document Shell And Original Menu Commands</summary>
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    #endregion Constructors
+
+    #region Properties
+
+    /// <summary>Whether The Window Can Close Without Interrupting Work Or Discarding Edits</summary>
+    public bool CanCloseImmediately => (!_interactionBusy || _mergeOpen && _mergeView is { IsBusy: false })
+        && _documents.All(document => document.CanCloseImmediately);
+
+    /// <summary>The Visible Page That Owns Application Dialogs</summary>
+    internal Page CurrentDialogPage => Navigation.NavigationStack.Count > 0 ? Navigation.NavigationStack[^1] : this;
+
+    #endregion Properties
+
+    #region Public Methods
+
+    /// <summary>Confirms Discarding Unsaved Changes Before Closing The Window</summary>
+    /// <returns>Whether Every Document Has Approved Closing</returns>
+    public async Task<bool> ConfirmWindowCloseAsync()
+    {
+        if (
+            (
+                _interactionBusy
+                && !(_mergeOpen && _mergeView is { IsBusy: false })
+            )
+            || _documents.Any(document => document.IsBusy)
+        )
+        {
+            await CurrentDialogPage.DisplayAlertAsync("Operation in progress", "Wait for the current operation to finish.", "OK");
+
+            return false;
+        }
+
+        bool mergeWasOpen = _mergeOpen;
+
+        SetInteractionBusy(true);
+
+        bool approved = false;
+
+        try
+        {
+            foreach (DocumentView document in _documents)
+            {
+                if (!await document.ConfirmDiscardChangesAsync())
+                {
+                    return false;
+                }
+            }
+
+            approved = !_documents.Any(document => document.IsBusy);
+
+            return approved;
+        }
+        finally
+        {
+            if (!approved)
+            {
+                SetInteractionBusy(mergeWasOpen);
+            }
+        }
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>Chooses And Opens A Supported Document</summary>
+    /// <param name="sender">Open Command</param>
+    /// <param name="e">Click Event</param>
+    private async void OnOpenFileClicked(
+        object? sender,
+        EventArgs e
+    )
+    {
+        if (_interactionBusy)
+        {
+            return;
+        }
+
+        FileResult? file;
+
+        SetInteractionBusy(true);
+
+        try
+        {
+            FilePickerFileType fileTypes = new(
+                new Dictionary<DevicePlatform, IEnumerable<string>>
+                {
+                    [DevicePlatform.WinUI] = s_supportedDocumentExtensions
+                }
+            );
+
+            file = await FilePicker.Default.PickAsync(
+                new PickOptions
+                {
+                    PickerTitle = "Open a supported file",
+                    FileTypes = fileTypes
+                }
+            );
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Open failed", ex.Message, "OK");
+
+            return;
+        }
+        finally
+        {
+            SetInteractionBusy(false);
+        }
+
+        if (file is null)
+        {
+            return;
+        }
+
+        await OpenDocumentPathAsync(file.FullPath);
+    }
+
+    /// <summary>Saves The Current Editable Document</summary>
+    /// <param name="sender">Save Command</param>
+    /// <param name="e">Click Event</param>
+    private async void OnSaveSFOClicked(
+        object? sender,
+        EventArgs e
+    )
+    {
+        if (!_interactionBusy && _activeDocument is { CanSave: true } document)
+        {
+            await document.SaveDocumentAsync();
+        }
+    }
+
+    /// <summary>Closes The Active Document After Confirming Unsaved Changes</summary>
+    /// <param name="sender">Close Command</param>
+    /// <param name="e">Click Event</param>
+    private async void OnCloseFileClicked(
+        object? sender,
+        EventArgs e
+    )
+    {
+        if (_interactionBusy || _activeDocument is not { IsBusy: false } document)
+        {
+            return;
+        }
+
+        SetInteractionBusy(true);
+
+        try
+        {
+            if (!await document.ConfirmDiscardChangesAsync())
+            {
+                return;
+            }
+
+            RemoveDocument(document);
+        }
+        finally
+        {
+            SetInteractionBusy(false);
+        }
+    }
+
+    /// <summary>Removes a document and selects a remaining tab when necessary.</summary>
+    /// <param name="document">Document To Remove</param>
+    private void RemoveDocument(
+        DocumentView document
+    )
+    {
+        int index = _documents.IndexOf(document);
+
+        document.StateChanged -= OnDocumentStateChanged;
+
+        DocumentHost.Children.Remove(document);
+
+        DocumentTabs.Children.Remove(_tabs[document]);
+
+        _tabs.Remove(document);
+
+        _documents.RemoveAt(index);
+
+        if (_activeDocument == document)
+        {
+            SelectDocument(_documents.Count == 0 ? null : _documents[Math.Min(index, _documents.Count - 1)]);
+        }
+        else
+        {
+            RefreshShell();
+        }
+    }
+
+    /// <summary>Refreshes Tabs And Menu State After A Document Change</summary>
+    /// <param name="sender">Document</param>
+    /// <param name="e">State Change</param>
+    private void OnDocumentStateChanged(
+        object? sender,
+        EventArgs e
+    )
+    {
+        RefreshShell();
+    }
+
+    /// <summary>Selects A Document And Refreshes Its Tab Styling</summary>
+    /// <param name="document">Document Or Null To Clear The Selection</param>
+    private void SelectDocument(
+        DocumentView? document
+    )
+    {
+        if (
+            _interactionBusy
+            && document is not null
+            && !_documents.Contains(document)
+        )
+        {
+            return;
+        }
+
+        _activeDocument = document;
+
+        foreach (DocumentView item in _documents)
+        {
+            item.IsVisible = item == document;
+        }
+
+        document?.OnDocumentActivated();
+
+        RefreshShell();
+    }
+
+    /// <summary>Guards Shell Interaction During Pickers And Tool Operations</summary>
+    /// <param name="busy">Whether An Operation Is Active</param>
+    private void SetInteractionBusy(
+        bool busy
+    )
+    {
+        _interactionBusy = busy;
+
+        DocumentHost.IsEnabled = !busy;
+
+        DocumentTabs.IsEnabled = !busy;
+
+        RefreshShell();
+    }
+
+    /// <summary>Updates Menu Availability And Document Tab Appearance</summary>
+    private void RefreshShell()
+    {
+        OpenMenuItem.IsEnabled = !_interactionBusy;
+
+        NewGP4MenuItem.IsEnabled = !_interactionBusy;
+
+        NewSFOMenuItem.IsEnabled = !_interactionBusy;
+
+        CombinePartsMenuItem.IsEnabled = !_interactionBusy;
+
+        CryptoMenuItem.IsEnabled = !_interactionBusy;
+
+        MetadataMenuItem.IsEnabled = !_interactionBusy;
+
+        SaveMenuItem.IsEnabled = !_interactionBusy && _activeDocument?.CanSave == true;
+
+        SaveAsMenuItem.IsEnabled = SaveMenuItem.IsEnabled;
+
+        CloseMenuItem.IsEnabled = !_interactionBusy && _activeDocument is { IsBusy: false };
+
+        TabScroll.IsVisible = _documents.Count != 0;
+
+        foreach ((DocumentView document, Button tab) in _tabs)
+        {
+            tab.Text = Path.GetFileName(document.FilePath)
+                + (document.IsModified ? " *" : string.Empty)
+                + (document.IsBusy ? " …" : string.Empty);
+
+            tab.BackgroundColor = document == _activeDocument ? Color.FromArgb("#365E85") : Color.FromArgb("#707880");
+
+            tab.TextColor = Colors.White;
+
+            tab.FontAttributes = document == _activeDocument ? FontAttributes.Bold : FontAttributes.None;
+
+            tab.BorderWidth = document == _activeDocument ? 2 : 0;
+
+            tab.BorderColor = Colors.LightBlue;
+
+            ToolTipProperties.SetText(tab, $"Switch to document: {document.FilePath}");
+        }
+    }
+
+    #endregion Private Methods
+
+}

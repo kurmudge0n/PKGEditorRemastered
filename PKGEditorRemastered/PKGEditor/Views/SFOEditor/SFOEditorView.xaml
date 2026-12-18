@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:PKGEditorRemastered.PKGEditor.Models"
+    xmlns:PKG="clr-namespace:PKGEditorRemastered.PKGEditor.Views.SFOEditor"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.SFOEditor.SFOEditorView">
+    <Grid RowDefinitions="Auto,*" Padding="6" RowSpacing="6">
+        <FlexLayout Direction="Row" Wrap="Wrap">
+            <Button x:Name="TableTabButton" Text="Table Editor" Padding="12,4,12,4" Clicked="OnTableTabClicked"
+                Margin="0,0,2,0" ToolTipProperties.Text="Edit SFO entries by key, type and value." />
+            <Button x:Name="GuidedTabButton" Text="Guided Editor" Padding="12,4,12,4" Clicked="OnGuidedTabClicked"
+                Margin="0,0,2,0" ToolTipProperties.Text="Edit common SFO fields and flags using the guided form." />
+            <Button x:Name="AcDefaultsButton" Text="Load AC Defaults" Padding="12,4,12,4"
+                Clicked="OnAcDefaultsClicked" Margin="0,0,2,0" ToolTipProperties.Text="Replace the SFO entries with the additional-content default template." />
+            <Button x:Name="GpDefaultsButton" Text="Load GP Defaults" Padding="12,4,12,4"
+                Clicked="OnGpDefaultsClicked" Margin="0,0,2,0" ToolTipProperties.Text="Replace the SFO entries with the game-digital default template." />
+        </FlexLayout>
+
+        <Grid Grid.Row="1">
+            <Grid x:Name="TableEditorTab" RowDefinitions="Auto,200,*" RowSpacing="12">
+                <Label Text="SFO entries" FontSize="20" FontAttributes="Bold" />
+                <Border Grid.Row="1" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#5F6368}" StrokeThickness="1" Margin="0" Padding="2">
+                    <CollectionView x:Name="EntriesList" SelectionMode="Single"
+                    SelectionChanged="OnSelectionChanged">
+                        <CollectionView.EmptyView>
+                            <Label Text="No entries. Enter a key and value below to add one" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SFOEditorRowModel">
+                                <Border StrokeThickness="1" Padding="8" Margin="0,2">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Details}" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <VerticalStackLayout x:Name="EditorPanel" Grid.Row="2" Spacing="6"
+                    IsEnabled="False">
+                    <Label Text="Key" />
+                    <Entry x:Name="KeyEntry" Placeholder="Key" TextChanged="OnInputChanged" />
+                    <Picker x:Name="TypePicker" Title="Type"
+                        SelectedIndexChanged="OnTypeChanged" />
+                    <Label Text="Maximum length (bytes)" />
+                    <Entry x:Name="MaxLengthEntry" Keyboard="Numeric" Placeholder="Maximum length"
+                        TextChanged="OnInputChanged" />
+                    <Label Text="Value" />
+                    <Editor x:Name="ValueEntry" HeightRequest="80" TextChanged="OnInputChanged" />
+                    <Label Text="Integers accept decimal or 0x-prefixed hexadecimal" FontSize="12" />
+                    <FlexLayout Direction="Row" Wrap="Wrap">
+                        <Button Text="New" Padding="12,4,12,4" Clicked="OnNewClicked" Margin="0,0,2,0" ToolTipProperties.Text="Clear the editor to start a new SFO entry." />
+                        <Button Text="Add" Padding="12,4,12,4" Clicked="OnAddClicked" Margin="0,0,2,0" ToolTipProperties.Text="Add the current draft as a new SFO entry." />
+                        <Button x:Name="UpdateButton" Text="Update" Padding="12,4,12,4" Clicked="OnUpdateClicked"
+                            IsEnabled="False" Margin="0,0,2,0" ToolTipProperties.Text="Apply the current draft to the selected SFO entry." />
+                        <Button x:Name="DeleteButton" Text="Delete" Padding="12,4,12,4" Clicked="OnDeleteClicked"
+                            IsEnabled="False" Margin="0,0,2,0" ToolTipProperties.Text="Remove the selected SFO entry." />
+                        <Button Text="Discard Edits" Padding="12,4,12,4" Clicked="OnDiscardClicked"
+                            Margin="0,0,2,0" ToolTipProperties.Text="Discard the current entry draft and restore the selected entry." />
+                    </FlexLayout>
+                    <Label x:Name="PendingLabel"
+                        Text="Uncommitted edits: use Add or Update, or discard them"
+                        IsVisible="False" LineBreakMode="WordWrap" />
+                    <Label x:Name="StatusLabel"
+                        TextColor="{AppThemeBinding Light=#B00020, Dark=#FFB4AB}"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <PKG:SFOGuidedEditorView x:Name="GuidedEditor" IsVisible="False" />
+        </Grid>
+    </Grid>
+</ContentView>

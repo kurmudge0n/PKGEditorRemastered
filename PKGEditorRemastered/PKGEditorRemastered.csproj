@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <MauiVersion>10.0.130</MauiVersion>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>PKGEditorRemastered</RootNamespace>
+    <AssemblyName>PKGEditorRemastered</AssemblyName>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0</AssemblyVersion>
+    <FileVersion>1.0.0</FileVersion>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WindowsPackageType>None</WindowsPackageType>
+    <ApplicationTitle>PKG Editor Remastered</ApplicationTitle>
+    <ApplicationId>com.pkgeditor.remastered</ApplicationId>
+    <Authors>kurmudgeon</Authors>
+    <ApplicationVersion>1.0.%2a</ApplicationVersion>
+    <ApplicationManifest>Platforms\Windows\app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\AppIcon\PKGtool.ico</ApplicationIcon>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+    <PackageReference Include="WinUI.TableView" Version="1.5.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\pkgtool.png" />
+    <Content Include="Resources\AppIcon\PKGtool.ico" Link="PKGtool.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Resources\AppIcon\pkgtool.png" Link="pkgtool.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#274C77" BaseSize="128,128" />
+  </ItemGroup>
+  <ItemGroup>
+    <MauiXaml Update="PKGEditor\Views\PFSBrowser\PFSBrowserView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
+    <MauiXaml Update="PKGEditor\Views\SFOEditor\SFOEditorView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
+    <MauiXaml Update="PKGEditor\Views\SFOEditor\SFOGuidedEditorView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
+    <MauiXaml Update="PKGEditor\Views\Tools\MergePKGPartsView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
+  </ItemGroup>
+</Project>

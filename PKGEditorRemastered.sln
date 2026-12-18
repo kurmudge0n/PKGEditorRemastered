@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12511.8
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PKGEditorRemastered", "PKGEditorRemastered\PKGEditorRemastered.csproj", "{581AA8A0-9895-41F7-9C20-91673642CBEB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{581AA8A0-9895-41F7-9C20-91673642CBEB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{581AA8A0-9895-41F7-9C20-91673642CBEB}.Debug|x64.Build.0 = Debug|Any CPU
+		{581AA8A0-9895-41F7-9C20-91673642CBEB}.Release|x64.ActiveCfg = Release|Any CPU
+		{581AA8A0-9895-41F7-9C20-91673642CBEB}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {37BE3247-7A80-4D43-B59B-008F49D5CCE3}
+	EndGlobalSection
+	GlobalSection(Performance) = preSolution
+		HasPerformanceSessions = true
+	EndGlobalSection
+EndGlobal

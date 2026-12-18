@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.Tools.CryptoDebugView"
+>
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+        <ScrollView VerticalScrollBarVisibility="Default">
+            <VerticalStackLayout Padding="24,8,24,0" Spacing="8">
+                <Label Text="Crypto debugger" FontSize="22" FontAttributes="Bold" />
+                <HorizontalStackLayout Spacing="12">
+                    <Button x:Name="OpenButton" Text="Open PFS..." Padding="12,4,12,4" Clicked="OnOpenPFSClicked" ToolTipProperties.Text="Choose a PFS image to inspect its header and encrypted sector." />
+                    <ActivityIndicator x:Name="BusyIndicator" IsRunning="False" IsVisible="False" />
+                    <Label x:Name="FileLabel" VerticalOptions="Center" Text="No PFS image loaded" />
+                </HorizontalStackLayout>
+                <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8" RowSpacing="4"
+                    RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                    <Label Grid.Row="0" VerticalOptions="Center" Text="PFS key seed (hex)" />
+                    <Entry x:Name="SeedEntry" Grid.Row="0" Grid.Column="1" TextChanged="OnDerivationInputChanged" />
+                    <Label Grid.Row="0" Grid.Column="2" VerticalOptions="Center" Text="Index" />
+                    <Entry x:Name="IndexEntry" Grid.Row="0" Grid.Column="3" Text="1" TextChanged="OnDerivationInputChanged" />
+                    <Label Grid.Row="1" VerticalOptions="Center" Text="EKPFS (hex)" />
+                    <Entry x:Name="EKPFSEntry" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" TextChanged="OnDerivationInputChanged" />
+                    <Label Grid.Row="2" VerticalOptions="Center" Text="Data key (hex)" />
+                    <Entry x:Name="DataKeyEntry" Grid.Row="2" Grid.Column="1" TextChanged="OnXTSInputChanged" />
+                    <Label Grid.Row="2" Grid.Column="2" VerticalOptions="Center" Text="XTS start sector" />
+                    <Entry x:Name="StartEntry" Grid.Row="2" Grid.Column="3" Text="16" TextChanged="OnXTSInputChanged" />
+                    <Label Grid.Row="3" VerticalOptions="Center" Text="Tweak key (hex)" />
+                    <Entry x:Name="TweakKeyEntry" Grid.Row="3" Grid.Column="1" TextChanged="OnXTSInputChanged" />
+                    <Label Grid.Row="3" Grid.Column="2" VerticalOptions="Center" Text="XTS sector size" />
+                    <Entry x:Name="SectorSizeEntry" Grid.Row="3" Grid.Column="3" Text="4096" TextChanged="OnXTSInputChanged" />
+                    <Label x:Name="DerivationStatus" Grid.Row="4" Grid.ColumnSpan="4" Margin="0,8,0,0" Text="Enter an EKPFS and seed to derive keys" />
+                    <Button x:Name="ReloadButton" Grid.Row="5" Grid.ColumnSpan="4" Margin="0,4,0,8" HorizontalOptions="Start" Text="Reload Decrypted First Sector" Padding="12,4,12,4" Clicked="OnReloadClicked" IsEnabled="False" ToolTipProperties.Text="Decrypt and reload the first PFS sector using the current XTS settings." />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="1" Margin="24,0,24,0" ColumnDefinitions="*,*" RowDefinitions="Auto,*" ColumnSpacing="12" RowSpacing="8">
+            <Label Text="First sector (PFS block at offset BlockSize)" FontAttributes="Bold" />
+            <Label Grid.Column="1" Text="PFS header" FontAttributes="Bold" />
+            <Editor x:Name="SectorPreview" Grid.Row="1" IsReadOnly="True" FontFamily="Consolas" VerticalOptions="Fill" HandlerChanged="OnPreviewHandlerChanged" />
+            <Editor x:Name="HeaderPreview" Grid.Row="1" Grid.Column="1" IsReadOnly="True" FontFamily="Consolas" VerticalOptions="Fill" HandlerChanged="OnPreviewHandlerChanged" />
+        </Grid>
+        <Button x:Name="CloseButton" AutomationId="CryptoCloseButton" Grid.Row="2" Margin="24,0,24,24" Text="Close"
+            HorizontalOptions="End" Padding="12,4,12,4" Clicked="OnCloseClicked" ToolTipProperties.Text="Close the crypto debugger and return to the workspace." />
+    </Grid>
+</ContentView>

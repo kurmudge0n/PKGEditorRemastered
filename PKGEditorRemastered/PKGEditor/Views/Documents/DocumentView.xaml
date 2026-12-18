@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:PKGEditorRemastered.PKGEditor.Views.Controls"
+    xmlns:gp4="clr-namespace:PKGEditorRemastered.PKGEditor.Views.GP4Editor"
+    xmlns:models="clr-namespace:PKGEditorRemastered.PKGEditor.Models"
+    xmlns:pfs="clr-namespace:PKGEditorRemastered.PKGEditor.Views.PFSBrowser"
+    xmlns:sfo="clr-namespace:PKGEditorRemastered.PKGEditor.Views.SFOEditor"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.Documents.DocumentView">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="12" RowSpacing="8">
+
+        <HorizontalStackLayout>
+            <Label Text="Package path:" Margin="0,0,5,0"/>
+            <Label x:Name="SelectedFileLabel" Margin="0,0,0,5" VerticalOptions="Center" LineBreakMode="MiddleTruncation" FontAttributes="Bold"/>
+        </HorizontalStackLayout>
+
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="4">
+            <HorizontalStackLayout x:Name="SectionTabs" IsVisible="False" Spacing="4">
+                <Button x:Name="InfoTabButton" Text="Info" Padding="12,4,12,4" Clicked="OnInfoTabClicked" ToolTipProperties.Text="Show package information and headers." />
+                <Button x:Name="EntriesTabButton" Text="Entries" Padding="12,4,12,4" Clicked="OnEntriesTabClicked" ToolTipProperties.Text="Browse and export package entries." />
+                <Button x:Name="FilesTabButton" Text="Files" Padding="12,4,12,4" Clicked="OnFilesTabClicked" ToolTipProperties.Text="Browse package or PFS files, or edit the GP4 project." />
+                <Button x:Name="SFOTabButton" Text="SFO" Padding="12,4,12,4" Clicked="OnSFOTabClicked" ToolTipProperties.Text="Show the package SFO metadata." />
+                <Button x:Name="ValidateTabButton" Text="Validate" Padding="12,4,12,4" Clicked="OnValidateTabClicked" ToolTipProperties.Text="Show package digest validation results." />
+            </HorizontalStackLayout>
+
+            <Grid x:Name="InfoScroll" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+                <Border x:Name="InfoPanel" IsVisible="False" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#5F6368}" Padding="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid x:Name="PackageInfoFields" ColumnDefinitions="Auto,*" RowSpacing="2" ColumnSpacing="8" />
+                            <Label x:Name="DetailsLabel" LineBreakMode="WordWrap" HandlerChanged="OnDetailsHandlerChanged" />
+                            <Label x:Name="ArtworkErrorLabel" IsVisible="False" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                        <Border x:Name="PackageArtworkBorder" Grid.Column="1" IsVisible="False" Padding="3"
+                            Stroke="{AppThemeBinding Light=#8294A6, Dark=#74879B}" StrokeThickness="2"
+                            BackgroundColor="{AppThemeBinding Light=#F9F9F9, Dark=#252D36}">
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="4,4" Radius="6" Opacity="0.35" />
+                            </Border.Shadow>
+                            <Image x:Name="PackageArtwork" WidthRequest="200" HeightRequest="200" Aspect="AspectFit"
+                                HandlerChanged="OnArtworkHandlerChanged" HandlerChanging="OnArtworkHandlerChanging" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="PackageExportPanel" Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="False">
+                    <Button x:Name="ExtractButton" Text="Export to GP4 Project" Padding="12,4,12,4" Clicked="OnExtractClicked" ToolTipProperties.Text="Extract the package into a GP4 project and its files." />
+                    <ProgressBar x:Name="GP4ProgressBar" Grid.Column="1" Progress="0" VerticalOptions="Center" />
+                </Grid>
+
+                <Grid x:Name="PKGHeaderPanel" Grid.Row="2" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
+                    <HorizontalStackLayout Spacing="4">
+                        <Button x:Name="MainHeaderTabButton" Text="PKG Header" Padding="12,4,12,4" Clicked="OnHeaderTabClicked" CommandParameter="Header" ToolTipProperties.Text="Show the package header fields." />
+                        <Button x:Name="OuterHeaderTabButton" Text="Outer PFS Header" Padding="12,4,12,4" Clicked="OnHeaderTabClicked" CommandParameter="Outer" ToolTipProperties.Text="Show the outer PFS header fields." />
+                        <Button x:Name="InnerHeaderTabButton" Text="Inner PFS Header" Padding="12,4,12,4" Clicked="OnHeaderTabClicked" CommandParameter="Inner" ToolTipProperties.Text="Show the inner PFS header fields." />
+                    </HorizontalStackLayout>
+                    <Border Grid.Row="1" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}"
+                        StrokeThickness="1" BackgroundColor="{AppThemeBinding Light=#E2EDF7, Dark=#252D36}"
+                        Padding="0">
+                        <Grid>
+                            <controls:HeaderTreeView x:Name="MainHeaderTree" />
+                            <controls:HeaderTreeView x:Name="OuterHeaderTree" IsVisible="False" />
+                            <controls:HeaderTreeView x:Name="InnerHeaderTree" IsVisible="False" />
+                            <Label x:Name="HeaderStatusLabel" IsVisible="False" LineBreakMode="WordWrap" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Grid x:Name="PKGEntriesPanel" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,Auto,*" RowSpacing="6" Margin="0,4,0,0">
+                <HorizontalStackLayout Spacing="6">
+                    <Label Text="Entries" FontSize="18" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Button x:Name="PreviewEntryButton" Text="Preview SFO" Clicked="OnPreviewEntryClicked" IsEnabled="False" ToolTipProperties.Text="View the selected SFO entry as metadata." />
+                    <Button x:Name="ExportEntryButton" Text="Export Entry" Clicked="OnExportEntryClicked" IsEnabled="False" ToolTipProperties.Text="Save the selected package entry in its stored form." />
+                    <Button x:Name="DecryptEntryButton" Text="Export Decrypted" Clicked="OnDecryptEntryClicked" IsEnabled="False" ToolTipProperties.Text="Decrypt and save the selected package entry." />
+                </HorizontalStackLayout>
+                <Grid x:Name="EntriesProgressPanel" Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="False">
+                    <ActivityIndicator x:Name="EntriesActivityIndicator" IsRunning="False" IsVisible="False" />
+                    <ProgressBar x:Name="EntriesProgressBar" Grid.Column="1" VerticalOptions="Center" />
+                    <Label x:Name="EntriesProgressLabel" Grid.Column="2" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                </Grid>
+                <controls:StandardDataGridView x:Name="PKGEntriesList" Grid.Row="2" SelectionChanged="OnPackageEntrySelected" />
+            </Grid>
+
+            <Grid x:Name="ProjectPanel" Grid.Row="1" IsVisible="False">
+                <gp4:GP4EditorView x:Name="GP4Editor" Changed="OnGP4Changed"/>
+            </Grid>
+
+            <Grid x:Name="PFSPanel" Grid.Row="1" IsVisible="False">
+                <VerticalStackLayout x:Name="BrowserKeysPanel" IsVisible="False" Spacing="8">
+                    <Entry x:Name="PasscodeEntry" IsVisible="False" Placeholder="PKG passcode (32 ASCII characters)" MaxLength="32" />
+                    <Button x:Name="TryPasscodeButton" Text="Try Passcode" Clicked="OnTryPasscodeClicked" HorizontalOptions="Start" ToolTipProperties.Text="Try the entered package passcode to open the files." />
+                    <Label Text="Or use an EKPFS key" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="EKPFSEntry" Placeholder="EKPFS (64 hexadecimal characters)" MaxLength="64" />
+                        <Button x:Name="TryEKPFSButton" Grid.Column="1" Text="Try EKPFS" Clicked="OnTryEKPFSClicked" ToolTipProperties.Text="Try the entered EKPFS key to open the files." />
+                    </Grid>
+                    <Label Text="Or use XTS data and tweak keys" />
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="XTSDataEntry" Placeholder="Data key (32 hexadecimal characters)" MaxLength="32" />
+                        <Entry x:Name="XTSTweakEntry" Grid.Column="1" Placeholder="Tweak key (32 hexadecimal characters)" MaxLength="32" />
+                        <Button x:Name="TryXTSButton" Grid.Column="2" Text="Try Data + Tweak" Clicked="OnTryXTSClicked" ToolTipProperties.Text="Try the entered XTS data and tweak keys to open the files." />
+                    </Grid>
+                    <Button x:Name="ReturnToFilesButton" Text="Back to Files" Clicked="OnReturnToFilesClicked" HorizontalOptions="Start" ToolTipProperties.Text="Return to the file browser without changing keys." />
+                </VerticalStackLayout>
+                <Grid x:Name="BrowserFilesPanel" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="6" Margin="0,2,0,0">
+                    <HorizontalStackLayout Spacing="6">
+                        <Button x:Name="ChangeKeysButton" Text="Change Keys" Padding="12,4,12,4" Clicked="OnChangeKeysClicked" ToolTipProperties.Text="Choose different credentials for opening the files." />
+                        <Button x:Name="ReloadFilesButton" Text="Reload Files" Padding="12,4,12,4" Clicked="OnReloadFilesClicked" ToolTipProperties.Text="Reload the file browser using the current keys." />
+                    </HorizontalStackLayout>
+                    <pfs:PFSBrowserView x:Name="PFSBrowser" Grid.Row="1" />
+                </Grid>
+            </Grid>
+
+            <Grid x:Name="PKGSFOPanel" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
+                <Grid x:Name="SFOProgressPanel" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="False">
+                    <ActivityIndicator x:Name="SFOActivityIndicator" IsRunning="False" IsVisible="False" />
+                    <ProgressBar x:Name="SFOProgressBar" Grid.Column="1" VerticalOptions="Center" />
+                    <Label x:Name="SFOProgressLabel" Grid.Column="2" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                </Grid>
+                <controls:StandardDataGridView x:Name="PKGSFOGrid" Grid.Row="1" />
+            </Grid>
+            <ScrollView x:Name="SFOEditorScroll" Grid.Row="1" IsVisible="False">
+                <sfo:SFOEditorView x:Name="SFOEditor" IsVisible="False" Changed="OnSFOChanged" Margin="0,0,20,0" />
+            </ScrollView>
+            <Grid x:Name="ValidatePanel" Grid.Row="1" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="7">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,2,0,0">
+                    <Button x:Name="ValidateButton" Text="Check PKG Digests" Padding="12,4,12,4" Clicked="OnValidateClicked" ToolTipProperties.Text="Check package digests; results are valid only for PKGs created with this app." />
+                    <Label Grid.Column="1" VerticalOptions="Center" LineBreakMode="WordWrap"
+                        Text="Note: These results are only valid for PKGs created with this app" />
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="8">
+                    <Border Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" Padding="0"
+                        BackgroundColor="{AppThemeBinding Light=#E2EDF7, Dark=#252D36}">
+                        <CollectionView x:Name="ValidationResultsList" SelectionMode="Single"
+                            SelectionChanged="OnValidationSelected">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:ValidationResultModel">
+                                    <Grid Padding="10,8">
+                                        <Grid.Triggers>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsValid}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#6056C56F, Dark=#3090EE90}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsInvalid}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#60EF706A, Dark=#30FFA07A}" />
+                                            </DataTrigger>
+                                        </Grid.Triggers>
+                                        <Label Text="{Binding Name}" TextColor="{AppThemeBinding Light=Black, Dark=WhiteSmoke}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Border>
+                    <Editor x:Name="ValidationDetails" Grid.Column="1" IsReadOnly="True"
+                        AutoSize="Disabled" VerticalOptions="Fill" HorizontalOptions="Fill"
+                        FontFamily="Consolas" />
+                </Grid>
+            </Grid>
+
+            <Border x:Name="OperationsPanel" Grid.Row="2" IsVisible="False" Padding="8"
+                Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1">
+                <VerticalStackLayout Spacing="4">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Label Text="Output folder or file path" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Entry x:Name="OutputPathEntry" Grid.Column="1" HeightRequest="32" Placeholder="Enter an output folder or output file path" />
+                        <Button x:Name="BrowseOutputButton" Grid.Column="2" Padding="12,4" Text="Browse..." Clicked="OnBrowseOutputClicked" ToolTipProperties.Text="Choose the output folder or file for the current operation." />
+                    </Grid>
+                    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+                        <Button x:Name="ExtractPFSButton" Padding="12,4" Text="Extract PFS" Clicked="OnExtractPFSClicked" IsVisible="False" Margin="0,0,4,0" ToolTipProperties.Text="Extract files from the PFS image to the output folder." />
+                        <Button x:Name="BuildButton" Padding="12,4" Text="Build PKG" Clicked="OnBuildClicked" IsVisible="False" Margin="0,0,4,0" ToolTipProperties.Text="Build a PKG from the current GP4 project." />
+                        <Button x:Name="BuildPFSButton" Padding="12,4" Text="Build PFS" Clicked="OnBuildPFSClicked" IsVisible="False" Margin="0,0,4,0" ToolTipProperties.Text="Build a PFS image from the current GP4 project." />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="4">
+            <Grid x:Name="ProgressPanel" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <ActivityIndicator x:Name="WorkActivityIndicator" IsRunning="False" IsVisible="False" />
+                <ProgressBar x:Name="WorkProgressBar" Grid.Column="1" Progress="0" IsVisible="False" VerticalOptions="Center" />
+                <Label x:Name="ProgressLabel" Grid.Column="2" Text="Working" VerticalOptions="Center" MaximumWidthRequest="320" LineBreakMode="TailTruncation" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label x:Name="StatusLabel" TextColor="{AppThemeBinding Light=#5F6368, Dark=#BDC1C6}" LineBreakMode="WordWrap" />
+                <Label x:Name="GP4CountsLabel" Grid.Column="1" IsVisible="False" TextColor="{AppThemeBinding Light=#5F6368, Dark=#BDC1C6}" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.Main.MainPage"
+    Title="">
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutSubItem Text="New">
+                <MenuFlyoutItem x:Name="NewGP4MenuItem" Text="GP4 Project" Clicked="OnNewGP4Clicked" />
+                <MenuFlyoutItem x:Name="NewSFOMenuItem" Text="SFO File" Clicked="OnNewSFOClicked" />
+            </MenuFlyoutSubItem>
+            <MenuFlyoutItem x:Name="OpenMenuItem" Text="Open File..." Clicked="OnOpenFileClicked">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="O" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="SaveMenuItem" Text="Save" Clicked="OnSaveSFOClicked" IsEnabled="False">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="S" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="SaveAsMenuItem" Text="Save As..." Clicked="OnSaveAsClicked" IsEnabled="False">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl, Shift" Key="S" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="CloseMenuItem" Text="Close File" Clicked="OnCloseFileClicked" IsEnabled="False">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="W" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="Exit" Clicked="OnExitClicked" />
+        </MenuBarItem>
+        <MenuBarItem Text="Tools">
+            <MenuFlyoutItem x:Name="CombinePartsMenuItem" Text="Merge PKG Parts" Clicked="OnCombinePKGPartsClicked" />
+            <MenuFlyoutItem x:Name="CryptoMenuItem" Text="Crypto Debugger" Clicked="OnCryptoDebuggerClicked" />
+            <MenuFlyoutItem x:Name="MetadataMenuItem" Text="Set PKG/PFS File Metadata" Clicked="OnSetFileMetadataClicked" />
+        </MenuBarItem>
+        <MenuBarItem Text="Help">
+            <MenuFlyoutItem Text="About..." Clicked="OnAboutClicked" />
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
+    <Grid RowDefinitions="Auto,*">
+        <ScrollView x:Name="TabScroll" Orientation="Horizontal" IsVisible="False" HorizontalScrollBarVisibility="Default">
+            <HorizontalStackLayout x:Name="DocumentTabs" Spacing="2" Padding="8,0,8,0" />
+        </ScrollView>
+        <Grid x:Name="DocumentHost" Grid.Row="1" />
+    </Grid>
+</ContentPage>

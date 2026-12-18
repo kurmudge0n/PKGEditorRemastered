@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PKGEditorRemastered.PKGEditor.Views.Tools.MergePKGPartsView"
+>
+    <Grid Padding="24,8,24,24"
+        RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+        <Label Text="Merge PKG parts" FontSize="22" FontAttributes="Bold" />
+        <Label Grid.Row="1" Text="Select numbered parts. All contiguous parts in each package are merged automatically" />
+        <Button x:Name="MergeSelectButton" Grid.Row="2" Text="Select PKG Parts..." HorizontalOptions="Start" Padding="12,4,12,4" Clicked="OnMergeSelectClicked" ToolTipProperties.Text="Choose numbered PKG parts to merge; contiguous parts are discovered automatically." />
+        <Border Grid.Row="3" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" Padding="4">
+            <CollectionView x:Name="MergePartsList" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:String"><Label Text="{Binding .}" Padding="6,3" LineBreakMode="MiddleTruncation" /></DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+        <Label x:Name="MergeDestinationLabel" Grid.Row="4" Text="Output PKG" FontAttributes="Bold" />
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Entry x:Name="MergeDestination" AutomationId="MergeDestination" Placeholder="Enter a destination PKG path" />
+            <Button x:Name="MergeBrowseButton" Grid.Column="1" Text="Choose Output PKG..." Padding="12,4,12,4" Clicked="OnMergeBrowseClicked" ToolTipProperties.Text="Choose an output PKG path or a folder for multiple packages." />
+        </Grid>
+        <ProgressBar x:Name="MergeProgress" Grid.Row="6" Progress="0" />
+        <Label x:Name="MergeStatus" Grid.Row="7" Text="Select PKG parts to begin" />
+        <Grid Grid.Row="8" ColumnDefinitions="*,Auto">
+            <HorizontalStackLayout Spacing="6">
+                <Button x:Name="MergeStartButton" Text="Merge PKGs" Padding="12,4,12,4" Clicked="OnMergeStartClicked" ToolTipProperties.Text="Merge the selected package parts into output PKG files." />
+                <Button x:Name="MergeResetButton" AutomationId="MergeResetButton" Text="Reset" Padding="12,4,12,4" Clicked="OnMergeResetClicked" ToolTipProperties.Text="Clear the merge selection and destination to start over." />
+            </HorizontalStackLayout>
+            <Button x:Name="MergeCloseButton" AutomationId="MergeCloseButton" Grid.Column="1" Text="Close" Padding="12,4,12,4" Clicked="OnMergeCloseClicked" ToolTipProperties.Text="Close the merge workspace and return to documents." />
+        </Grid>
+    </Grid>
+</ContentView>
