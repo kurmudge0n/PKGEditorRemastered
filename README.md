@@ -17,6 +17,27 @@ dotnet build PKGEditorRemastered.sln --configuration Release
 
 The solution provides Debug and Release configurations. Open `PKGEditorRemastered.sln` in Visual Studio with .NET MAUI development support to build and debug the application there.
 
+## Windows releases
+
+Releases are unpackaged, self-contained Windows x64 ZIP archives containing the application, the .NET runtime, and Windows App SDK files. On Windows 10 version 2004 or later, extract the **entire** archive to a folder and run `PKGEditorRemastered.exe`. Keep the files together; the executable is not a standalone file. The archive is not code-signed, so Windows may display a security warning. Only run releases obtained from a trusted source.
+
+To prepare a GitHub release:
+
+1. Commit and push the changes to release, including the release workflow, to GitHub.
+2. Create and push a tag using the form `vMAJOR.MINOR.PATCH`, for example `v1.2.3`. Each component must be a number from 0 to 65534, without leading zeroes.
+3. GitHub Actions installs the SDK and MAUI Windows workload, publishes the tagged source, and creates a draft release with generated notes, the ZIP, and a `.sha256` checksum. The tag also determines the application's assembly and file versions.
+4. Review the workflow run, test the downloaded ZIP, edit the draft release notes, and publish the draft on GitHub when ready. The workflow does not publish the release automatically.
+
+The workflow requires GitHub Actions to be enabled and permission for its `GITHUB_TOKEN` to write repository contents. It can also be started from **Actions > Windows release > Run workflow** by selecting an existing release tag. It does not overwrite existing releases: if a release for the tag already exists, manage it in GitHub before retrying. Workflow artifacts are also available from the Actions run, subject to GitHub's retention policy.
+
+To publish a local self-contained build from the solution directory:
+
+```powershell
+dotnet publish PKGEditorRemastered\PKGEditorRemastered.csproj --framework net10.0-windows10.0.19041.0 --configuration Release --runtime win-x64 --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+```
+
+The published files are placed in `PKGEditorRemastered\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish`. Local builds use the version declared in the project unless version properties are overridden. A clean Windows machine is recommended for testing release dependencies before publication.
+
 ## Opening and managing documents
 
 Use **File > Open**, drag files onto the main window, or supply filenames as command-line arguments. Supported extensions are `.pkg`, `.gp4`, `.sfo`, `.pfs`, and `.dat`; documents open in separate tabs. **File > New** creates a GP4 project or SFO file. Use **Save**, **Save As**, **Close**, and **Exit** to manage documents; unsaved changes and active operations are guarded. GP4 Save As rebases relative source paths so they still refer to the same files.

@@ -10,9 +10,9 @@ using System.Runtime.Versioning;
 [assembly: AssemblyTitle("PKGEditorRemastered")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("kurmudge0n")]
 [assembly: AssemblyProduct("PKGEditorRemastered")]
-[assembly: AssemblyCopyright("Copyright © 2018-2020 Maxton")]
+[assembly: AssemblyCopyright("Copyright © 2026 kurmudge0n")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -23,16 +23,3 @@ using System.Runtime.Versioning;
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
 [assembly: Guid("60b5d407-d849-4b84-8a5e-d740ea1f8125")]
-
-// Version information for an assembly consists of the following four values:
-//
-//      Major Version
-//      Minor Version
-//      Build Number
-//      Revision
-//
-// You can specify all the values or you can default the Build and Revision Numbers
-// by using the '*' as shown below:
-// [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]

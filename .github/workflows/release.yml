@@ -1,0 +1,113 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Validate release tag
+        id: version
+        shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          if ($env:REF_TYPE -ne 'tag' -or $env:TAG_NAME -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw 'Select a release tag in the form vMAJOR.MINOR.PATCH, for example v1.2.3.';
+          }
+
+          [string]$version = $env:TAG_NAME.Substring(1);
+
+          foreach ([string]$component in $version.Split('.')) {
+            [uint32]$number = 0;
+
+            if (-not [uint32]::TryParse($component, [ref]$number) -or $number -gt 65534) {
+              throw 'Each version component must be between 0 and 65534.';
+            }
+          }
+
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append;
+
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install MAUI Windows workload
+        run: dotnet workload install maui-windows --skip-manifest-update
+
+      - name: Publish self-contained Windows application
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: >-
+          dotnet publish PKGEditorRemastered\PKGEditorRemastered.csproj
+          --framework net10.0-windows10.0.19041.0
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:WindowsPackageType=None
+          -p:WindowsAppSDKSelfContained=true
+          -p:Version=$env:RELEASE_VERSION
+          -p:AssemblyVersion=$env:RELEASE_VERSION
+          -p:FileVersion=$env:RELEASE_VERSION
+          --output "${{ runner.temp }}\pkg-editor-publish"
+
+      - name: Create release ZIP and checksum
+        id: package
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          PUBLISH_DIR: ${{ runner.temp }}\pkg-editor-publish
+          OUTPUT_DIR: ${{ runner.temp }}
+        run: |
+          [string]$exePath = Join-Path $env:PUBLISH_DIR 'PKGEditorRemastered.exe';
+
+          if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
+            throw 'Publish did not produce PKGEditorRemastered.exe.';
+          }
+
+          Copy-Item -LiteralPath 'README.md', 'LICENSE.txt' -Destination $env:PUBLISH_DIR -ErrorAction Stop;
+
+          [string]$archiveName = "PKGEditorRemastered-$($env:TAG_NAME)-win-x64.zip";
+          [string]$archivePath = Join-Path $env:OUTPUT_DIR $archiveName;
+          [string]$checksumPath = "$archivePath.sha256";
+
+          Compress-Archive -Path (Join-Path $env:PUBLISH_DIR '*') -DestinationPath $archivePath -ErrorAction Stop;
+
+          [string]$hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant();
+
+          "$hash  $archiveName" | Out-File -FilePath $checksumPath -Encoding ascii;
+          "archive=$archivePath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append;
+          "checksum=$checksumPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append;
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKGEditorRemastered-${{ github.ref_name }}-win-x64
+          path: |
+            ${{ steps.package.outputs.archive }}
+            ${{ steps.package.outputs.checksum }}
+          if-no-files-found: error
+
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
+        run: gh release create "$env:TAG_NAME" "$env:ARCHIVE" "$env:CHECKSUM" --verify-tag --draft --generate-notes --title "PKG Editor Remastered $env:TAG_NAME"
