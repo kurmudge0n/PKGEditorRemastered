@@ -58,10 +58,7 @@ public partial class CryptoDebugView : ContentView
     /// </summary>
     /// <param name="sender">Close Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnCloseClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnCloseClicked(object? sender, EventArgs e)
     {
         if (_busy)
         {
@@ -72,7 +69,7 @@ public partial class CryptoDebugView : ContentView
 
         try
         {
-            await Navigation.PopAsync(true);
+            _ = await Navigation.PopAsync(true);
         }
         catch (Exception ex)
         {
@@ -87,10 +84,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Opens a standalone PFS image and displays its header and raw first block.</summary>
     /// <param name="sender">Open Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnOpenPFSClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnOpenPFSClicked(object? sender, EventArgs e)
     {
         if (_busy)
         {
@@ -137,10 +131,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Derives tweak and data keys whenever complete valid inputs are supplied.</summary>
     /// <param name="sender">Changed Entry</param>
     /// <param name="e">Text Change</param>
-    private void OnDerivationInputChanged(
-        object? sender,
-        TextChangedEventArgs e
-    )
+    private void OnDerivationInputChanged(object? sender, TextChangedEventArgs e)
     {
         if (!_initialized)
         {
@@ -180,10 +171,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Marks the sector preview as requiring reload.</summary>
     /// <param name="sender">Changed Entry</param>
     /// <param name="e">Text Change</param>
-    private void OnXTSInputChanged(
-        object? sender,
-        TextChangedEventArgs e
-    )
+    private void OnXTSInputChanged(object? sender, TextChangedEventArgs e)
     {
         if (
             _initialized
@@ -198,10 +186,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Reloads the first PFS block using the supplied XTS parameters.</summary>
     /// <param name="sender">Reload Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnReloadClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnReloadClicked(object? sender, EventArgs e)
     {
         if (_busy || _path is null)
         {
@@ -324,11 +309,11 @@ public partial class CryptoDebugView : ContentView
         {
             if (index > 0 && index % 16 == 0)
             {
-                text.AppendLine();
+                _ = text.AppendLine();
             }
 
-            text.Append(buffer[index].ToString("X2"));
-            text.Append(' ');
+            _ = text.Append(buffer[index].ToString("X2"));
+            _ = text.Append(' ');
         }
 
         return (header, text.ToString());
@@ -337,9 +322,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Formats the public PFS header fields for inspection.</summary>
     /// <param name="header">PFS Header</param>
     /// <returns>Formatted Header</returns>
-    private static string FormatHeader(
-        PFSHeaderModel header
-    )
+    private static string FormatHeader(PFSHeaderModel header)
     {
         StringBuilder text = new();
 
@@ -364,11 +347,11 @@ public partial class CryptoDebugView : ContentView
 
             if (item is byte[] bytes)
             {
-                text.AppendLine($"{indent}{field.Name}: {Convert.ToHexString(bytes)}");
+                _ = text.AppendLine($"{indent}{field.Name}: {Convert.ToHexString(bytes)}");
             }
             else if (item is Array array)
             {
-                text.AppendLine($"{indent}{field.Name} ({array.Length}):");
+                _ = text.AppendLine($"{indent}{field.Name} ({array.Length}):");
 
                 for (int index = 0; index < array.Length; index++)
                 {
@@ -379,7 +362,7 @@ public partial class CryptoDebugView : ContentView
                         continue;
                     }
 
-                    text.AppendLine($"{indent}  [{index}]:");
+                    _ = text.AppendLine($"{indent}  [{index}]:");
                     AppendFields(text, element, $"{indent}    ");
                 }
             }
@@ -390,12 +373,12 @@ public partial class CryptoDebugView : ContentView
                 && item is not string
             )
             {
-                text.AppendLine($"{indent}{field.Name}:");
+                _ = text.AppendLine($"{indent}{field.Name}:");
                 AppendFields(text, item, $"{indent}  ");
             }
             else
             {
-                text.AppendLine($"{indent}{field.Name}: {item}");
+                _ = text.AppendLine($"{indent}{field.Name}: {item}");
             }
         }
     }
@@ -403,10 +386,7 @@ public partial class CryptoDebugView : ContentView
     /// <summary>Enables native text selection, copying, and scrolling for a read-only preview.</summary>
     /// <param name="sender">Preview Editor</param>
     /// <param name="e">Event Arguments</param>
-    private void OnPreviewHandlerChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnPreviewHandlerChanged(object? sender, EventArgs e)
     {
         if (sender is Editor { Handler.PlatformView: Microsoft.UI.Xaml.Controls.TextBox textBox })
         {
@@ -463,7 +443,7 @@ public partial class CryptoDebugView : ContentView
 
             if (element is Microsoft.UI.Xaml.Controls.ScrollViewer scrollViewer)
             {
-                scrollViewer.ChangeView(0, 0, null, true);
+                _ = scrollViewer.ChangeView(0, 0, null, true);
 
                 return;
             }
@@ -481,9 +461,7 @@ public partial class CryptoDebugView : ContentView
 
     /// <summary>Updates the UI and notifies the host about operation state.</summary>
     /// <param name="busy">Busy State</param>
-    private void SetBusy(
-        bool busy
-    )
+    private void SetBusy(bool busy)
     {
         _busy = busy;
 
@@ -525,10 +503,7 @@ public partial class CryptoDebugView : ContentView
     /// <param name="title">Error Title</param>
     /// <param name="message">Error Message</param>
     /// <returns>Dialog Task</returns>
-    private async Task ShowErrorAsync(
-        string title,
-        string message
-    )
+    private async Task ShowErrorAsync(string title, string message)
     {
         if (Window?.Page is Page page)
         {

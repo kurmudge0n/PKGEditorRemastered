@@ -22,10 +22,7 @@ public class FileEntry(ENTRY_ID id, Action<Stream> writer, uint length) : Entry
     /// </summary>
     /// <param name="id">Entry ID</param>
     /// <param name="path">Path to the file</param>
-    public FileEntry(
-        ENTRY_ID id,
-        string path
-    ) : this(
+    public FileEntry(ENTRY_ID id, string path) : this(
         id,
         s =>
         {
@@ -77,9 +74,7 @@ public class FileEntry(ENTRY_ID id, Action<Stream> writer, uint length) : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    ) => _writer(s);
+    public override void Write(Stream s) => _writer(s);
 
     #endregion Public Methods
 

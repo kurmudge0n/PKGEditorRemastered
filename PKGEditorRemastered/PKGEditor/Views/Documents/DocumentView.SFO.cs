@@ -139,7 +139,7 @@ public partial class DocumentView
 
             _preparedPackageSFO = null;
 
-            await WaitForDocumentFrameAsync();
+            _ = await WaitForDocumentFrameAsync();
 
             if (generation == _packageSFOGeneration)
             {

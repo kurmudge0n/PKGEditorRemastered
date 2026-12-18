@@ -108,10 +108,7 @@ public partial class MainPage : ContentPage
     /// <summary>Chooses And Opens A Supported Document</summary>
     /// <param name="sender">Open Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnOpenFileClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnOpenFileClicked(object? sender, EventArgs e)
     {
         if (_interactionBusy)
         {
@@ -161,10 +158,7 @@ public partial class MainPage : ContentPage
     /// <summary>Saves The Current Editable Document</summary>
     /// <param name="sender">Save Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnSaveSFOClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnSaveSFOClicked(object? sender, EventArgs e)
     {
         if (!_interactionBusy && _activeDocument is { CanSave: true } document)
         {
@@ -175,10 +169,7 @@ public partial class MainPage : ContentPage
     /// <summary>Closes The Active Document After Confirming Unsaved Changes</summary>
     /// <param name="sender">Close Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnCloseFileClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnCloseFileClicked(object? sender, EventArgs e)
     {
         if (_interactionBusy || _activeDocument is not { IsBusy: false } document)
         {
@@ -204,9 +195,7 @@ public partial class MainPage : ContentPage
 
     /// <summary>Removes a document and selects a remaining tab when necessary.</summary>
     /// <param name="document">Document To Remove</param>
-    private void RemoveDocument(
-        DocumentView document
-    )
+    private void RemoveDocument(DocumentView document)
     {
         int index = _documents.IndexOf(document);
 
@@ -216,7 +205,7 @@ public partial class MainPage : ContentPage
 
         DocumentTabs.Children.Remove(_tabs[document]);
 
-        _tabs.Remove(document);
+        _ = _tabs.Remove(document);
 
         _documents.RemoveAt(index);
 
@@ -233,19 +222,14 @@ public partial class MainPage : ContentPage
     /// <summary>Refreshes Tabs And Menu State After A Document Change</summary>
     /// <param name="sender">Document</param>
     /// <param name="e">State Change</param>
-    private void OnDocumentStateChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDocumentStateChanged(object? sender, EventArgs e)
     {
         RefreshShell();
     }
 
     /// <summary>Selects A Document And Refreshes Its Tab Styling</summary>
     /// <param name="document">Document Or Null To Clear The Selection</param>
-    private void SelectDocument(
-        DocumentView? document
-    )
+    private void SelectDocument(DocumentView? document)
     {
         if (
             _interactionBusy
@@ -270,9 +254,7 @@ public partial class MainPage : ContentPage
 
     /// <summary>Guards Shell Interaction During Pickers And Tool Operations</summary>
     /// <param name="busy">Whether An Operation Is Active</param>
-    private void SetInteractionBusy(
-        bool busy
-    )
+    private void SetInteractionBusy(bool busy)
     {
         _interactionBusy = busy;
 

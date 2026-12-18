@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
@@ -24,7 +26,7 @@ public enum PFS_MODE : ushort
     /// <summary>
     /// Encrypted
     /// </summary>
-    Encrypted = 0x4,
+    Encrypted = Constants.HEX_4,
 
     /// <summary>
     /// Unknown Flag Always Set

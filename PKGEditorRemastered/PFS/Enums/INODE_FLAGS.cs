@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
@@ -19,7 +21,7 @@ public enum INODE_FLAGS : uint
     /// <summary>
     /// Unk2
     /// </summary>
-    Unk2 = 0x4,
+    Unk2 = Constants.HEX_4,
 
     /// <summary>
     /// Unk3
@@ -29,7 +31,7 @@ public enum INODE_FLAGS : uint
     /// <summary>
     /// Readonly
     /// </summary>
-    Readonly = 0x10,
+    Readonly = Constants.HEX_10,
 
     /// <summary>
     /// Unk4
@@ -69,7 +71,7 @@ public enum INODE_FLAGS : uint
     /// <summary>
     /// Unk11
     /// </summary>
-    Unk11 = 0x1000,
+    Unk11 = Constants.HEX_1000,
 
     /// <summary>
     /// Unk12

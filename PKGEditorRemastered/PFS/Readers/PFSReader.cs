@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
@@ -28,7 +29,7 @@ public class PFSReader
     /// <summary>
     /// Dinodes
     /// </summary>
-    private readonly InodeModel[] _dinodes;
+    private readonly PFSInodeModel[] _dinodes;
 
     /// <summary>
     /// Root
@@ -100,29 +101,28 @@ public class PFSReader
         }
 
         int dinodeSize;
-        Func<Stream, InodeModel> dinodeReader;
+        Func<Stream, PFSInodeModel> dinodeReader;
 
         if (_hdr.Mode.HasFlag(PFS_MODE.Signed))
         {
-            _dinodes = new DinodeS32Model[_hdr.DinodeCount];
+            _dinodes = new Signed32BitInodeModel[_hdr.DiskInodeCount];
 
-            dinodeReader = DinodeS32Model.ReadFromStream;
+            dinodeReader = Signed32BitInodeModel.ReadFromStream;
 
             dinodeSize = 0x2C8;
         }
         else
         {
-            _dinodes = new DinodeD32Model[_hdr.DinodeCount];
+            _dinodes = new Unsigned32BitInodeModel[_hdr.DiskInodeCount];
 
-            dinodeReader = DinodeD32Model.ReadFromStream;
+            dinodeReader = Unsigned32BitInodeModel.ReadFromStream;
 
             dinodeSize = 0xA8;
         }
 
         if (_hdr.Mode.HasFlag(PFS_MODE.Encrypted))
         {
-            const int XTS_SECTOR_SIZE = 0x1000;
-            uint xtsStartSector = _hdr.BlockSize / XTS_SECTOR_SIZE;
+            uint xtsStartSector = _hdr.BlockSize / Constants.HEX_1000;
 
             if (ekpfs is not null)
             {
@@ -135,11 +135,11 @@ public class PFSReader
                     (pfs_flags & 0x2000000000000000UL) != 0
                 );
 
-                _reader = new XTSDecryptReader(_reader, dataKey, tweakKey, xtsStartSector, XTS_SECTOR_SIZE);
+                _reader = new XTSDecryptReader(_reader, dataKey, tweakKey, xtsStartSector, Constants.HEX_1000);
             }
             else if (data is not null && tweak is not null)
             {
-                _reader = new XTSDecryptReader(_reader, data, tweak, xtsStartSector, XTS_SECTOR_SIZE);
+                _reader = new XTSDecryptReader(_reader, data, tweak, xtsStartSector, Constants.HEX_1000);
             }
             else
             {
@@ -155,7 +155,7 @@ public class PFSReader
 
         _sectorStream = new MemoryStream(_sectorBuf);
 
-        for (int i = 0; i < _hdr.DinodeBlockCount; i++)
+        for (int i = 0; i < _hdr.DiskInodeBlockCount; i++)
         {
             long position = _hdr.BlockSize + _hdr.BlockSize * i;
 
@@ -163,7 +163,7 @@ public class PFSReader
 
             _sectorStream.Position = 0;
 
-            for (int j = 0; j < maxPerSector && total < _hdr.DinodeCount; j++)
+            for (int j = 0; j < maxPerSector && total < _hdr.DiskInodeCount; j++)
             {
                 _dinodes[total++] = dinodeReader(_sectorStream);
             }
@@ -171,9 +171,10 @@ public class PFSReader
 
         _root = LoadDir(0, null, string.Empty);
 
-        _uroot = _root.Get("uroot") as PFSReaderDir ?? throw new Exception("Invalid PFS image (no uroot)");
+        _uroot = _root.Get(Constants.DIRECTORY_UROOT) as PFSReaderDir
+            ?? throw new Exception($"Invalid PFS image (no {Constants.DIRECTORY_UROOT})");
 
-        _uroot.Name = "uroot";
+        _uroot.Name = Constants.DIRECTORY_UROOT;
     }
 
     #endregion Constructors
@@ -195,9 +196,7 @@ public class PFSReader
     /// </summary>
     /// <param name="fullPath">Full Path</param>
     /// <returns>PFS Reader File, or <see langword="null"/> if the path does not identify a file</returns>
-    public PFSReaderFile? GetFile(
-        string fullPath
-    )
+    public PFSReaderFile? GetFile(string fullPath)
     {
         return _uroot.GetPath(fullPath) as PFSReaderFile;
     }
@@ -255,7 +254,7 @@ public class PFSReader
             Parent = parent
         };
 
-        InodeModel ino = _dinodes[dinode];
+        PFSInodeModel ino = _dinodes[dinode];
         List<Func<PFSReaderDir>> postLoad = [];
         int blocks = (int)ino.Blocks;
 
@@ -279,7 +278,7 @@ public class PFSReader
 
             while (position < _hdr.BlockSize * (x + 1))
             {
-                PFSDirentModel dirent = PFSDirentModel.ReadFromStream(_sectorStream);
+                PFSDirectoryEntryModel dirent = PFSDirectoryEntryModel.ReadFromStream(_sectorStream);
 
                 if (dirent.EntSize == 0)
                 {
@@ -288,15 +287,15 @@ public class PFSReader
 
                 switch (dirent.Type)
                 {
-                    case DIRENT_TYPE.File:
+                    case DIRECTORY_ENTRY_TYPE.File:
                         ret.Children.Add(LoadFile(dirent.InodeNumber, ret, dirent.Name));
                         break;
-                    case DIRENT_TYPE.Directory:
+                    case DIRECTORY_ENTRY_TYPE.Directory:
                         postLoad.Add(() => LoadDir(dirent.InodeNumber, ret, dirent.Name));
                         break;
-                    case DIRENT_TYPE.Dot:
+                    case DIRECTORY_ENTRY_TYPE.Dot:
                         break;
-                    case DIRENT_TYPE.DotDot:
+                    case DIRECTORY_ENTRY_TYPE.DotDot:
                         break;
                     default:
                         break;

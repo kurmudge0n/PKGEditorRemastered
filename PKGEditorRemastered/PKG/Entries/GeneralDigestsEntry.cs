@@ -56,10 +56,7 @@ public class GeneralDigestsEntry : Entry
     /// </summary>
     /// <param name="flag">Flag</param>
     /// <param name="value">Value</param>
-    public void Set(
-        GENERAL_DIGEST flag,
-        byte[] value
-    )
+    public void Set(GENERAL_DIGEST flag, byte[] value)
     {
         Buffer.BlockCopy(value, 0, Digests[flag], 0, 32);
 
@@ -100,9 +97,7 @@ public class GeneralDigestsEntry : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         s.WriteUInt16BE(unk1);
         s.WriteUInt16BE(type);
@@ -135,9 +130,7 @@ public class GeneralDigestsEntry : Entry
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>General Digests Entry Result</returns>
-    public static GeneralDigestsEntry Read(
-        Stream s
-    )
+    public static GeneralDigestsEntry Read(Stream s)
     {
         GeneralDigestsEntry retVal = new()
         {

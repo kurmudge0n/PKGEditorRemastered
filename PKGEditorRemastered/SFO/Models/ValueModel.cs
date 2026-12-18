@@ -69,7 +69,7 @@ public abstract class ValueModel(string name, SFO_ENTRY_TYPE type)
 
                 if (value.Contains("0x"))
                 {
-                    int.TryParse(
+                    _ = int.TryParse(
                         value.Replace("0x", string.Empty),
                         NumberStyles.HexNumber,
                         CultureInfo.InvariantCulture,
@@ -78,7 +78,7 @@ public abstract class ValueModel(string name, SFO_ENTRY_TYPE type)
                 }
                 else
                 {
-                    int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out newNumber);
+                    _ = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out newNumber);
                 }
 
                 return new IntegerValueModel(name, newNumber);

@@ -58,9 +58,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="activationState">Activation State</param>
     /// <returns>The main application window.</returns>
-    protected override Window CreateWindow(
-        IActivationState? activationState
-    )
+    protected override Window CreateWindow(IActivationState? activationState)
     {
         _mainPage = new MainPage();
 
@@ -106,10 +104,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender">Theme Button</param>
     /// <param name="e">Click Event</param>
-    private void OnThemeToggleClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnThemeToggleClicked(object? sender, EventArgs e)
     {
         AppTheme theme = RequestedTheme == AppTheme.Dark ? AppTheme.Light : AppTheme.Dark;
 
@@ -123,10 +118,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender">Application</param>
     /// <param name="e">Theme Change</param>
-    private void OnRequestedThemeChanged(
-        object? sender,
-        AppThemeChangedEventArgs e
-    )
+    private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
     {
         UpdateThemeButton();
 
@@ -143,9 +135,7 @@ public partial class App : Application
     /// Applies The Theme To Native Controls Hosted By The Window
     /// </summary>
     /// <param name="nativeWindow">Native Window</param>
-    private void ApplyNativeTheme(
-        Microsoft.UI.Xaml.Window nativeWindow
-    )
+    private void ApplyNativeTheme(Microsoft.UI.Xaml.Window nativeWindow)
     {
         if (nativeWindow.Content is Microsoft.UI.Xaml.FrameworkElement root)
         {
@@ -180,10 +170,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender">Window</param>
     /// <param name="e">Event Arguments</param>
-    private void OnWindowCreated(
-        object? sender,
-        EventArgs e
-    )
+    private void OnWindowCreated(object? sender, EventArgs e)
     {
         if (sender is Window window && window.Handler?.PlatformView is Microsoft.UI.Xaml.Window nativeWindow)
         {
@@ -199,10 +186,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender">Window</param>
     /// <param name="e">Event Arguments</param>
-    private void OnWindowActivated(
-        object? sender,
-        EventArgs e
-    )
+    private void OnWindowActivated(object? sender, EventArgs e)
     {
         if (sender is Window window && window.Handler?.PlatformView is Microsoft.UI.Xaml.Window nativeWindow)
         {
@@ -214,9 +198,7 @@ public partial class App : Application
     /// Sets The Native Title And Original Application Icon
     /// </summary>
     /// <param name="nativeWindow">Native Window</param>
-    private static void ConfigureTitleBar(
-        Microsoft.UI.Xaml.Window nativeWindow
-    )
+    private static void ConfigureTitleBar(Microsoft.UI.Xaml.Window nativeWindow)
     {
         nativeWindow.AppWindow.Title = "PKG Editor Remastered";
 
@@ -230,10 +212,7 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender">Native Window</param>
     /// <param name="args">Closing Arguments</param>
-    private async void OnWindowClosing(
-        AppWindow sender,
-        AppWindowClosingEventArgs args
-    )
+    private async void OnWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
         if (_closeConfirmationOpen)
         {

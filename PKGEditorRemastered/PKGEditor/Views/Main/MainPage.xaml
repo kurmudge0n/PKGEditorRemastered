@@ -38,6 +38,7 @@
             <MenuFlyoutItem x:Name="MetadataMenuItem" Text="Set PKG/PFS File Metadata" Clicked="OnSetFileMetadataClicked" />
         </MenuBarItem>
         <MenuBarItem Text="Help">
+            <MenuFlyoutItem Text="Project Repo on GitHub" Clicked="OnGitHubClicked" />
             <MenuFlyoutItem Text="About..." Clicked="OnAboutClicked" />
         </MenuBarItem>
     </ContentPage.MenuBarItems>

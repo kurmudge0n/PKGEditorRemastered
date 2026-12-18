@@ -13,9 +13,7 @@ internal static partial class PackagePartsPicker
     /// <summary>Chooses Numbered Parts On An STA Thread Without Blocking The XAML Dispatcher</summary>
     /// <param name="owner">Owning Window Handle</param>
     /// <returns>Selected Numbered-Part Paths Or An Empty List When Cancelled</returns>
-    public static Task<List<string>> PickAsync(
-        nint owner
-    )
+    public static Task<List<string>> PickAsync(nint owner)
     {
         return PickFilesAsync(
             owner,
@@ -63,9 +61,7 @@ internal static partial class PackagePartsPicker
     /// <summary>Groups Selected Numbered Parts Into Distinct Packages Beginning With Part Zero</summary>
     /// <param name="paths">Selected Part Paths</param>
     /// <returns>Distinct First Parts In Selection Order</returns>
-    public static List<string> GetFirstParts(
-        IEnumerable<string> paths
-    )
+    public static List<string> GetFirstParts(IEnumerable<string> paths)
     {
         List<string> retVal = [];
 
@@ -202,9 +198,7 @@ internal static partial class PackagePartsPicker
     /// <returns>Whether Files Were Selected</returns>
     [LibraryImport("comdlg32.dll", EntryPoint = "GetOpenFileNameW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetOpenFileName(
-        ref NativeFileDialogModel dialog
-    );
+    private static partial bool GetOpenFileName(ref NativeFileDialogModel dialog);
 
     /// <summary>Retrieves A Native Dialog Failure Code Or Zero For Cancellation</summary>
     /// <returns>Native Dialog Error Code</returns>

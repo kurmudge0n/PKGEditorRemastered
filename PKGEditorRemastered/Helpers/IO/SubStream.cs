@@ -75,7 +75,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     public override long Position
     {
         get => _position;
-        set => Seek(value, SeekOrigin.Begin);
+        set => _ = Seek(value, SeekOrigin.Begin);
     }
 
     #endregion Properties
@@ -98,7 +98,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
         int retVal;
 
         // Seek to the current position within the window in the parent stream.
-        _parent.Seek(_offset + Position, SeekOrigin.Begin);
+        _ = _parent.Seek(_offset + Position, SeekOrigin.Begin);
 
         // Clamp the read count to the end of the window.
         if (count + Position > Length)

@@ -21,9 +21,7 @@ public partial class DocumentView
     /// Applies Drafts And Validates A Project Before Building Its Image
     /// </summary>
     /// <param name="pfs">Whether To Build A PFS Image Instead Of A Package</param>
-    private async Task BuildProjectAsync(
-        bool pfs
-    )
+    private async Task BuildProjectAsync(bool pfs)
     {
         if (_loadedGp4 is not GP4Project project)
         {
@@ -110,7 +108,7 @@ public partial class DocumentView
         string outputDirectory = Path.GetDirectoryName(output)
             ?? throw new InvalidOperationException("The output directory is unavailable.");
 
-        Directory.CreateDirectory(outputDirectory);
+        _ = Directory.CreateDirectory(outputDirectory);
 
         string temporary = Path.Combine(outputDirectory, Path.GetRandomFileName());
 
@@ -122,12 +120,12 @@ public partial class DocumentView
             {
                 using FileStream stream = new(temporary, FileMode.CreateNew, FileAccess.Write);
 
-                new PFSBuilder(PFSPropertiesModel.MakeInnerPFSProps(properties), message => progress.Report(message))
+                new PFSBuilder(PFSPropertiesModel.MakeInnerPFSProps(properties), progress.Report)
                     .WriteImage(stream);
             }
             else
             {
-                new PKGBuilder(properties).Write(temporary, message => progress.Report(message));
+                _ = new PKGBuilder(properties).Write(temporary, progress.Report);
             }
 
             File.Move(temporary, output, true);

@@ -7,7 +7,7 @@ namespace PKGEditorRemastered.PFS.Models;
 /// <summary>
 /// Represents a PFS dirent. Directories are stored ondisk as blocks of dirents.
 /// </summary>
-public class PFSDirentModel
+public class PFSDirectoryEntryModel
 {
 
     #region Properties
@@ -26,7 +26,7 @@ public class PFSDirentModel
     /// <summary>
     /// Type
     /// </summary>
-    public DIRENT_TYPE Type;
+    public DIRECTORY_ENTRY_TYPE Type;
 
     /// <summary>
     /// Name Length
@@ -92,9 +92,7 @@ public class PFSDirentModel
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public void WriteToStream(
-        Stream s
-    )
+    public void WriteToStream(Stream s)
     {
         long pos = s.Position;
 
@@ -114,16 +112,14 @@ public class PFSDirentModel
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>PFS Dirent Model Result</returns>
-    public static PFSDirentModel ReadFromStream(
-        Stream s
-    )
+    public static PFSDirectoryEntryModel ReadFromStream(Stream s)
     {
         long pos = s.Position;
 
-        PFSDirentModel d = new()
+        PFSDirectoryEntryModel d = new()
         {
             InodeNumber = s.ReadUInt32LE(),
-            Type = (DIRENT_TYPE)s.ReadInt32LE(),
+            Type = (DIRECTORY_ENTRY_TYPE)s.ReadInt32LE(),
             NameLength = s.ReadInt32LE(),
             EntSize = s.ReadInt32LE(),
         };

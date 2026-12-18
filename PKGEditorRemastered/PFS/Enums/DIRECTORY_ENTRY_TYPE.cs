@@ -1,9 +1,9 @@
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
-/// Describes the nature of the dirent
+/// Describes the nature of the directory entry.
 /// </summary>
-public enum DIRENT_TYPE : int
+public enum DIRECTORY_ENTRY_TYPE : int
 {
 
     /// <summary>

@@ -26,9 +26,7 @@ public class MChunkAttrModel
     /// Write To
     /// </summary>
     /// <param name="s">S</param>
-    public void WriteTo(
-        Stream s
-    )
+    public void WriteTo(Stream s)
     {
         s.WriteUInt64LE(Offset);
         s.WriteUInt64LE(Size);

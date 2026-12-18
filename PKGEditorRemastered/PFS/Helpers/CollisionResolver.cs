@@ -24,17 +24,15 @@ public class CollisionResolver
     /// Collision Resolver
     /// </summary>
     /// <param name="ents">Ents</param>
-    public CollisionResolver(
-        List<List<PFSDirentModel>> ents
-    )
+    public CollisionResolver(List<List<PFSDirectoryEntryModel>> ents)
     {
         _entries = ents;
 
         int size = 0;
 
-        foreach (List<PFSDirentModel> l in ents)
+        foreach (List<PFSDirectoryEntryModel> l in ents)
         {
-            foreach (PFSDirentModel e in l)
+            foreach (PFSDirectoryEntryModel e in l)
             {
                 size += e.EntSize;
             }
@@ -52,7 +50,7 @@ public class CollisionResolver
     /// <summary>
     /// Entries
     /// </summary>
-    private readonly List<List<PFSDirentModel>> _entries;
+    private readonly List<List<PFSDirectoryEntryModel>> _entries;
 
     #endregion Fields
 
@@ -62,13 +60,11 @@ public class CollisionResolver
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public void WriteToStream(
-        Stream s
-    )
+    public void WriteToStream(Stream s)
     {
-        foreach (List<PFSDirentModel> d in _entries)
+        foreach (List<PFSDirectoryEntryModel> d in _entries)
         {
-            foreach (PFSDirentModel e in d)
+            foreach (PFSDirectoryEntryModel e in d)
             {
                 e.WriteToStream(s);
             }

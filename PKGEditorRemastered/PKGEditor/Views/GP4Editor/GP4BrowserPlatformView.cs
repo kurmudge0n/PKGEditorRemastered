@@ -90,7 +90,7 @@ public sealed class GP4BrowserPlatformView : Grid
         _list.Background = _background;
         ColumnSpacing = 8;
         Padding = new Thickness(4);
-        _status.RegisterPropertyChangedCallback(TextBlock.TextProperty, OnStatusTextChanged);
+        _ = _status.RegisterPropertyChangedCallback(TextBlock.TextProperty, OnStatusTextChanged);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -419,10 +419,7 @@ public sealed class GP4BrowserPlatformView : Grid
     /// <summary>Shows browser errors only while a message is present.</summary>
     /// <param name="sender">Status Element</param>
     /// <param name="property">Changed Property</param>
-    private void OnStatusTextChanged(
-        DependencyObject sender,
-        DependencyProperty property
-    )
+    private void OnStatusTextChanged(DependencyObject sender, DependencyProperty property)
     {
         _status.Visibility = string.IsNullOrEmpty(_status.Text) ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -518,11 +515,11 @@ public sealed class GP4BrowserPlatformView : Grid
 
         if (ReferenceEquals(node, _root))
         {
-            _owner.SetCurrentDirectory(null);
+            _ = _owner.SetCurrentDirectory(null);
         }
         else if (_directories.TryGetValue(node, out DirectoryModel? directory))
         {
-            _owner.SetCurrentDirectory(directory);
+            _ = _owner.SetCurrentDirectory(directory);
         }
     }
 
@@ -541,7 +538,7 @@ public sealed class GP4BrowserPlatformView : Grid
         {
             if (item.Tag is GP4BrowserRow row)
             {
-                selected.Add(row.Item.Model);
+                _ = selected.Add(row.Item.Model);
             }
         }
         List<GP4BrowserItem> next = [.. _owner.Items.Where(item => selected.Contains(item.Model))];
@@ -691,7 +688,7 @@ public sealed class GP4BrowserPlatformView : Grid
 
         if (row is null && !args.TryGetPosition(_list, out _) && _owner.SelectedItems.Count > 0)
         {
-            _rows.TryGetValue(_owner.SelectedItems[0].Model, out row);
+            _ = _rows.TryGetValue(_owner.SelectedItems[0].Model, out row);
         }
 
         if (row is not null && !_owner.SelectedItems.Any(item => ReferenceEquals(item.Model, row.Item.Model)))
@@ -733,7 +730,11 @@ public sealed class GP4BrowserPlatformView : Grid
     /// <param name="menu">Context Menu</param>
     /// <param name="element">Target Element</param>
     /// <param name="args">Context Request</param>
-    private static void ShowMenu(MenuFlyout menu, FrameworkElement element, ContextRequestedEventArgs args)
+    private static void ShowMenu(
+        MenuFlyout menu,
+        FrameworkElement element,
+        ContextRequestedEventArgs args
+    )
     {
         if (args.TryGetPosition(element, out Windows.Foundation.Point position))
         {
@@ -752,7 +753,12 @@ public sealed class GP4BrowserPlatformView : Grid
     /// <param name="text">Menu Text</param>
     /// <param name="action">Action Callback</param>
     /// <param name="enabled">Whether Enabled</param>
-    private static void AddMenuItem(MenuFlyout menu, string text, Action action, bool enabled = true)
+    private static void AddMenuItem(
+        MenuFlyout menu,
+        string text,
+        Action action,
+        bool enabled = true
+    )
     {
         MenuFlyoutItem item = new() { Text = text, IsEnabled = enabled };
         item.Click += (_, _) => action();

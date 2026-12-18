@@ -23,9 +23,7 @@ public class NameTableEntry : Entry
     /// <summary>
     /// Constructor intended to be used when reading from a PKG
     /// </summary>
-    public NameTableEntry(
-        List<string> names
-    )
+    public NameTableEntry(List<string> names)
     {
         int len = 0;
 
@@ -69,9 +67,7 @@ public class NameTableEntry : Entry
     /// <summary>
     /// Gets the offset of a name, adding it to the table if it's not here already.
     /// </summary>
-    public uint GetOffset(
-        string? name
-    )
+    public uint GetOffset(string? name)
     {
         if (name is null || name.Length == 0)
         {
@@ -97,9 +93,7 @@ public class NameTableEntry : Entry
     /// </summary>
     /// <param name="offset">Offset</param>
     /// <returns>String Result</returns>
-    public string? GetName(
-        uint offset
-    )
+    public string? GetName(uint offset)
     {
         int s = 0;
 
@@ -146,9 +140,7 @@ public class NameTableEntry : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         foreach (string k in _nameList)
         {
@@ -165,10 +157,7 @@ public class NameTableEntry : Entry
     /// <param name="e">E</param>
     /// <param name="pkg">PKG</param>
     /// <returns>Name Table Entry Result</returns>
-    public static NameTableEntry Read(
-        MetaEntryModel e,
-        Stream pkg
-    )
+    public static NameTableEntry Read(MetaEntryModel e, Stream pkg)
     {
         int sz = 0;
         List<string> names = [];

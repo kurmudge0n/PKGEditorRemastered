@@ -14,10 +14,7 @@ public sealed class XTSKeyModel
     /// <summary>Initializes A Stored XTS Key Pair</summary>
     /// <param name="data">Hexadecimal Data Key</param>
     /// <param name="tweak">Hexadecimal Tweak Key</param>
-    internal XTSKeyModel(
-        string data,
-        string tweak
-    )
+    internal XTSKeyModel(string data, string tweak)
     {
         Data = data;
 

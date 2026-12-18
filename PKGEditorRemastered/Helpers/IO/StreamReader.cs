@@ -4,7 +4,7 @@ namespace PKGEditorRemastered.Helpers.IO;
 /// Reads exactly the requested number of bytes from a stream at positions relative to a starting offset.
 /// </summary>
 /// <param name="stream">Source Stream</param>
-/// <param name="offset">Starting Zero-Based Offset</param>
+/// <param name="offset">Zero-Based Starting Offset</param>
 /// <param name="takeOwnership">Indicates Reader Ownership of the Stream</param>
 public partial class StreamReader(Stream stream, long offset = 0, bool takeOwnership = false) : IMemoryReader
 {

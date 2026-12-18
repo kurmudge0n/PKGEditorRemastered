@@ -51,9 +51,7 @@ public struct ChunkAttrModel
     /// Write To
     /// </summary>
     /// <param name="s">S</param>
-    public readonly void WriteTo(
-        Stream s
-    )
+    public readonly void WriteTo(Stream s)
     {
         s.WriteByte(Flag);
         s.WriteByte(ImageDiscLayerNumber);

@@ -48,10 +48,7 @@ public class XTSBlockTransform
     /// </summary>
     /// <param name="dataKey">AES Data Key</param>
     /// <param name="tweakKey">AES Tweak Key</param>
-    public XTSBlockTransform(
-        byte[] dataKey,
-        byte[] tweakKey
-    )
+    public XTSBlockTransform(byte[] dataKey, byte[] tweakKey)
     {
         _cipher = Aes.Create();
 
@@ -124,7 +121,7 @@ public class XTSBlockTransform
             : _cipher.CreateDecryptor();
 
         // Encrypt the tweak to produce the initial encrypted tweak.
-        tweakEncryptor.TransformBlock(_tweak, 0, 16, _encryptedTweak, 0);
+        _ = tweakEncryptor.TransformBlock(_tweak, 0, 16, _encryptedTweak, 0);
 
         // Process each 16-byte block of the sector.
         for (int destOffset = 0; destOffset < sector.Length; destOffset += 16)
@@ -136,7 +133,7 @@ public class XTSBlockTransform
             }
 
             // Encrypt or decrypt the XORed block.
-            cryptor.TransformBlock(_xor, 0, 16, _xor, 0);
+            _ = cryptor.TransformBlock(_xor, 0, 16, _xor, 0);
 
             // XOR the result with the encrypted tweak again and write it back to the sector.
             for (int x = 0; x < 16; x++)

@@ -43,18 +43,18 @@ public static class MauiProgram
 
         MauiAppBuilder builder = MauiApp.CreateBuilder();
 
-        builder.UseMauiApp<App>();
+        _ = builder.UseMauiApp<App>();
 
-        builder.ConfigureMauiHandlers(handlers =>
+        _ = builder.ConfigureMauiHandlers(handlers =>
         {
-            handlers.AddHandler<DirectoryTreeView, DirectoryTreeViewHandler>();
-            handlers.AddHandler<GP4BrowserView, GP4BrowserViewHandler>();
-            handlers.AddHandler<HeaderTreeView, HeaderTreeViewHandler>();
-            handlers.AddHandler<StandardDataGridView, StandardDataGridViewHandler>();
+            _ = handlers.AddHandler<DirectoryTreeView, DirectoryTreeViewHandler>();
+            _ = handlers.AddHandler<GP4BrowserView, GP4BrowserViewHandler>();
+            _ = handlers.AddHandler<HeaderTreeView, HeaderTreeViewHandler>();
+            _ = handlers.AddHandler<StandardDataGridView, StandardDataGridViewHandler>();
         });
 
 #if DEBUG
-        builder.Logging.AddDebug();
+        _ = builder.Logging.AddDebug();
 #endif
 
         return builder.Build();
@@ -79,17 +79,14 @@ public static class MauiProgram
     /// <summary>Lets The Menu Fill MAUI's Normally Auto-Sized Toolbar Content Columns</summary>
     /// <param name="sender">Native Menu</param>
     /// <param name="e">Loaded Event</param>
-    private static void OnMenuLoaded(
-        object sender,
-        Microsoft.UI.Xaml.RoutedEventArgs e
-    )
+    private static void OnMenuLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         if (sender is not Microsoft.UI.Xaml.Controls.MenuBar menu)
         {
             return;
         }
 
-        menu.DispatcherQueue.TryEnqueue(
+        _ = menu.DispatcherQueue.TryEnqueue(
             Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
             () => StretchMenuHost(menu)
         );
@@ -97,9 +94,7 @@ public static class MauiProgram
 
     /// <summary>Allocates Available Toolbar Width To The Menu Instead Of Empty Command Areas</summary>
     /// <param name="menu">Loaded Native Menu</param>
-    private static void StretchMenuHost(
-        Microsoft.UI.Xaml.Controls.MenuBar menu
-    )
+    private static void StretchMenuHost(Microsoft.UI.Xaml.Controls.MenuBar menu)
     {
         menu.Padding = new Microsoft.UI.Xaml.Thickness(0);
 
@@ -192,9 +187,7 @@ public static class MauiProgram
 
     /// <summary>Centers Text In The Native Menu Item's Internal Button Without Replacing Its Template</summary>
     /// <param name="element">Menu Item Or Template Descendant</param>
-    private static void CenterMenuItemContent(
-        Microsoft.UI.Xaml.DependencyObject element
-    )
+    private static void CenterMenuItemContent(Microsoft.UI.Xaml.DependencyObject element)
     {
         if (element is Microsoft.UI.Xaml.Controls.Button { Name: "ContentButton" } button)
         {
@@ -218,10 +211,7 @@ public static class MauiProgram
     /// </summary>
     /// <param name="sender">Native Menu Bar</param>
     /// <param name="e">Theme Event</param>
-    private static void ApplyMenuBackground(
-        Microsoft.UI.Xaml.FrameworkElement sender,
-        object e
-    )
+    private static void ApplyMenuBackground(Microsoft.UI.Xaml.FrameworkElement sender, object e)
     {
         if (sender is Microsoft.UI.Xaml.Controls.MenuBar menu)
         {

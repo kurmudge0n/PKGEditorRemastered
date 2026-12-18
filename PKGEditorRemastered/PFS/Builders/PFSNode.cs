@@ -5,7 +5,7 @@ namespace PKGEditorRemastered.PFS.Builders;
 /// <summary>
 /// PFS Builder Node
 /// </summary>
-public abstract class FSNode
+public abstract class PFSNode
 {
 
     #region Fields
@@ -13,7 +13,7 @@ public abstract class FSNode
     /// <summary>
     /// Parent Directory
     /// </summary>
-    public FSDir? Parent;
+    public PFSDirectory? Parent;
 
     /// <summary>
     /// Node Name
@@ -23,7 +23,7 @@ public abstract class FSNode
     /// <summary>
     /// Node Inode
     /// </summary>
-    private InodeModel? _inode;
+    private PFSInodeModel? _inode;
 
     #endregion Fields
 
@@ -33,7 +33,7 @@ public abstract class FSNode
     /// Node Inode
     /// </summary>
     /// <value>Initialized Inode</value>
-    public InodeModel Inode
+    public PFSInodeModel Inode
     {
         get => _inode ?? throw new InvalidOperationException("The PFS node inode was not initialized.");
         set => _inode = value;
@@ -60,9 +60,7 @@ public abstract class FSNode
     /// </summary>
     /// <param name="suffix">Optional Suffix</param>
     /// <returns>Full Path</returns>
-    public string FullPath(
-        string suffix = ""
-    )
+    public string FullPath(string suffix = "")
     {
         // A null parent indicates that this node is the root directory, which has no name.
         if (Parent is null)

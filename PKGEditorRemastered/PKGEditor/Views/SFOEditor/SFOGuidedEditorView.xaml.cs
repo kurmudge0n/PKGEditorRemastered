@@ -178,10 +178,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sfo">Caller-Owned SFO To Edit</param>
     /// <param name="isReadOnly">Whether The SFO Must Not Be Changed</param>
-    public void Load(
-        ParamSFO sfo,
-        bool isReadOnly = false
-    )
+    public void Load(ParamSFO sfo, bool isReadOnly = false)
     {
         ArgumentNullException.ThrowIfNull(sfo);
 
@@ -293,9 +290,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// Displays a validation or coordination message in the guided editor.
     /// </summary>
     /// <param name="message">Status Message</param>
-    public void SetStatus(
-        string message
-    )
+    public void SetStatus(string message)
     {
         StatusLabel.Text = message;
     }
@@ -425,9 +420,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="category">Category Code</param>
     /// <returns>Whether The Category Starts With A Game Code</returns>
-    private static bool IsGameCategory(
-        string? category
-    )
+    private static bool IsGameCategory(string? category)
     {
         return category?.StartsWith("g", StringComparison.OrdinalIgnoreCase) == true;
     }
@@ -437,9 +430,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="value">SFO Value</param>
     /// <returns>Integer Value, Or Zero</returns>
-    private static int GetIntegerValue(
-        ValueModel? value
-    )
+    private static int GetIntegerValue(ValueModel? value)
     {
         return value is IntegerValueModel integerValue ? integerValue.Value : 0;
     }
@@ -449,9 +440,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="checks">Bit Checkboxes</param>
     /// <returns>Combined 32-Bit Flags</returns>
-    private static int GetAttributeFlags(
-        CheckBox[] checks
-    )
+    private static int GetAttributeFlags(CheckBox[] checks)
     {
         int flags = 0;
 
@@ -471,10 +460,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="checks">Bit Checkboxes</param>
     /// <param name="flags">Combined 32-Bit Flags</param>
-    private static void SetAttributeFlags(
-        CheckBox[] checks,
-        int flags
-    )
+    private static void SetAttributeFlags(CheckBox[] checks, int flags)
     {
         for (int index = 0; index < 32; index++)
         {
@@ -487,9 +473,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="size">Download Size In Bytes</param>
     /// <returns>Picker Position, Or Minus One For An Unsupported Value</returns>
-    private static int GetDownloadSizeIndex(
-        int? size
-    )
+    private static int GetDownloadSizeIndex(int? size)
     {
         if (size is null)
         {
@@ -514,10 +498,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// <param name="changes">Validated Key Replacements</param>
     /// <param name="error">Validation Error, If Any</param>
     /// <returns>Whether The Draft Is Valid</returns>
-    private bool TryCreateChanges(
-        out Dictionary<string, ValueModel?>? changes,
-        out string error
-    )
+    private bool TryCreateChanges(out Dictionary<string, ValueModel?>? changes, out string error)
     {
         changes = null;
 
@@ -705,9 +686,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="contentId">Entered Content ID</param>
     /// <returns>Whether The Content ID Is Valid</returns>
-    private static bool IsValidContentId(
-        string contentId
-    )
+    private static bool IsValidContentId(string contentId)
     {
         if (
             contentId.Length != 36
@@ -798,10 +777,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// <param name="current">Current SFO Value</param>
     /// <param name="replacement">Proposed SFO Value</param>
     /// <returns>Whether Both Values Are Equivalent</returns>
-    private static bool AreEquivalent(
-        ValueModel? current,
-        ValueModel? replacement
-    )
+    private static bool AreEquivalent(ValueModel? current, ValueModel? replacement)
     {
         if (current is null || replacement is null)
         {
@@ -842,10 +818,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Changed Text Field</param>
     /// <param name="e">Text Change Arguments</param>
-    private void OnTextChanged(
-        object? sender,
-        TextChangedEventArgs e
-    )
+    private void OnTextChanged(object? sender, TextChangedEventArgs e)
     {
         OnInputChanged();
     }
@@ -855,10 +828,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Changed Picker</param>
     /// <param name="e">Selection Change Arguments</param>
-    private void OnPickerChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnPickerChanged(object? sender, EventArgs e)
     {
         OnInputChanged();
     }
@@ -868,10 +838,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Changed Checkbox</param>
     /// <param name="e">Checkbox Change Arguments</param>
-    private void OnFlagChanged(
-        object? sender,
-        CheckedChangedEventArgs e
-    )
+    private void OnFlagChanged(object? sender, CheckedChangedEventArgs e)
     {
         OnInputChanged();
     }
@@ -881,10 +848,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Enable Checkbox</param>
     /// <param name="e">Checkbox Change Arguments</param>
-    private void OnAttribute2EnabledChanged(
-        object? sender,
-        CheckedChangedEventArgs e
-    )
+    private void OnAttribute2EnabledChanged(object? sender, CheckedChangedEventArgs e)
     {
         Attributes2Panel.IsVisible = e.Value;
 
@@ -936,10 +900,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Apply Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnApplyClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnApplyClicked(object? sender, EventArgs e)
     {
         if (!_isReadOnly)
         {
@@ -952,10 +913,7 @@ public partial class SFOGuidedEditorView : ContentView
     /// </summary>
     /// <param name="sender">Discard Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnDiscardClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDiscardClicked(object? sender, EventArgs e)
     {
         if (_sfo is not null)
         {

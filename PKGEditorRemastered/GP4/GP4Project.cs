@@ -175,7 +175,7 @@ public class GP4Project
     /// <param name="f">File</param>
     public void DeleteFile(GP4FileModel f)
     {
-        Files.Files.Remove(f);
+        _ = Files.Files.Remove(f);
     }
 
     #endregion File Management
@@ -188,10 +188,7 @@ public class GP4Project
     /// <param name="parent">Parent Directory</param>
     /// <param name="name">New Directory Name</param>
     /// <returns>The new directory</returns>
-    public DirectoryModel AddDirectory(
-        DirectoryModel? parent,
-        string name
-    )
+    public DirectoryModel AddDirectory(DirectoryModel? parent, string name)
     {
         // Idempotence
         DirectoryModel? existingDir = (parent?.Children ?? RootDirectory)
@@ -255,10 +252,10 @@ public class GP4Project
 
         foreach (GP4FileModel f in deleteQueue)
         {
-            Files.Files.Remove(f);
+            _ = Files.Files.Remove(f);
         }
 
-        RootDirectory.Remove(d);
+        _ = RootDirectory.Remove(d);
         DeleteDirectories(d);
     }
 
@@ -268,7 +265,7 @@ public class GP4Project
     /// <param name="dir">Directory</param>
     private static void DeleteDirectories(DirectoryModel dir)
     {
-        dir.Parent?.Children.Remove(dir);
+        _ = dir.Parent?.Children.Remove(dir);
 
         dir.Parent = null;
 
@@ -385,10 +382,7 @@ public class GP4Project
     /// </summary>
     /// <param name="dirs">Directories To Link</param>
     /// <param name="parent">Parent Directory</param>
-    private static void SetParent(
-        List<DirectoryModel> dirs,
-        DirectoryModel? parent
-    )
+    private static void SetParent(List<DirectoryModel> dirs, DirectoryModel? parent)
     {
         foreach (DirectoryModel dir in dirs)
         {

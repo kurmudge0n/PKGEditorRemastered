@@ -194,7 +194,7 @@ public class LicenseDat : Entry
     /// </summary>
     public void DecryptSecretWithDebugKey()
     {
-        Crypto.AESCBCCFB128Decrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
+        _ = Crypto.AESCBCCFB128Decrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public class LicenseDat : Entry
     /// </summary>
     public void EncryptSecretWithDebugKey()
     {
-        Crypto.AESCBCCFB128Encrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
+        _ = Crypto.AESCBCCFB128Encrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
     }
 
     /// <summary>
@@ -223,9 +223,7 @@ public class LicenseDat : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         new LicenseDatWriter(s).Write(this);
     }

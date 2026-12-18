@@ -1,6 +1,7 @@
 using PKGEditorRemastered.GP4;
 using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers;
 using System.Globalization;
 
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
@@ -192,10 +193,7 @@ public partial class GP4EditorView : ContentView
     /// </summary>
     /// <param name="project">Caller-Owned Project</param>
     /// <param name="projectPath">GP4 Project Path</param>
-    public void Load(
-        GP4Project project,
-        string projectPath
-    )
+    public void Load(GP4Project project, string projectPath)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentException.ThrowIfNullOrWhiteSpace(projectPath);
@@ -429,9 +427,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Returns entry text without null values.</summary>
     /// <param name="entry">Entry Control</param>
     /// <returns>Entry Text</returns>
-    private static string Text(
-        Entry entry
-    )
+    private static string Text(Entry entry)
     {
         return entry.Text ?? string.Empty;
     }
@@ -440,10 +436,7 @@ public partial class GP4EditorView : ContentView
     /// <param name="text">Date Text</param>
     /// <param name="format">Required Format</param>
     /// <returns>Whether The Date Is Valid</returns>
-    private static bool ValidDate(
-        string text,
-        string format
-    )
+    private static bool ValidDate(string text, string format)
     {
         return DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
     }
@@ -451,9 +444,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Reports a validation error to both the user and the caller.</summary>
     /// <param name="message">Error Message</param>
     /// <returns>Validation Exception</returns>
-    private InvalidOperationException Error(
-        string message
-    )
+    private InvalidOperationException Error(string message)
     {
         StatusLabel.Text = message;
 
@@ -491,10 +482,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Updates the directory tree width from the footer slider.</summary>
     /// <param name="sender">Width Slider</param>
     /// <param name="e">Value Change</param>
-    private void OnTreeWidthChanged(
-        object? sender,
-        ValueChangedEventArgs e
-    )
+    private void OnTreeWidthChanged(object? sender, ValueChangedEventArgs e)
     {
         ProjectBrowser.SetTreeWidth(e.NewValue);
     }
@@ -502,10 +490,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Notifies the caller when a draft changes.</summary>
     /// <param name="sender">Event Source</param>
     /// <param name="e">Event Arguments</param>
-    private void OnDraftChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDraftChanged(object? sender, EventArgs e)
     {
         if (_changing || _project is null)
         {
@@ -522,12 +507,9 @@ public partial class GP4EditorView : ContentView
     /// <summary>Applies drafts from an editor button.</summary>
     /// <param name="sender">Event Source</param>
     /// <param name="e">Event Arguments</param>
-    private void OnApplyClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnApplyClicked(object? sender, EventArgs e)
     {
-        TryApply();
+        _ = TryApply();
     }
 
     /// <summary>Attempts to apply drafts without dismissing errors.</summary>
@@ -612,21 +594,16 @@ public partial class GP4EditorView : ContentView
     /// <summary>Checks a single image path segment.</summary>
     /// <param name="name">Target Name</param>
     /// <returns>Whether The Name Is Valid</returns>
-    private static bool ValidName(
-        string name
-    )
+    private static bool ValidName(string name)
     {
-        return !string.IsNullOrWhiteSpace(name) && name != "." && name != ".."
+        return !string.IsNullOrWhiteSpace(name) && name != Constants.DOT && name != Constants.DOT_DOT
             && name.IndexOfAny(['/', '\\', ':', '\0']) < 0 && !name.Any(char.IsControl);
     }
 
     /// <summary>Checks a file target for valid components, directory existence, and collisions.</summary>
     /// <param name="target">Target Path</param>
     /// <param name="except">Existing File To Ignore</param>
-    private void ValidateTarget(
-        string target,
-        GP4FileModel? except
-    )
+    private void ValidateTarget(string target, GP4FileModel? except)
     {
         if (_project is null)
         {
@@ -659,9 +636,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Enumerates and validates all sources before modifying the project.</summary>
     /// <param name="sources">Source File And Directory Paths</param>
     /// <returns>Import Operation</returns>
-    private async Task ImportPathsAsync(
-        List<string> sources
-    )
+    private async Task ImportPathsAsync(List<string> sources)
     {
         if (
             _importBusy
@@ -723,9 +698,9 @@ public partial class GP4EditorView : ContentView
 
             List<DirectoryModel> destination = parent?.Children ?? project.RootDirectory;
 
-            destination.EnsureCapacity(checked(destination.Count + directories.Count));
+            _ = destination.EnsureCapacity(checked(destination.Count + directories.Count));
 
-            project.Files.Files.EnsureCapacity(checked(project.Files.Files.Count + files.Count));
+            _ = project.Files.Files.EnsureCapacity(checked(project.Files.Files.Count + files.Count));
 
             destination.AddRange(directories);
 
@@ -832,11 +807,13 @@ public partial class GP4EditorView : ContentView
             }
             else
             {
-                files.Add(new GP4FileModel
-                {
-                    TargetPath = prefix + relative,
-                    OriginalPath = Path.GetRelativePath(projectDirectory, source)
-                });
+                files.Add(
+                    new GP4FileModel
+                    {
+                        TargetPath = prefix + relative,
+                        OriginalPath = Path.GetRelativePath(projectDirectory, source)
+                    }
+                );
             }
         }
 
@@ -890,9 +867,7 @@ public partial class GP4EditorView : ContentView
     /// <summary>Enumerates a tree in parent-first order, rejecting reparse points.</summary>
     /// <param name="root">Source Directory</param>
     /// <returns>Source Paths</returns>
-    private static List<(string Path, bool IsDirectory)> EnumerateTree(
-        string root
-    )
+    private static List<(string Path, bool IsDirectory)> EnumerateTree(string root)
     {
         if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
         {

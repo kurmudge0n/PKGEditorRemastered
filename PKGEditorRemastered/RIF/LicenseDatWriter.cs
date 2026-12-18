@@ -16,9 +16,7 @@ public class LicenseDatWriter(Stream stream) : WriterBase(true, stream)
     /// Write
     /// </summary>
     /// <param name="dat">DAT</param>
-    public void Write(
-        LicenseDat dat
-    )
+    public void Write(LicenseDat dat)
     {
         Write(0x52494600); // "RIF\0";
         Write(dat.Version);

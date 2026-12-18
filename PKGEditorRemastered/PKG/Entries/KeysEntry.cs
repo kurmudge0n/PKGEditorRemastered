@@ -97,9 +97,7 @@ public class KeysEntry : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         s.Write(seedDigest, 0, 32);
 
@@ -120,10 +118,7 @@ public class KeysEntry : Entry
     /// <param name="e">E</param>
     /// <param name="pkg">PKG</param>
     /// <returns>Keys Entry Result</returns>
-    public static KeysEntry Read(
-        MetaEntryModel e,
-        Stream pkg
-    )
+    public static KeysEntry Read(MetaEntryModel e, Stream pkg)
     {
         pkg.Position = e.DataOffset;
 

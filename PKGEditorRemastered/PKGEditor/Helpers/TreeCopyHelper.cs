@@ -22,9 +22,7 @@ internal static class TreeCopyHelper
     /// Enables Copying The Selected Node's Displayed Text
     /// </summary>
     /// <param name="tree">Native Tree</param>
-    public static void Attach(
-        TreeView tree
-    )
+    public static void Attach(TreeView tree)
     {
         tree.KeyDown += OnKeyDown;
 
@@ -35,9 +33,7 @@ internal static class TreeCopyHelper
     /// Removes Copy Event Subscriptions
     /// </summary>
     /// <param name="tree">Native Tree</param>
-    public static void Detach(
-        TreeView tree
-    )
+    public static void Detach(TreeView tree)
     {
         tree.KeyDown -= OnKeyDown;
 
@@ -53,10 +49,7 @@ internal static class TreeCopyHelper
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Key Event</param>
-    private static async void OnKeyDown(
-        object sender,
-        KeyRoutedEventArgs e
-    )
+    private static async void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -92,10 +85,7 @@ internal static class TreeCopyHelper
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Context Request</param>
-    private static void OnContextRequested(
-        UIElement sender,
-        ContextRequestedEventArgs e
-    )
+    private static void OnContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
         if (sender is not TreeView tree)
         {
@@ -150,10 +140,7 @@ internal static class TreeCopyHelper
     /// </summary>
     /// <param name="sender">Copy Command</param>
     /// <param name="e">Click Event</param>
-    private static async void OnCopyClicked(
-        object sender,
-        RoutedEventArgs e
-    )
+    private static async void OnCopyClicked(object sender, RoutedEventArgs e)
     {
         if (sender is MenuFlyoutItem { Tag: ValueTuple<TreeView, string> target })
         {
@@ -166,10 +153,7 @@ internal static class TreeCopyHelper
     /// </summary>
     /// <param name="tree">Owning Tree</param>
     /// <param name="text">Displayed Node Text</param>
-    private static async Task CopyAsync(
-        TreeView tree,
-        string text
-    )
+    private static async Task CopyAsync(TreeView tree, string text)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -193,7 +177,7 @@ internal static class TreeCopyHelper
                 CloseButtonText = "OK"
             };
 
-            await dialog.ShowAsync();
+            _ = await dialog.ShowAsync();
         }
     }
 

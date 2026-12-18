@@ -25,9 +25,7 @@ public sealed partial class HeaderTreeView : View
     /// Replaces The Header Without Combining Package And Filesystem Fields
     /// </summary>
     /// <param name="header">Header Or Null To Clear</param>
-    public void SetHeader(
-        object? header
-    )
+    public void SetHeader(object? header)
     {
         _header = header;
 
@@ -80,10 +78,7 @@ public sealed partial class HeaderTreeView : View
     /// <param name="name">Field Name Or Array Index</param>
     /// <param name="value">Field Value</param>
     /// <returns>Branch Or Key-Value Leaf</returns>
-    private static TreeViewNode CreateNode(
-        string name,
-        object? value
-    )
+    private static TreeViewNode CreateNode(string name, object? value)
     {
         if (
             value is null
@@ -126,10 +121,7 @@ public sealed partial class HeaderTreeView : View
     /// <param name="name">Field Name</param>
     /// <param name="value">Field Value</param>
     /// <returns>Leaf Node</returns>
-    private static TreeViewNode CreateLeaf(
-        string name,
-        object? value
-    )
+    private static TreeViewNode CreateLeaf(string name, object? value)
     {
         string description = value is byte[] bytes
             ? Convert.ToHexString(bytes)

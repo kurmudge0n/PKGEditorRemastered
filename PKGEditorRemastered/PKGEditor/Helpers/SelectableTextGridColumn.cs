@@ -29,10 +29,7 @@ public class SelectableTextGridColumn : TableViewTextColumn
     /// <param name="cell">Native Grid Cell</param>
     /// <param name="dataItem">Row Data</param>
     /// <returns>Selectable Cell Text</returns>
-    public override FrameworkElement GenerateElement(
-        TableViewCell cell,
-        object? dataItem
-    )
+    public override FrameworkElement GenerateElement(TableViewCell cell, object? dataItem)
     {
         TextBox text = new()
         {
@@ -65,10 +62,7 @@ public class SelectableTextGridColumn : TableViewTextColumn
     /// </summary>
     /// <param name="sender">Cell Text</param>
     /// <param name="e">Focus Event</param>
-    private static void OnTextGotFocus(
-        object sender,
-        RoutedEventArgs e
-    )
+    private static void OnTextGotFocus(object sender, RoutedEventArgs e)
     {
         DependencyObject? current = sender as DependencyObject;
 

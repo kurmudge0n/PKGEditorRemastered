@@ -22,13 +22,11 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     /// </summary>
     /// <param name="nodes">Nodes</param>
     /// <returns>Boolean Result</returns>
-    public static bool HasCollision(
-        List<FSNode> nodes
-    )
+    public static bool HasCollision(List<PFSNode> nodes)
     {
         HashSet<uint> hashSet = [];
 
-        foreach (FSNode n in nodes)
+        foreach (PFSNode n in nodes)
         {
             uint hash = HashFunction(n.FullPath());
 
@@ -37,7 +35,7 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
                 return true;
             }
 
-            hashSet.Add(hash);
+            _ = hashSet.Add(hash);
         }
 
         return false;
@@ -48,15 +46,13 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     /// </summary>
     /// <param name="nodes">Nodes</param>
     /// <returns>Flat Path Table And Optional Collision Resolver</returns>
-    public static Tuple<FlatPathTable, CollisionResolver?> Create(
-        List<FSNode> nodes
-    )
+    public static Tuple<FlatPathTable, CollisionResolver?> Create(List<PFSNode> nodes)
     {
         SortedDictionary<uint, uint> hashMap = [];
-        Dictionary<uint, List<FSNode>> nodeMap = [];
+        Dictionary<uint, List<PFSNode>> nodeMap = [];
         bool collision = false;
 
-        foreach (FSNode n in nodes)
+        foreach (PFSNode n in nodes)
         {
             uint hash = HashFunction(n.FullPath());
 
@@ -71,7 +67,7 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
             else
             {
                 hashMap[hash] = n.Inode.Number | (
-                    n is FSDir
+                    n is PFSDirectory
                         ? 0x20000000u
                         : 0u
                 );
@@ -86,25 +82,25 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
         }
 
         uint offset = 0;
-        List<List<PFSDirentModel>> colEnts = [];
+        List<List<PFSDirectoryEntryModel>> colEnts = [];
 
         foreach (KeyValuePair<uint, uint> kv in hashMap.Where(kv => kv.Value == 0x80000000).ToList())
         {
             hashMap[kv.Key] = 0x80000000 | offset;
 
-            List<PFSDirentModel> entList = [];
+            List<PFSDirectoryEntryModel> entList = [];
 
             colEnts.Add(entList);
 
-            foreach (FSNode node in nodeMap[kv.Key])
+            foreach (PFSNode node in nodeMap[kv.Key])
             {
-                PFSDirentModel d = new()
+                PFSDirectoryEntryModel d = new()
                 {
                     InodeNumber = node.Inode.Number,
 
-                    Type = node is FSDir
-                        ? DIRENT_TYPE.Directory
-                        : DIRENT_TYPE.File,
+                    Type = node is PFSDirectory
+                        ? DIRECTORY_ENTRY_TYPE.Directory
+                        : DIRECTORY_ENTRY_TYPE.File,
 
                     Name = node.FullPath(),
                 };
@@ -147,9 +143,7 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     /// Write this file to the stream.
     /// </summary>
     /// <param name="s"></param>
-    public void WriteToStream(
-        Stream s
-    )
+    public void WriteToStream(Stream s)
     {
         foreach (uint hash in _hashMap.Keys)
         {
@@ -167,9 +161,7 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
-    private static uint HashFunction(
-        string name
-    )
+    private static uint HashFunction(string name)
     {
         uint hash = 0;
 

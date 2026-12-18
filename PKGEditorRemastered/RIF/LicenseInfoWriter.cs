@@ -17,9 +17,7 @@ internal class LicenseInfoWriter(Stream stream) : WriterBase(true, stream)
     /// Write
     /// </summary>
     /// <param name="dat">DAT</param>
-    public void Write(
-        LicenseInfoModel dat
-    )
+    public void Write(LicenseInfoModel dat)
     {
         Write(Encoding.ASCII.GetBytes(dat.ContentId));
         Write(new byte[12]);

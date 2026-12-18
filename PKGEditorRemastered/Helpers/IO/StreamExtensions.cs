@@ -683,7 +683,7 @@ internal static class StreamExtensions
         // encountered, the end of the stream is reached, or the character limit is reached (if specified).
         while ((limit == -1 || sb.Length < limit) && (cur = s.ReadByte()) > 0)
         {
-            sb.Append((char)cur);
+            _ = sb.Append((char)cur);
         }
 
         return sb.ToString();

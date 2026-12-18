@@ -5,7 +5,7 @@ namespace PKGEditorRemastered.PFS.Models;
 /// <summary>
 /// Base class for inodes. Inodes can be signed or unsigned, and 32 or 64 bit.
 /// </summary>
-public abstract class InodeModel
+public abstract class PFSInodeModel
 {
 
     #region Constants
@@ -23,9 +23,9 @@ public abstract class InodeModel
     /// <summary>
     /// Inode Model
     /// </summary>
-    public InodeModel()
+    public PFSInodeModel()
     {
-        SetTime((long)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds);
+        _ = SetTime((long)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds);
     }
 
     #region Properties
@@ -151,27 +151,20 @@ public abstract class InodeModel
     /// </summary>
     /// <param name="idx">Idx</param>
     /// <param name="block">Block</param>
-    public abstract void SetDirectBlock(
-        int idx,
-        int block
-    );
+    public abstract void SetDirectBlock(int idx, int block);
 
     /// <summary>
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public abstract void WriteToStream(
-        Stream s
-    );
+    public abstract void WriteToStream(Stream s);
 
     /// <summary>
     /// Set Time
     /// </summary>
     /// <param name="time">Time</param>
     /// <returns>Inode Model Result</returns>
-    public InodeModel SetTime(
-        long time
-    )
+    public PFSInodeModel SetTime(long time)
     {
         Time1_sec = time;
 

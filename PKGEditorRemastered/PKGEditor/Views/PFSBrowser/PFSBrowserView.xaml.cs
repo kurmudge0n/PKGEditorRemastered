@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
@@ -346,9 +347,7 @@ public partial class PFSBrowserView : ContentView
     /// Updates the indeterminate progress indicator and interaction state.
     /// </summary>
     /// <param name="busy">Whether an open operation is in progress.</param>
-    private void SetBusy(
-        bool busy
-    )
+    private void SetBusy(bool busy)
     {
         BusyIndicator.IsVisible = busy;
 
@@ -480,7 +479,7 @@ public partial class PFSBrowserView : ContentView
 
         PFSHeaderModel? innerHeader = null;
 
-        if (pkg && reader.GetFile("pfs_image.dat") is PFSReaderFile innerFile)
+        if (pkg && reader.GetFile(Constants.FILE_PFS_IMAGE_DAT) is PFSReaderFile innerFile)
         {
             try
             {
@@ -500,7 +499,7 @@ public partial class PFSBrowserView : ContentView
         }
         else if (pkg)
         {
-            warning = JoinWarnings(warning, "Outer PFS loaded; no inner pfs_image.dat was found");
+            warning = JoinWarnings(warning, $"Outer PFS loaded; no inner {Constants.FILE_PFS_IMAGE_DAT} was found");
         }
 
         return new PFSBrowserResultModel(directories, warning, innerHeader: innerHeader);
@@ -512,10 +511,7 @@ public partial class PFSBrowserView : ContentView
     /// <param name="first">The existing warning, if any.</param>
     /// <param name="second">The additional warning.</param>
     /// <returns>The combined warning text.</returns>
-    private static string JoinWarnings(
-        string? first,
-        string second
-    ) => first is null ? second : first + " " + second;
+    private static string JoinWarnings(string? first, string second) => first is null ? second : first + " " + second;
 
     /// <summary>
     /// Builds a sorted, depth-first directory list and immediate child rows.
@@ -588,9 +584,7 @@ public partial class PFSBrowserView : ContentView
     /// Displays Only The Immediate Files Of The Selected Directory
     /// </summary>
     /// <param name="directory">The directory to display.</param>
-    private void ShowDirectory(
-        PFSBrowserDirectoryModel directory
-    )
+    private void ShowDirectory(PFSBrowserDirectoryModel directory)
     {
         EntriesList.SetItems(directory.Entries.Where(entry => entry.Directory is null));
 
@@ -604,10 +598,7 @@ public partial class PFSBrowserView : ContentView
     /// </summary>
     /// <param name="sender">The directory list.</param>
     /// <param name="e">The selection change.</param>
-    private void OnDirectorySelected(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDirectorySelected(object? sender, EventArgs e)
     {
         if (DirectoriesList.SelectedDirectory is PFSBrowserDirectoryModel directory)
         {
@@ -620,10 +611,7 @@ public partial class PFSBrowserView : ContentView
     /// </summary>
     /// <param name="sender">The entry list.</param>
     /// <param name="e">The selection change.</param>
-    private void OnEntrySelected(
-        object? sender,
-        EventArgs e
-    )
+    private void OnEntrySelected(object? sender, EventArgs e)
     {
         UpdateEntryActions();
     }
@@ -648,10 +636,7 @@ public partial class PFSBrowserView : ContentView
     /// </summary>
     /// <param name="sender">The export button.</param>
     /// <param name="e">The click event arguments.</param>
-    private async void OnExportClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExportClicked(object? sender, EventArgs e)
     {
         List<PFSBrowserEntryModel> entries = [.. EntriesList.SelectedItems
             .OfType<PFSBrowserEntryModel>()
@@ -665,10 +650,7 @@ public partial class PFSBrowserView : ContentView
     /// </summary>
     /// <param name="entries">Selected Files</param>
     /// <param name="decompress">Whether To Decode Compressed Files</param>
-    private async Task ExportFileEntriesAsync(
-        List<PFSBrowserEntryModel> entries,
-        bool decompress
-    )
+    private async Task ExportFileEntriesAsync(List<PFSBrowserEntryModel> entries, bool decompress)
     {
         if (
             _busy
@@ -795,7 +777,7 @@ public partial class PFSBrowserView : ContentView
 
             if (
                 string.IsNullOrWhiteSpace(name)
-                || name is "." or ".."
+                || name is Constants.DOT or Constants.DOT_DOT
                 || name.EndsWith(' ')
                 || name.EndsWith('.')
                 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
@@ -874,7 +856,7 @@ public partial class PFSBrowserView : ContentView
 
         if (
             string.IsNullOrWhiteSpace(fileName)
-            || fileName is "." or ".."
+            || fileName is Constants.DOT or Constants.DOT_DOT
             || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
         )
         {

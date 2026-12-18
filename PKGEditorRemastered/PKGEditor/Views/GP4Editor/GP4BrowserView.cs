@@ -200,7 +200,7 @@ public sealed class GP4BrowserView : View
         foreach (GP4BrowserItem item in items)
         {
             ArgumentNullException.ThrowIfNull(item);
-            requested.Add(item.Model);
+            _ = requested.Add(item.Model);
         }
         List<GP4BrowserItem> selected = [.. _items.Where(item => requested.Remove(item.Model))];
 

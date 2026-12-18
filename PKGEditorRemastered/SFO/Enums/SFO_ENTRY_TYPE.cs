@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.SFO.Enums;
 
 /// <summary>
@@ -9,7 +11,7 @@ public enum SFO_ENTRY_TYPE : ushort
     /// <summary>
     /// UTF8 Special
     /// </summary>
-    UTF8Special = 0x4,
+    UTF8Special = Constants.HEX_4,
 
     /// <summary>
     /// UTF8

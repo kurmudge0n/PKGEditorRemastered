@@ -1,5 +1,6 @@
 using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Readers;
@@ -85,7 +86,7 @@ public static class GP4Creators
     {
         int count = 0;
 
-        Directory.CreateDirectory(outputDir);
+        _ = Directory.CreateDirectory(outputDir);
 
         PKGData pkg;
 
@@ -137,8 +138,8 @@ public static class GP4Creators
 
         PFSReader outerReader = new(pfsAccessor, pkg.Header.PFS_flags, ekpfs, tweakKey, dataKey);
 
-        PFSReaderFile innerFile = outerReader.GetFile("pfs_image.dat")
-            ?? throw new InvalidDataException("The outer PFS image does not contain pfs_image.dat.");
+        PFSReaderFile innerFile = outerReader.GetFile(Constants.FILE_PFS_IMAGE_DAT)
+            ?? throw new InvalidDataException($"The outer PFS image does not contain {Constants.FILE_PFS_IMAGE_DAT}.");
 
         PFSReader inner = new(new PFSCReader(innerFile.GetView()));
         PFSReaderDir rootDirectory = inner.GetURoot();
@@ -178,10 +179,10 @@ public static class GP4Creators
         }
 
         // Extract entry filesystem
-        string sysDir = Path.Combine(outputDir, "sce_sys");
-        DirectoryModel sysProjectDir = project.AddDirectory(null, "sce_sys");
+        string sysDir = Path.Combine(outputDir, Constants.DIRECTORY_SCE_SYS);
+        DirectoryModel sysProjectDir = project.AddDirectory(null, Constants.DIRECTORY_SCE_SYS);
 
-        Directory.CreateDirectory(sysDir);
+        _ = Directory.CreateDirectory(sysDir);
 
         foreach (MetaEntryModel meta in pkg.Metas.Metas)
         {
@@ -204,7 +205,7 @@ public static class GP4Creators
             {
                 string entryDir = entryName[..entryName.LastIndexOf('/')];
 
-                Directory.CreateDirectory(Path.Combine(sysDir, entryDir));
+                _ = Directory.CreateDirectory(Path.Combine(sysDir, entryDir));
 
                 DirectoryModel currentDirectory = sysProjectDir;
 
@@ -218,8 +219,8 @@ public static class GP4Creators
             project.Files.Files.Add(
                 new GP4FileModel()
                 {
-                    OriginalPath = "sce_sys/" + entryName,
-                    TargetPath = "sce_sys/" + entryName
+                    OriginalPath = $"{Constants.DIRECTORY_SCE_SYS}/{entryName}",
+                    TargetPath = $"{Constants.DIRECTORY_SCE_SYS}/{entryName}"
                 }
             );
 
@@ -240,7 +241,7 @@ public static class GP4Creators
         }
 
         // Fixup the param.sfo
-        using (FileStream f = File.Open(Path.Combine(outputDir, "sce_sys/param.sfo"), FileMode.Open))
+        using (FileStream f = File.Open(Path.Combine(outputDir, $"{Constants.DIRECTORY_SCE_SYS}/param.sfo"), FileMode.Open))
         {
             ParamSFO sfo = ParamSFO.FromStream(f);
 
@@ -287,7 +288,7 @@ public static class GP4Creators
         #region Extract PFS Files
 
         // Convert PFS image timestamp from UNIX time and save it in the project
-        project.Volume.Timestamp = new DateTime(1970, 1, 1).AddSeconds(inner.Header.InodeBlockSig.Time1_sec);
+        project.Volume.Timestamp = new DateTime(1970, 1, 1).AddSeconds(inner.Header.InodeBlockSignature.Time1_sec);
 
         progress?.Report((count, total, "Extracting PFS files..."));
 
@@ -304,7 +305,7 @@ public static class GP4Creators
 
             if (currentDir is not null)
             {
-                Directory.CreateDirectory(Path.Combine(outputDir, currentDir.Path));
+                _ = Directory.CreateDirectory(Path.Combine(outputDir, currentDir.Path));
             }
 
             foreach (PFSReaderNode node in pfsDirs.Dequeue().Children)
@@ -388,9 +389,7 @@ public static class GP4Creators
     /// </summary>
     /// <param name="t">T</param>
     /// <returns>Volume Type Result</returns>
-    private static VOLUME_TYPE ContentTypeToVolumeType(
-        CONTENT_TYPE t
-    )
+    private static VOLUME_TYPE ContentTypeToVolumeType(CONTENT_TYPE t)
     {
         return t switch
         {

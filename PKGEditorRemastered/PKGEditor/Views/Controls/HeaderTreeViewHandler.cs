@@ -46,9 +46,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     /// Applies The Browser Palette And Watches System Theme Changes
     /// </summary>
     /// <param name="platformView">Native Tree</param>
-    protected override void ConnectHandler(
-        TreeView platformView
-    )
+    protected override void ConnectHandler(TreeView platformView)
     {
         base.ConnectHandler(platformView);
 
@@ -65,9 +63,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     /// Removes The Theme Event Subscription
     /// </summary>
     /// <param name="platformView">Native Tree</param>
-    protected override void DisconnectHandler(
-        TreeView platformView
-    )
+    protected override void DisconnectHandler(TreeView platformView)
     {
         TreeCopyHelper.Detach(platformView);
         base.DisconnectHandler(platformView);

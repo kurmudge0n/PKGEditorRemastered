@@ -4,9 +4,9 @@ using PKGEditorRemastered.PFS.Enums;
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Signed 64-bit InodeModel
+/// 32-bit unsigned inodes
 /// </summary>
-public class DinodeS64Model : InodeModel
+public class Unsigned32BitInodeModel : PFSInodeModel
 {
 
     #region Constants
@@ -14,59 +14,39 @@ public class DinodeS64Model : InodeModel
     /// <summary>
     /// Size Of
     /// </summary>
-    public const long SIZE_OF = 0x310;
+    public const long SIZE_OF = 0xA8;
 
     #endregion Constants
-
-    /// <summary>
-    /// Dinode S64 Model
-    /// </summary>
-    public DinodeS64Model()
-    {
-        db = new BlockSig64Model[12];
-
-        ib = new BlockSig64Model[5];
-
-        for (int i = 0; i < 12; i++)
-        {
-            db[i].sig = new byte[32];
-
-            if (i < 5)
-            {
-                ib[i].sig = new byte[32];
-            }
-        }
-    }
 
     #region Properties
 
     /// <summary>
     /// Db
     /// </summary>
-    public BlockSig64Model[] db;
+    public int[] db = new int[12];
 
     /// <summary>
     /// Ib
     /// </summary>
-    public BlockSig64Model[] ib;
+    public int[] ib = new int[5];
 
     /// <summary>
     /// Gets the first direct block number.
     /// </summary>
     /// <value>The first block number.</value>
-    public override int StartBlock => (int)db[0].block;
+    public override int StartBlock => db[0];
 
     /// <summary>
     /// Gets the direct block numbers.
     /// </summary>
     /// <value>The direct block numbers.</value>
-    public override IList<int> DirectBlocks => [.. db.Select(d => (int)d.block)];
+    public override IList<int> DirectBlocks => db;
 
     /// <summary>
     /// Gets the indirect block numbers.
     /// </summary>
     /// <value>The indirect block numbers.</value>
-    public override IList<int> IndirectBlocks => [.. ib.Select(d => (int)d.block)];
+    public override IList<int> IndirectBlocks => ib;
 
     #endregion Properties
 
@@ -75,21 +55,16 @@ public class DinodeS64Model : InodeModel
     /// </summary>
     /// <param name="idx">Idx</param>
     /// <param name="block">Block</param>
-    public override void SetDirectBlock(
-        int idx,
-        int block
-    )
+    public override void SetDirectBlock(int idx, int block)
     {
-        db[idx].block = block;
+        db[idx] = block;
     }
 
     /// <summary>
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public override void WriteToStream(
-        Stream s
-    )
+    public override void WriteToStream(Stream s)
     {
         s.WriteLE((ushort)Mode);
         s.WriteLE(Nlink);
@@ -109,18 +84,15 @@ public class DinodeS64Model : InodeModel
         s.WriteLE(Unk1);
         s.WriteLE(Unk2);
         s.WriteLE(Blocks);
-        s.WriteLE(0); // 4 bytes padding to fake 64-bit block size
 
-        foreach (BlockSig64Model x in db)
+        foreach (int x in db)
         {
-            s.Write(x.sig, 0, 32);
-            s.WriteLE(x.block);
+            s.WriteLE(x);
         }
 
-        foreach (BlockSig64Model x in ib)
+        foreach (int x in ib)
         {
-            s.Write(x.sig, 0, 32);
-            s.WriteLE(x.block);
+            s.WriteLE(x);
         }
     }
 
@@ -128,12 +100,10 @@ public class DinodeS64Model : InodeModel
     /// Read From Stream
     /// </summary>
     /// <param name="s">S</param>
-    /// <returns>Dinode S64 Model Result</returns>
-    public static DinodeS64Model ReadFromStream(
-        Stream s
-    )
+    /// <returns>Dinode D32 Model Result</returns>
+    public static Unsigned32BitInodeModel ReadFromStream(Stream s)
     {
-        DinodeS64Model di = new()
+        Unsigned32BitInodeModel di = new()
         {
             Mode = (INODE_MODE)s.ReadUInt16LE(),
             Nlink = s.ReadUInt16LE(),
@@ -152,27 +122,17 @@ public class DinodeS64Model : InodeModel
             Gid = s.ReadUInt32LE(),
             Unk1 = s.ReadUInt64LE(),
             Unk2 = s.ReadUInt64LE(),
-            Blocks = (uint)s.ReadInt64LE(),
-            db = new BlockSig64Model[12],
-            ib = new BlockSig64Model[5],
+            Blocks = s.ReadUInt32LE()
         };
 
         for (int i = 0; i < 12; i++)
         {
-            di.db[i] = new BlockSig64Model
-            {
-                sig = s.ReadBytes(32),
-                block = s.ReadInt64LE()
-            };
+            di.db[i] = s.ReadInt32LE();
         }
 
         for (int i = 0; i < 5; i++)
         {
-            di.ib[i] = new BlockSig64Model
-            {
-                sig = s.ReadBytes(32),
-                block = s.ReadInt64LE()
-            };
+            di.ib[i] = s.ReadInt32LE();
         }
 
         return di;

@@ -30,10 +30,7 @@ public class ValidateResultModel
     /// </summary>
     /// <param name="t">Validation Result Type</param>
     /// <param name="m">Message</param>
-    internal ValidateResultModel(
-        VALIDATION_RESULT_TYPE t,
-        string m
-    )
+    internal ValidateResultModel(VALIDATION_RESULT_TYPE t, string m)
     {
         Type = t;
         Message = m;

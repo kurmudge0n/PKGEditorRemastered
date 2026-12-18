@@ -49,9 +49,7 @@ public class MetaEntryModel
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public void Write(
-        Stream s
-    )
+    public void Write(Stream s)
     {
         s.WriteUInt32BE((uint)ID);
         s.WriteUInt32BE(NameTableOffset);
@@ -68,9 +66,7 @@ public class MetaEntryModel
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>Meta Entry Model Result</returns>
-    public static MetaEntryModel Read(
-        Stream s
-    )
+    public static MetaEntryModel Read(Stream s)
     {
         MetaEntryModel ret = new()
         {

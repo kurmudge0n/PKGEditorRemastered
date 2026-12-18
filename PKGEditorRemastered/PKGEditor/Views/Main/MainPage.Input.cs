@@ -68,9 +68,7 @@ public partial class MainPage
     /// Removes Native File Drop Subscriptions Before Disconnecting The Page
     /// </summary>
     /// <param name="args">Handler Change</param>
-    protected override void OnHandlerChanging(
-        HandlerChangingEventArgs args
-    )
+    protected override void OnHandlerChanging(HandlerChangingEventArgs args)
     {
         if (args.OldHandler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement native)
         {
@@ -91,10 +89,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Native Page</param>
     /// <param name="e">Drag Event</param>
-    private void OnNativeDragOver(
-        object sender,
-        Microsoft.UI.Xaml.DragEventArgs e
-    )
+    private void OnNativeDragOver(object sender, Microsoft.UI.Xaml.DragEventArgs e)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -112,10 +107,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Native Page</param>
     /// <param name="e">Drop Event</param>
-    private async void OnNativeDrop(
-        object sender,
-        Microsoft.UI.Xaml.DragEventArgs e
-    )
+    private async void OnNativeDrop(object sender, Microsoft.UI.Xaml.DragEventArgs e)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -164,9 +156,7 @@ public partial class MainPage
     /// Opens A Supported Local Document Or Focuses Its Existing Tab
     /// </summary>
     /// <param name="path">Local Document Path</param>
-    private async Task OpenDocumentPathAsync(
-        string path
-    )
+    private async Task OpenDocumentPathAsync(string path)
     {
         string fullPath = Path.GetFullPath(path);
         string extension = Path.GetExtension(fullPath);

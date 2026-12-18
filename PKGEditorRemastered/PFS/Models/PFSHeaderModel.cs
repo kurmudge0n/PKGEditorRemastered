@@ -54,7 +54,7 @@ public class PFSHeaderModel
     /// <summary>
     /// Unk1
     /// </summary>
-    public ushort Unk1 = 0;
+    public ushort Unknown1 = 0;
 
     /// <summary>
     /// Block Size
@@ -72,24 +72,24 @@ public class PFSHeaderModel
     public long NBlock = 1;
 
     /// <summary>
-    /// Dinode Count
+    /// Disk Inode Count
     /// </summary>
-    public long DinodeCount = 0;
+    public long DiskInodeCount = 0;
 
     /// <summary>
-    /// Ndblock
+    /// The total number of blocks in the PFS image. This is used to calculate the size of the PFS image.
     /// </summary>
-    public long Ndblock = 0;
+    public long TotalBlockCount = 0;
 
     /// <summary>
-    /// Dinode Block Count
+    /// Disk Inode Block Count
     /// </summary>
-    public long DinodeBlockCount = 0;
+    public long DiskInodeBlockCount = 0;
 
     /// <summary>
-    /// Inode Block Sig
+    /// Inode Block Signature
     /// </summary>
-    public DinodeS64Model InodeBlockSig = new()
+    public Signed64BitDiskInodeModel InodeBlockSignature = new()
     {
         Mode = 0,
         Nlink = 1,
@@ -115,9 +115,7 @@ public class PFSHeaderModel
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public void WriteToStream(
-        Stream s
-    )
+    public void WriteToStream(Stream s)
     {
         long start = s.Position;
 
@@ -129,15 +127,15 @@ public class PFSHeaderModel
         s.WriteByte(ReadOnly);
         s.WriteByte(Rsv);
         s.WriteUInt16LE((ushort)Mode);
-        s.WriteUInt16LE(Unk1);
+        s.WriteUInt16LE(Unknown1);
         s.WriteUInt32LE(BlockSize);
         s.WriteUInt32LE(NBackup);
         s.WriteInt64LE(NBlock);
-        s.WriteInt64LE(DinodeCount);
-        s.WriteInt64LE(Ndblock);
-        s.WriteInt64LE(DinodeBlockCount);
+        s.WriteInt64LE(DiskInodeCount);
+        s.WriteInt64LE(TotalBlockCount);
+        s.WriteInt64LE(DiskInodeBlockCount);
         s.WriteInt64LE(0);
-        InodeBlockSig.WriteToStream(s);
+        InodeBlockSignature.WriteToStream(s);
 
         if (Seed is not null)
         {
@@ -159,9 +157,7 @@ public class PFSHeaderModel
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>PFS Header Model Result</returns>
-    public static PFSHeaderModel ReadFromStream(
-        Stream s
-    )
+    public static PFSHeaderModel ReadFromStream(Stream s)
     {
         long start = s.Position;
 
@@ -175,18 +171,18 @@ public class PFSHeaderModel
             ReadOnly = s.ReadUInt8(),
             Rsv = s.ReadUInt8(),
             Mode = (PFS_MODE)s.ReadUInt16LE(),
-            Unk1 = s.ReadUInt16LE(),
+            Unknown1 = s.ReadUInt16LE(),
             BlockSize = s.ReadUInt32LE(),
             NBackup = s.ReadUInt32LE(),
             NBlock = s.ReadInt64LE(),
-            DinodeCount = s.ReadInt64LE(),
-            Ndblock = s.ReadInt64LE(),
-            DinodeBlockCount = s.ReadInt64LE(),
+            DiskInodeCount = s.ReadInt64LE(),
+            TotalBlockCount = s.ReadInt64LE(),
+            DiskInodeBlockCount = s.ReadInt64LE(),
         };
 
         s.Position += 8; // skip a 64-bit zero
 
-        hdr.InodeBlockSig = DinodeS64Model.ReadFromStream(s);
+        hdr.InodeBlockSignature = Signed64BitDiskInodeModel.ReadFromStream(s);
 
         if (hdr.Version != 1 || hdr.Magic != 20130315)
         {

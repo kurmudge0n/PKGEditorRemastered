@@ -12,10 +12,7 @@ public class IntegerValueModel : ValueModel
     /// </summary>
     /// <param name="name">Name</param>
     /// <param name="value">Value</param>
-    public IntegerValueModel(
-        string name,
-        int value
-    ) : base(name, SFO_ENTRY_TYPE.Integer)
+    public IntegerValueModel(string name, int value) : base(name, SFO_ENTRY_TYPE.Integer)
     {
         Type = SFO_ENTRY_TYPE.Integer;
 

@@ -22,9 +22,7 @@ public class PFSReaderDir : PFSReaderNode
     /// </summary>
     /// <param name="name">Name</param>
     /// <returns>PFS Reader Node, or <see langword="null"/> if the name is not present</returns>
-    public PFSReaderNode? Get(
-        string name
-    )
+    public PFSReaderNode? Get(string name)
     {
         return Children.FirstOrDefault(child => child.Name == name);
     }
@@ -34,9 +32,7 @@ public class PFSReaderDir : PFSReaderNode
     /// </summary>
     /// <param name="name">Name</param>
     /// <returns>PFS Reader Node, or <see langword="null"/> if the path is not present</returns>
-    public PFSReaderNode? GetPath(
-        string name
-    )
+    public PFSReaderNode? GetPath(string name)
     {
         string[] breadcrumbs = name.Split('/');
         PFSReaderNode? node = this;

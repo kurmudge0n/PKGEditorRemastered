@@ -29,7 +29,7 @@ public partial class MemoryMappedViewAccessorExtended(
         int count
     ) where T : struct
     {
-        v.ReadArray(pos, value, offset, count);
+        _ = v.ReadArray(pos, value, offset, count);
     }
 
     /// <inheritdoc/>
@@ -40,7 +40,7 @@ public partial class MemoryMappedViewAccessorExtended(
         int count
     )
     {
-        v.ReadArray(pos, buf, offset, count);
+        _ = v.ReadArray(pos, buf, offset, count);
     }
 
     #endregion Public Methods

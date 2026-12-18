@@ -41,9 +41,7 @@ public class ScenarioAttrModel
     /// Write To
     /// </summary>
     /// <param name="s">S</param>
-    public void WriteTo(
-        Stream s
-    )
+    public void WriteTo(Stream s)
     {
         s.WriteByte(Type);
 

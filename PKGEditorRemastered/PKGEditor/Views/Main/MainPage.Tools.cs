@@ -12,10 +12,7 @@ public partial class MainPage
     /// <summary>Opens The Merge Workspace Without Starting A File Picker</summary>
     /// <param name="sender">Menu Item</param>
     /// <param name="e">Click Event</param>
-    private async void OnCombinePKGPartsClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnCombinePKGPartsClicked(object? sender, EventArgs e)
     {
         if (_interactionBusy || _mergeOpen)
         {
@@ -158,7 +155,7 @@ public partial class MainPage
         {
             if (overlay is not null && Content is Grid root)
             {
-                root.Children.Remove(overlay);
+                _ = root.Children.Remove(overlay);
             }
 
             SetInteractionBusy(false);
@@ -247,7 +244,7 @@ public partial class MainPage
 
                     PFSHeaderModel header = PFSHeaderModel.ReadFromStream(stream);
 
-                    timestamp = DateTimeOffset.FromUnixTimeSeconds(header.InodeBlockSig.Time1_sec).UtcDateTime;
+                    timestamp = DateTimeOffset.FromUnixTimeSeconds(header.InodeBlockSignature.Time1_sec).UtcDateTime;
                 }
 
                 File.SetCreationTimeUtc(path, timestamp);

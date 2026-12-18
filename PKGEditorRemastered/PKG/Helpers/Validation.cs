@@ -56,9 +56,7 @@ public class Validation(VALIDATION_TYPE t, string name, string desc, long locati
     /// </summary>
     /// <param name="obj">Obj</param>
     /// <returns>Boolean Result</returns>
-    public override bool Equals(
-        object? obj
-    )
+    public override bool Equals(object? obj)
     {
         return obj is Validation validation
             && validation.Type == Type

@@ -59,10 +59,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Selects Numbered Parts Without Changing The Current Selection On Cancellation</summary>
     /// <param name="sender">Select Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnMergeSelectClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnMergeSelectClicked(object? sender, EventArgs e)
     {
         if (_mergeWorking)
         {
@@ -109,10 +106,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Chooses An Output File For One Package Or An Output Folder For Multiple Packages</summary>
     /// <param name="sender">Browse Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnMergeBrowseClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnMergeBrowseClicked(object? sender, EventArgs e)
     {
         if (_mergeWorking)
         {
@@ -184,10 +178,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Validates Every Destination And Merges Each Package With Byte-Weighted Progress</summary>
     /// <param name="sender">Merge Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnMergeStartClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnMergeStartClicked(object? sender, EventArgs e)
     {
         if (_mergeWorking)
         {
@@ -333,10 +324,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Clears The Workspace When No Merge Or Picker Is Active</summary>
     /// <param name="sender">Reset Button</param>
     /// <param name="e">Click Event</param>
-    private void OnMergeResetClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnMergeResetClicked(object? sender, EventArgs e)
     {
         if (!_mergeWorking)
         {
@@ -347,10 +335,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Clears The Workspace And Returns To The Document Workspace</summary>
     /// <param name="sender">Close Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnMergeCloseClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnMergeCloseClicked(object? sender, EventArgs e)
     {
         if (_mergeWorking)
         {
@@ -361,7 +346,7 @@ public partial class MergePKGPartsView : ContentView
 
         try
         {
-            await Navigation.PopAsync(true);
+            _ = await Navigation.PopAsync(true);
 
             ResetMergeWorkspace();
 
@@ -380,9 +365,7 @@ public partial class MergePKGPartsView : ContentView
     /// <summary>Checks Source Protection And Retrieves Declared Package Sizes For Progress Weighting</summary>
     /// <param name="jobs">Source And Output Paths</param>
     /// <returns>Declared Sizes In Job Order</returns>
-    private static long[] GetMergeSizes(
-        List<(string Source, string Output)> jobs
-    )
+    private static long[] GetMergeSizes(List<(string Source, string Output)> jobs)
     {
         MergePKGPartsService.ValidateCombineDestinations(jobs);
 
@@ -437,9 +420,7 @@ public partial class MergePKGPartsView : ContentView
 
     /// <summary>Enables Or Disables Workspace Inputs During A Picker Or Merge</summary>
     /// <param name="working">Whether Work Is Active</param>
-    private void SetMergeWorking(
-        bool working
-    )
+    private void SetMergeWorking(bool working)
     {
         _mergeWorking = working;
 

@@ -26,9 +26,7 @@ public partial class DocumentView
     /// Initializes A New Empty Editable Document
     /// </summary>
     /// <param name="project">Whether To Create A GP4 Project Instead Of SFO</param>
-    public void InitializeNew(
-        bool project
-    )
+    public void InitializeNew(bool project)
     {
         if (project)
         {
@@ -54,9 +52,7 @@ public partial class DocumentView
     /// Saves The Active Editable Document To Its Current Or A New Path
     /// </summary>
     /// <param name="saveAs">Whether To Choose Another Destination</param>
-    public async Task SaveDocumentAsync(
-        bool saveAs = false
-    )
+    public async Task SaveDocumentAsync(bool saveAs = false)
     {
         if (
             IsBusy
@@ -125,10 +121,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Project Editor</param>
     /// <param name="e">Change Event</param>
-    private void OnGP4Changed(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGP4Changed(object? sender, EventArgs e)
     {
         _gp4Modified = true;
 

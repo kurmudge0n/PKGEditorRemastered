@@ -45,9 +45,7 @@ public class GenericEntry(ENTRY_ID id, string? name = null) : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         byte[] fileData = FileData
             ?? throw new InvalidOperationException($"Entry '{ID}' has no file data.");

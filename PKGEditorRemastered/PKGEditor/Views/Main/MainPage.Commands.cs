@@ -18,10 +18,7 @@ public partial class MainPage
     /// <param name="project">Whether The Document Is GP4</param>
     /// <param name="name">Suggested Filename</param>
     /// <returns>Selected Path Or Null When Cancelled</returns>
-    public async Task<string?> PickDocumentSavePathAsync(
-        bool project,
-        string name
-    )
+    public async Task<string?> PickDocumentSavePathAsync(bool project, string name)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -52,10 +49,7 @@ public partial class MainPage
     /// <summary>Prevents Saving Over Another Open Document</summary>
     /// <param name="document">Document Being Saved</param>
     /// <param name="path">Chosen Destination</param>
-    public void EnsureDocumentDestinationAvailable(
-        DocumentView document,
-        string path
-    )
+    public void EnsureDocumentDestinationAvailable(DocumentView document, string path)
     {
         string fullPath = Path.GetFullPath(path);
 
@@ -77,10 +71,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnNewGP4Clicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnNewGP4Clicked(object? sender, EventArgs e)
     {
         await CreateDocumentAsync(true);
     }
@@ -90,10 +81,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnNewSFOClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnNewSFOClicked(object? sender, EventArgs e)
     {
         await CreateDocumentAsync(false);
     }
@@ -102,9 +90,7 @@ public partial class MainPage
     /// Creates A New Document After Choosing Its Save Location
     /// </summary>
     /// <param name="project">Whether To Create GP4 Instead Of SFO</param>
-    private async Task CreateDocumentAsync(
-        bool project
-    )
+    private async Task CreateDocumentAsync(bool project)
     {
         if (_interactionBusy)
         {
@@ -145,9 +131,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="path">Document Path</param>
     /// <returns>New Document</returns>
-    private DocumentView AddDocument(
-        string path
-    )
+    private DocumentView AddDocument(string path)
     {
         DocumentView document = new(this, path);
 
@@ -176,10 +160,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnSaveAsClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnSaveAsClicked(object? sender, EventArgs e)
     {
         if (!_interactionBusy && _activeDocument is { CanSave: true } document)
         {
@@ -192,10 +173,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private void OnExitClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnExitClicked(object? sender, EventArgs e)
     {
         if (Window?.Handler?.PlatformView is Microsoft.UI.Xaml.Window nativeWindow)
         {
@@ -204,14 +182,43 @@ public partial class MainPage
     }
 
     /// <summary>
+    /// Opens the repository configured in the project file in the default browser.
+    /// </summary>
+    /// <param name="sender">Menu Command</param>
+    /// <param name="e">Click Event</param>
+    private async void OnGitHubClicked(object? sender, EventArgs e)
+    {
+        string? repositoryURL = Assembly.GetExecutingAssembly()
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == "RepositoryUrl")?.Value;
+
+        if (!Uri.TryCreate(repositoryURL, UriKind.Absolute, out Uri? repositoryURI)
+            || (repositoryURI.Scheme != Uri.UriSchemeHttps && repositoryURI.Scheme != Uri.UriSchemeHttp))
+        {
+            await DisplayAlertAsync("GitHub unavailable", "The project repository URL is missing or invalid.", "OK");
+
+            return;
+        }
+
+        try
+        {
+            if (!await Launcher.Default.OpenAsync(repositoryURI))
+            {
+                await DisplayAlertAsync("GitHub unavailable", "The repository could not be opened in a browser.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("GitHub unavailable", ex.Message, "OK");
+        }
+    }
+
+    /// <summary>
     /// Displays Application Version And Original Attribution
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnAboutClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnAboutClicked(object? sender, EventArgs e)
     {
         if (Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement { XamlRoot: not null } nativePage)
         {
@@ -229,14 +236,41 @@ public partial class MainPage
         string author = assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()?
             .FirstOrDefault(a => a.Key == "Authors")?
-            .Value ?? "Kurmudgeon";
+            .Value ?? "kurmudge0n";
+
+        string? authorProfileURL = assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == "AuthorProfileUrl")?.Value;
+
+        if (!Uri.TryCreate(authorProfileURL, UriKind.Absolute, out Uri? authorProfileURI)
+            || (authorProfileURI.Scheme != Uri.UriSchemeHttps && authorProfileURI.Scheme != Uri.UriSchemeHttp))
+        {
+            await DisplayAlertAsync("About unavailable", "The author profile URL is missing or invalid.", "OK");
+
+            return;
+        }
 
         string year = DateTime.Now.Year.ToString();
 
         Microsoft.UI.Xaml.Controls.StackPanel content = new() { Spacing = 12 };
 
         content.Children.Add(new Microsoft.UI.Xaml.Controls.TextBlock { Text = $"PKG Editor Remastered v{version}" });
-        content.Children.Add(new Microsoft.UI.Xaml.Controls.TextBlock { Text = $"By {author} ({year})" });
+
+        Microsoft.UI.Xaml.Controls.TextBlock authorLine = new();
+
+        authorLine.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "By " });
+
+        Microsoft.UI.Xaml.Documents.Hyperlink authorLink = new()
+        {
+            NavigateUri = authorProfileURI
+        };
+
+        authorLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = author });
+
+        authorLine.Inlines.Add(authorLink);
+        authorLine.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = $" ({year})" });
+
+        content.Children.Add(authorLine);
         content.Children.Add(new Microsoft.UI.Xaml.Controls.TextBlock { Text = "Based on:" });
 
         content.Children.Add(
@@ -265,7 +299,7 @@ public partial class MainPage
                 : Microsoft.UI.Xaml.ElementTheme.Light
         };
 
-        await dialog.ShowAsync();
+        _ = await dialog.ShowAsync();
     }
 
     /// <summary>
@@ -274,10 +308,7 @@ public partial class MainPage
     /// <param name="text">Link Text</param>
     /// <param name="url">Repository URL</param>
     /// <returns>Bulleted Link</returns>
-    private static Microsoft.UI.Xaml.Controls.TextBlock CreateAboutLink(
-        string text,
-        string url
-    )
+    private static Microsoft.UI.Xaml.Controls.TextBlock CreateAboutLink(string text, string url)
     {
         Microsoft.UI.Xaml.Controls.TextBlock line = new();
 
@@ -296,10 +327,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
-    private async void OnCryptoDebuggerClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnCryptoDebuggerClicked(object? sender, EventArgs e)
     {
         if (_interactionBusy)
         {
@@ -333,10 +361,7 @@ public partial class MainPage
     /// </summary>
     /// <param name="sender">Crypto Tool</param>
     /// <param name="e">Busy Change</param>
-    private void OnCryptoBusyChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnCryptoBusyChanged(object? sender, EventArgs e)
     {
         SetInteractionBusy(_cryptoDebugger?.IsBusy == true);
     }

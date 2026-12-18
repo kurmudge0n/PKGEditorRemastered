@@ -10,9 +10,7 @@ internal static partial class MergePKGPartsService
 {
     /// <summary>Rejects Batch Destinations That Would Replace Any Selected Package's Parts</summary>
     /// <param name="jobs">Selected Sources And Destinations</param>
-    internal static void ValidateCombineDestinations(
-        List<(string Source, string Output)> jobs
-    )
+    internal static void ValidateCombineDestinations(List<(string Source, string Output)> jobs)
     {
         foreach ((string source, string _) in jobs)
         {
@@ -60,7 +58,11 @@ internal static partial class MergePKGPartsService
     /// <param name="source">First Part</param>
     /// <param name="output">Output Path</param>
     /// <param name="progress">Progress Callback</param>
-    internal static void CombineParts(string source, string output, IProgress<double> progress)
+    internal static void CombineParts(
+        string source,
+        string output,
+        IProgress<double> progress
+    )
     {
         string prefix = source[..^6];
         string directory = Path.GetDirectoryName(source) ?? throw new InvalidDataException("Missing input directory.");
@@ -256,6 +258,9 @@ internal static partial class MergePKGPartsService
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetFileInformationByHandleEx(
-        SafeFileHandle handle, int informationClass, byte[] information, int size
+        SafeFileHandle handle,
+        int informationClass,
+        byte[] information,
+        int size
     );
 }

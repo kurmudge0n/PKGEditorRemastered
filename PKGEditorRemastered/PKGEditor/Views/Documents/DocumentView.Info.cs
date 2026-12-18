@@ -27,10 +27,7 @@ public partial class DocumentView
     /// <summary>Enables selection and copying of the document details.</summary>
     /// <param name="sender">Details Label</param>
     /// <param name="e">Handler Change</param>
-    private void OnDetailsHandlerChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDetailsHandlerChanged(object? sender, EventArgs e)
     {
         if (DetailsLabel.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.TextBlock textBlock)
         {
@@ -45,10 +42,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Artwork Image</param>
     /// <param name="e">Handler Change</param>
-    private void OnArtworkHandlerChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnArtworkHandlerChanged(object? sender, EventArgs e)
     {
         if (PackageArtwork.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Image image)
         {
@@ -61,10 +55,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Artwork Image</param>
     /// <param name="e">Handler Change</param>
-    private void OnArtworkHandlerChanging(
-        object? sender,
-        HandlerChangingEventArgs e
-    )
+    private void OnArtworkHandlerChanging(object? sender, HandlerChangingEventArgs e)
     {
         if (sender == PackageArtwork && e.OldHandler?.PlatformView is Microsoft.UI.Xaml.Controls.Image image)
         {
@@ -77,10 +68,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Native Image</param>
     /// <param name="e">Image Failure</param>
-    private void OnArtworkImageFailed(
-        object sender,
-        Microsoft.UI.Xaml.ExceptionRoutedEventArgs e
-    )
+    private void OnArtworkImageFailed(object sender, Microsoft.UI.Xaml.ExceptionRoutedEventArgs e)
     {
         PackageArtworkBorder.IsVisible = false;
 
@@ -111,9 +99,7 @@ public partial class DocumentView
     /// Displays Original-Style Right-Aligned Labels And Copyable Read-Only Values
     /// </summary>
     /// <param name="summary">Document Summary</param>
-    private void ShowPackageInfo(
-        FileSummaryModel summary
-    )
+    private void ShowPackageInfo(FileSummaryModel summary)
     {
         PackageInfoFields.Children.Clear();
         PackageInfoFields.RowDefinitions.Clear();
@@ -171,10 +157,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Header Tab Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnHeaderTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnHeaderTabClicked(object? sender, EventArgs e)
     {
         if (_isBusy || sender is not Button { CommandParameter: string tab })
         {
@@ -199,9 +182,7 @@ public partial class DocumentView
     /// Shows Only The Requested Header Or Its Explicit Load Status
     /// </summary>
     /// <param name="tab">Header Tab</param>
-    private void ShowHeaderTab(
-        string tab
-    )
+    private void ShowHeaderTab(string tab)
     {
         MainHeaderTree.IsVisible = tab == "Header";
 
@@ -237,10 +218,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="button">Tab Button</param>
     /// <param name="selected">Whether The Tab Is Selected</param>
-    private static void ApplyTabTheme(
-        Button button,
-        bool selected
-    )
+    private static void ApplyTabTheme(Button button, bool selected)
     {
         button.BackgroundColor = selected ? Color.FromArgb("#365E85") : Color.FromArgb("#707880");
 

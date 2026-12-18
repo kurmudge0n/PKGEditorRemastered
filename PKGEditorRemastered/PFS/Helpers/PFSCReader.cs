@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using System.IO.Compression;
 using System.IO.MemoryMappedFiles;
@@ -41,9 +42,7 @@ public partial class PFSCReader : IMemoryReader
     /// </summary>
     /// <param name="va">An IMemoryAccessor containing the PFSC file</param>
     /// <exception cref="ArgumentException">Thrown when the accessor is not a view of a PFSC file.</exception>
-    public PFSCReader(
-        IMemoryAccessor va
-    )
+    public PFSCReader(IMemoryAccessor va)
     {
         _accessor = va;
 
@@ -56,7 +55,9 @@ public partial class PFSCReader : IMemoryReader
 
         if (_hdr.Unk4 != 0)
         {
-            throw new ArgumentException($"Not a PFSC file: unknown data at 0x4 (expected 0, got {_hdr.Unk4})");
+            throw new ArgumentException(
+                $"Not a PFSC file: unknown data at 0x{Constants.HEX_4:X} (expected 0, got {_hdr.Unk4})"
+            );
         }
 
         //if (hdr.Unk8 != 6)
@@ -78,9 +79,7 @@ public partial class PFSCReader : IMemoryReader
     /// </summary>
     /// <param name="va">A ViewAccessor containing the PFSC file</param>
     /// <exception cref="ArgumentException">Thrown when the accessor is not a view of a PFSC file.</exception>
-    public PFSCReader(
-        MemoryMappedViewAccessor va
-    ) : this(new MemoryMappedViewAccessorExtended(va))
+    public PFSCReader(MemoryMappedViewAccessor va) : this(new MemoryMappedViewAccessorExtended(va))
     {
     }
 
@@ -88,9 +87,7 @@ public partial class PFSCReader : IMemoryReader
     /// PFSC Reader
     /// </summary>
     /// <param name="r">R</param>
-    public PFSCReader(
-        IMemoryReader r
-    ) : this(new MemoryAccessor(r))
+    public PFSCReader(IMemoryReader r) : this(new MemoryAccessor(r))
     {
     }
 
@@ -105,10 +102,7 @@ public partial class PFSCReader : IMemoryReader
     /// </summary>
     /// <param name="idx">sector index (multiply by SectorSize to get the byte offset)</param>
     /// <param name="output">byte array where sector will be written</param>
-    public void ReadSector(
-        int idx,
-        byte[] output
-    )
+    public void ReadSector(int idx, byte[] output)
     {
         if (idx < 0 || idx > _sectorMap.Length - 1)
         {

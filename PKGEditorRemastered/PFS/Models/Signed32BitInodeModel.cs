@@ -4,9 +4,9 @@ using PKGEditorRemastered.PFS.Enums;
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Signed 32-bit InodeModel
+/// Signed 32-bit Inode
 /// </summary>
-public class DinodeS32Model : InodeModel
+public class Signed32BitInodeModel : PFSInodeModel
 {
 
     #region Constants
@@ -18,10 +18,14 @@ public class DinodeS32Model : InodeModel
 
     #endregion Constants
 
+
+    #region Constructors
+
     /// <summary>
-    /// Dinode S32 Model
+    /// Initializes a new instance of the Signed32BitInodeModel class.
     /// </summary>
-    public DinodeS32Model()
+    /// <remarks>Initializes the direct and indirect block signature arrays.</remarks>
+    public Signed32BitInodeModel()
     {
         db = new BlockSigModel[12];
 
@@ -37,6 +41,8 @@ public class DinodeS32Model : InodeModel
             }
         }
     }
+
+    #endregion Constructors
 
     #region Properties
 
@@ -75,10 +81,7 @@ public class DinodeS32Model : InodeModel
     /// </summary>
     /// <param name="idx">Idx</param>
     /// <param name="block">Block</param>
-    public override void SetDirectBlock(
-        int idx,
-        int block
-    )
+    public override void SetDirectBlock(int idx, int block)
     {
         db[idx].block = block;
     }
@@ -87,9 +90,7 @@ public class DinodeS32Model : InodeModel
     /// Write To Stream
     /// </summary>
     /// <param name="s">S</param>
-    public override void WriteToStream(
-        Stream s
-    )
+    public override void WriteToStream(Stream s)
     {
         s.WriteLE((ushort)Mode);
         s.WriteLE(Nlink);
@@ -128,11 +129,9 @@ public class DinodeS32Model : InodeModel
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>Dinode S32 Model Result</returns>
-    public static DinodeS32Model ReadFromStream(
-        Stream s
-    )
+    public static Signed32BitInodeModel ReadFromStream(Stream s)
     {
-        DinodeS32Model di = new()
+        Signed32BitInodeModel di = new()
         {
             Mode = (INODE_MODE)s.ReadUInt16LE(),
             Nlink = s.ReadUInt16LE(),

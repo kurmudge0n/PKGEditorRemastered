@@ -36,9 +36,7 @@ public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, Tr
     /// Enables Keyboard And Context-Menu Copying For Directory Nodes
     /// </summary>
     /// <param name="platformView">Native Directory Tree</param>
-    protected override void ConnectHandler(
-        TreeView platformView
-    )
+    protected override void ConnectHandler(TreeView platformView)
     {
         base.ConnectHandler(platformView);
 
@@ -55,9 +53,7 @@ public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, Tr
     /// Removes Copy Event Subscriptions
     /// </summary>
     /// <param name="platformView">Native Directory Tree</param>
-    protected override void DisconnectHandler(
-        TreeView platformView
-    )
+    protected override void DisconnectHandler(TreeView platformView)
     {
         TreeCopyHelper.Detach(platformView);
         base.DisconnectHandler(platformView);

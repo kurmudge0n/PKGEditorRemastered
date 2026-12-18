@@ -46,9 +46,7 @@ public class MetasEntry : Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public override void Write(
-        Stream s
-    )
+    public override void Write(Stream s)
     {
         foreach (MetaEntryModel entry in Metas)
         {

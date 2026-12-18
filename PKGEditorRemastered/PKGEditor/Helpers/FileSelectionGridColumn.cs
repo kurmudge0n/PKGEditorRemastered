@@ -18,10 +18,7 @@ public sealed class FileSelectionGridColumn : SelectableTextGridColumn
     /// <param name="cell">Native Grid Cell</param>
     /// <param name="dataItem">File Entry</param>
     /// <returns>Cell Content</returns>
-    public override FrameworkElement GenerateElement(
-        TableViewCell cell,
-        object? dataItem
-    )
+    public override FrameworkElement GenerateElement(TableViewCell cell, object? dataItem)
     {
         Microsoft.UI.Xaml.Controls.Border target = new()
         {
@@ -45,10 +42,7 @@ public sealed class FileSelectionGridColumn : SelectableTextGridColumn
     /// </summary>
     /// <param name="sender">Cell Pointer Target</param>
     /// <param name="e">Pointer Event</param>
-    private void OnCellPointerPressed(
-        object sender,
-        PointerRoutedEventArgs e
-    )
+    private void OnCellPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (sender is not FrameworkElement target || !e.GetCurrentPoint(target).Properties.IsLeftButtonPressed)
         {

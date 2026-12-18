@@ -48,7 +48,7 @@ public class PKGPropertiesModel
     /// <summary>
     /// The root of the directory tree for the PFS image.
     /// </summary>
-    public required PFS.Builders.FSDir RootDir;
+    public required PFS.Builders.PFSDirectory RootDirectory;
 
     #endregion Properties
 
@@ -58,10 +58,7 @@ public class PKGPropertiesModel
     /// <param name="project">Project</param>
     /// <param name="projDir">Proj Dir</param>
     /// <returns>PKG Properties Model Result</returns>
-    public static PKGPropertiesModel FromGP4(
-        GP4.GP4Project project,
-        string projDir
-    )
+    public static PKGPropertiesModel FromGP4(GP4.GP4Project project, string projDir)
     {
         DateTime CreationDate;
         bool UseCreationTime = false;
@@ -96,7 +93,7 @@ public class PKGPropertiesModel
             EntitlementKey = project.Volume.Package.EntitlementKey,
             CreationDate = CreationDate,
             UseCreationTime = UseCreationTime,
-            RootDir = PFS.Models.PFSPropertiesModel.BuildFSTree(project, projDir)
+            RootDirectory = PFS.Models.PFSPropertiesModel.BuildFSTree(project, projDir)
         };
     }
 }

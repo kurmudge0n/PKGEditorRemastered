@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Models;
 using System.Security.Cryptography;
@@ -16,7 +17,7 @@ public partial class XTSDecryptReader(
     byte[] dataKey,
     byte[] tweakKey,
     uint startSector = 16,
-    uint sectorSize = 0x1000
+    uint sectorSize = Constants.HEX_1000
 ) : IMemoryReader
 {
 
@@ -79,7 +80,7 @@ public partial class XTSDecryptReader(
         using ICryptoTransform tweakEncryptor = context.tweakCipher.CreateEncryptor();
         using ICryptoTransform decryptor = context.cipher.CreateDecryptor();
 
-        tweakEncryptor.TransformBlock(tweak, 0, 16, encryptedTweak, 0);
+        _ = tweakEncryptor.TransformBlock(tweak, 0, 16, encryptedTweak, 0);
 
         for (int plaintextOffset = 0; plaintextOffset < sector.Length; plaintextOffset += 16)
         {
@@ -92,7 +93,7 @@ public partial class XTSDecryptReader(
                 *((ulong*)xor_ + 1) = *((ulong*)sector_ + 1) ^ *((ulong*)encryptedTweak_ + 1);
             }
 
-            decryptor.TransformBlock(xor, 0, 16, xor, 0);
+            _ = decryptor.TransformBlock(xor, 0, 16, xor, 0);
 
             fixed (byte* xor_ = xor)
             fixed (byte* encryptedTweak_ = encryptedTweak)

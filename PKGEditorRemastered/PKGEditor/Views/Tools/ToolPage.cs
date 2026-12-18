@@ -12,9 +12,7 @@ public sealed partial class ToolPage : ContentPage
     /// Creates A Tool Page Without Navigation Bar Or Back Button
     /// </summary>
     /// <param name="content">Tool Content</param>
-    public ToolPage(
-        View content
-    )
+    public ToolPage(View content)
     {
         Title = string.Empty;
 

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
@@ -54,10 +55,7 @@ public sealed partial class DirectoryTreeView : View
     /// </summary>
     /// <param name="roots">Image Roots</param>
     /// <param name="isPackage">Whether Roots Are Package Images</param>
-    internal void SetRoots(
-        IReadOnlyList<PFSBrowserDirectoryModel> roots,
-        bool isPackage = false
-    )
+    internal void SetRoots(IReadOnlyList<PFSBrowserDirectoryModel> roots, bool isPackage = false)
     {
         _roots = roots;
 
@@ -70,9 +68,7 @@ public sealed partial class DirectoryTreeView : View
     /// Selects a directory and expands its ancestors.
     /// </summary>
     /// <param name="directory">Directory To Select</param>
-    internal void SelectDirectory(
-        PFSBrowserDirectoryModel directory
-    )
+    internal void SelectDirectory(PFSBrowserDirectoryModel directory)
     {
         if (Handler?.PlatformView is TreeView tree)
         {
@@ -136,7 +132,7 @@ public sealed partial class DirectoryTreeView : View
                 node = new TreeViewNode { Content = root.DisplayName, IsExpanded = true };
 
                 _nodes.Add(node, root);
-                node.Children.Add(CreateNode(root, "uroot"));
+                node.Children.Add(CreateNode(root, Constants.DIRECTORY_UROOT));
             }
             else
             {
@@ -157,10 +153,7 @@ public sealed partial class DirectoryTreeView : View
     /// <param name="directory">Directory Snapshot</param>
     /// <param name="displayName">Optional Display Name</param>
     /// <returns>Native Tree Node</returns>
-    private TreeViewNode CreateNode(
-        PFSBrowserDirectoryModel directory,
-        string? displayName = null
-    )
+    private TreeViewNode CreateNode(PFSBrowserDirectoryModel directory, string? displayName = null)
     {
         TreeViewNode node = new() { Content = displayName ?? directory.DisplayName };
 
@@ -180,10 +173,7 @@ public sealed partial class DirectoryTreeView : View
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Selection Arguments</param>
-    private void OnSelectionChanged(
-        TreeView sender,
-        TreeViewSelectionChangedEventArgs e
-    )
+    private void OnSelectionChanged(TreeView sender, TreeViewSelectionChangedEventArgs e)
     {
         if (
             sender.SelectedNode is TreeViewNode node

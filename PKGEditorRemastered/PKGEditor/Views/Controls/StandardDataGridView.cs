@@ -67,9 +67,7 @@ public sealed partial class StandardDataGridView : View
     /// Replaces The Current Folder Or Package Entries
     /// </summary>
     /// <param name="items">Original Entries</param>
-    public void SetItems(
-        IEnumerable<object> items
-    )
+    public void SetItems(IEnumerable<object> items)
     {
         if (_single && _grid is not null)
         {
@@ -95,9 +93,7 @@ public sealed partial class StandardDataGridView : View
     /// Attaches The Native Grid
     /// </summary>
     /// <param name="grid">Native Grid</param>
-    internal void Connect(
-        TableView grid
-    )
+    internal void Connect(TableView grid)
     {
         _grid = grid;
 
@@ -132,9 +128,7 @@ public sealed partial class StandardDataGridView : View
     /// Detaches Native Event Subscriptions
     /// </summary>
     /// <param name="grid">Native Grid</param>
-    internal void Disconnect(
-        TableView grid
-    )
+    internal void Disconnect(TableView grid)
     {
         _detachedSelection.Clear();
         _detachedSelection.AddRange(grid.SelectedItems);
@@ -158,9 +152,7 @@ public sealed partial class StandardDataGridView : View
     /// Uses Native Columns And The Native Select-All Corner Checkbox
     /// </summary>
     /// <param name="grid">Native Grid</param>
-    private void ConfigureGrid(
-        TableView grid
-    )
+    private void ConfigureGrid(TableView grid)
     {
         grid.AutoGenerateColumns = false;
 
@@ -255,10 +247,7 @@ public sealed partial class StandardDataGridView : View
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Theme Event</param>
-    private void OnGridThemeChanged(
-        Microsoft.UI.Xaml.FrameworkElement sender,
-        object e
-    )
+    private void OnGridThemeChanged(Microsoft.UI.Xaml.FrameworkElement sender, object e)
     {
         if (sender is TableView grid)
         {
@@ -270,9 +259,7 @@ public sealed partial class StandardDataGridView : View
     /// Shares The PFS Browser Blue-Gray Palette Across All Native Grids
     /// </summary>
     /// <param name="grid">Native Grid</param>
-    private static void ConfigureTheme(
-        TableView grid
-    )
+    private static void ConfigureTheme(TableView grid)
     {
         bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
 
@@ -338,10 +325,7 @@ public sealed partial class StandardDataGridView : View
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Selection Change</param>
-    private void OnNativeSelectionChanged(
-        object sender,
-        Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs e
-    )
+    private void OnNativeSelectionChanged(object sender, Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs e)
     {
         if (!_restoringSortSelection)
         {
@@ -354,10 +338,7 @@ public sealed partial class StandardDataGridView : View
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Sort Request</param>
-    private void OnSorting(
-        object? sender,
-        TableViewSortingEventArgs e
-    )
+    private void OnSorting(object? sender, TableViewSortingEventArgs e)
     {
         if (sender is TableView grid)
         {
@@ -370,10 +351,7 @@ public sealed partial class StandardDataGridView : View
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Clear Sort Request</param>
-    private void OnClearSorting(
-        object? sender,
-        TableViewClearSortingEventArgs e
-    )
+    private void OnClearSorting(object? sender, TableViewClearSortingEventArgs e)
     {
         if (sender is TableView grid)
         {
@@ -385,9 +363,7 @@ public sealed partial class StandardDataGridView : View
     /// Restores Row Identities After The Grid Reorders Its Collection View
     /// </summary>
     /// <param name="grid">Native Grid</param>
-    private void PreserveSortSelection(
-        TableView grid
-    )
+    private void PreserveSortSelection(TableView grid)
     {
         if (_restoringSortSelection || grid.SelectedItems.Count == 0)
         {

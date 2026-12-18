@@ -38,10 +38,7 @@ internal static class PKGArtworkHelper
     /// <param name="pkg">Package Metadata</param>
     /// <param name="stream">Package Stream</param>
     /// <returns>PNG Data, Or <see langword="null"/> When No Icon Exists</returns>
-    public static byte[]? LoadIcon0(
-        PKGData pkg,
-        Stream stream
-    )
+    public static byte[]? LoadIcon0(PKGData pkg, Stream stream)
     {
         MetaEntryModel? icon = pkg.Metas.Metas.FirstOrDefault(entry => entry.ID == ENTRY_ID.Icon0PNG);
 
@@ -90,9 +87,7 @@ internal static class PKGArtworkHelper
     /// </summary>
     /// <param name="image">PNG Data</param>
     /// <returns>Whether The Image Meets The Limits</returns>
-    private static bool IsSafePng(
-        ReadOnlySpan<byte> image
-    )
+    private static bool IsSafePng(ReadOnlySpan<byte> image)
     {
         ReadOnlySpan<byte> signature = [137, 80, 78, 71, 13, 10, 26, 10];
 

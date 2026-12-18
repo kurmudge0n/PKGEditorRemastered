@@ -125,7 +125,11 @@ public partial class GP4EditorView
         }
     }
 
-    private bool IsCurrent(GP4Project project, DirectoryModel? directory, int version)
+    private bool IsCurrent(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
         return version == _loadVersion && ReferenceEquals(project, _project)
             && ReferenceEquals(directory, _directory);
@@ -148,7 +152,11 @@ public partial class GP4EditorView
         return page;
     }
 
-    private async Task AddFilesAsync(GP4Project project, DirectoryModel? directory, int version)
+    private async Task AddFilesAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
         IEnumerable<FileResult>? results = await FilePicker.Default.PickMultipleAsync();
         if (results is not null && IsCurrent(project, directory, version))
@@ -157,7 +165,11 @@ public partial class GP4EditorView
         }
     }
 
-    private async Task ImportDirectoryAsync(GP4Project project, DirectoryModel? directory, int version)
+    private async Task ImportDirectoryAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
 #if WINDOWS
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
@@ -184,7 +196,11 @@ public partial class GP4EditorView
 #endif
     }
 
-    private async Task CreateDirectoryAsync(GP4Project project, DirectoryModel? directory, int version)
+    private async Task CreateDirectoryAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
         Page? page = GetDialogPage();
         if (page is null)
@@ -218,7 +234,11 @@ public partial class GP4EditorView
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task RenameDirectoryAsync(GP4Project project, DirectoryModel? directory, int version)
+    private async Task RenameDirectoryAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
         if (directory is null)
         {
@@ -252,7 +272,11 @@ public partial class GP4EditorView
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private void RenameDirectory(GP4Project project, DirectoryModel directory, string name)
+    private void RenameDirectory(
+        GP4Project project,
+        DirectoryModel directory,
+        string name
+    )
     {
         if (!ValidName(name))
         {
@@ -272,7 +296,11 @@ public partial class GP4EditorView
         }
     }
 
-    private async Task DeleteDirectoryAsync(GP4Project project, DirectoryModel? directory, int version)
+    private async Task DeleteDirectoryAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version
+    )
     {
         if (directory is null)
         {
@@ -293,8 +321,8 @@ public partial class GP4EditorView
 
         DirectoryModel? parent = directory.Parent;
         string prefix = directory.Path;
-        project.Files.Files.RemoveAll(file => file.TargetPath.StartsWith(prefix, StringComparison.Ordinal));
-        (parent?.Children ?? project.RootDirectory).Remove(directory);
+        _ = project.Files.Files.RemoveAll(file => file.TargetPath.StartsWith(prefix, StringComparison.Ordinal));
+        _ = (parent?.Children ?? project.RootDirectory).Remove(directory);
         _changing = true;
         try
         {
@@ -308,8 +336,12 @@ public partial class GP4EditorView
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task EditPathsAsync(GP4Project project, DirectoryModel? directory, int version,
-        IReadOnlyList<GP4BrowserItem> selection)
+    private async Task EditPathsAsync(
+        GP4Project project,
+        DirectoryModel? directory,
+        int version,
+        IReadOnlyList<GP4BrowserItem> selection
+    )
     {
         if (selection.Count != 1 || selection[0].File is not GP4FileModel file)
         {

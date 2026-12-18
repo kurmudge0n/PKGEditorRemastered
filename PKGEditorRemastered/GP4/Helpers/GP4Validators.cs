@@ -1,5 +1,6 @@
 using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.SFO;
 using System.Text.RegularExpressions;
 
@@ -46,10 +47,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="projDir">Directory Path</param>
     /// <returns>A list of <see cref="ValidateResultModel"/> indicating the validation results.</returns>
-    public static List<ValidateResultModel> ValidateProject(
-        GP4Project proj,
-        string projDir
-    )
+    public static List<ValidateResultModel> ValidateProject(GP4Project proj, string projDir)
     {
         List<ValidateResultModel> retVal = [];
 
@@ -65,7 +63,8 @@ public partial class GP4Validators
 
         // Checks with project and SFO file
         if (
-            proj.Files.Files.FirstOrDefault(f => f.TargetPath == "sce_sys/param.sfo") is GP4FileModel sfoFile
+            proj.Files.Files.FirstOrDefault(f => f.TargetPath == $"{Constants.DIRECTORY_SCE_SYS}/param.sfo")
+                is GP4FileModel sfoFile
             && Path.Combine(projDir, sfoFile.SourcePath) is string sfoPath
             && File.Exists(sfoPath)
         )
@@ -98,7 +97,7 @@ public partial class GP4Validators
         }
         else
         {
-            retVal.Add(ValidateResultModel.Fatal("Required file sce_sys/param.sfo is missing."));
+            retVal.Add(ValidateResultModel.Fatal($"Required file {Constants.DIRECTORY_SCE_SYS}/param.sfo is missing."));
         }
 
         return retVal;
@@ -121,10 +120,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckPasscode(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckPasscode(GP4Project proj, string dir)
     {
         return proj.Volume.Package.Passcode is not { Length: 32 }
             ? ValidateResultModel.Fatal("Passcode must be 32 characters long.")
@@ -137,10 +133,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckAllFilesExist(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckAllFilesExist(GP4Project proj, string dir)
     {
         string? missingFiles = proj.Files.Files
             .Where(file => !File.Exists(Path.Combine(dir, file.SourcePath)))
@@ -165,10 +158,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckDuplicateFilenames(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckDuplicateFilenames(GP4Project proj, string dir)
     {
         string? dupeFiles = proj.Files.Files
             .GroupBy(file => file.TargetPath)
@@ -195,10 +185,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckContentIDFormat(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckContentIDFormat(GP4Project proj, string dir)
     {
         string? pkgContentID = proj.Volume.Package.ContentID;
         Regex contentIDReg = ContentIDRegex();
@@ -221,10 +208,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckContentIDLength(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckContentIDLength(GP4Project proj, string dir)
     {
         if (proj.Volume.Package.ContentID is not { Length: 36 })
         {
@@ -240,10 +224,7 @@ public partial class GP4Validators
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
     /// <returns>A <see cref="ValidateResultModel"/> indicating the result of the validation.</returns>
-    private static ValidateResultModel? CheckPKGVolumeType(
-        GP4Project proj,
-        string dir
-    )
+    private static ValidateResultModel? CheckPKGVolumeType(GP4Project proj, string dir)
     {
         VOLUME_TYPE pkgType = proj.Volume.Type;
 

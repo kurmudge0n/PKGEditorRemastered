@@ -88,18 +88,20 @@
 
             <Grid x:Name="PFSPanel" Grid.Row="1" IsVisible="False">
                 <VerticalStackLayout x:Name="BrowserKeysPanel" IsVisible="False" Spacing="8">
-                    <Entry x:Name="PasscodeEntry" IsVisible="False" Placeholder="PKG passcode (32 ASCII characters)" MaxLength="32" />
-                    <Button x:Name="TryPasscodeButton" Text="Try Passcode" Clicked="OnTryPasscodeClicked" HorizontalOptions="Start" ToolTipProperties.Text="Try the entered package passcode to open the files." />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry x:Name="PasscodeEntry" IsVisible="False" Placeholder="PKG passcode (32 ASCII characters)" MaxLength="32" />
+                        <Button x:Name="TryPasscodeButton" Grid.Column="1" Text="Try Passcode" Padding="12,4,12,4" Clicked="OnTryPasscodeClicked" ToolTipProperties.Text="Try the entered package passcode to open the files." />
+                    </Grid>
                     <Label Text="Or use an EKPFS key" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Entry x:Name="EKPFSEntry" Placeholder="EKPFS (64 hexadecimal characters)" MaxLength="64" />
-                        <Button x:Name="TryEKPFSButton" Grid.Column="1" Text="Try EKPFS" Clicked="OnTryEKPFSClicked" ToolTipProperties.Text="Try the entered EKPFS key to open the files." />
+                        <Button x:Name="TryEKPFSButton" Grid.Column="1" Text="Try EKPFS" Padding="12,4,12,4" Clicked="OnTryEKPFSClicked" ToolTipProperties.Text="Try the entered EKPFS key to open the files." />
                     </Grid>
                     <Label Text="Or use XTS data and tweak keys" />
                     <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
                         <Entry x:Name="XTSDataEntry" Placeholder="Data key (32 hexadecimal characters)" MaxLength="32" />
                         <Entry x:Name="XTSTweakEntry" Grid.Column="1" Placeholder="Tweak key (32 hexadecimal characters)" MaxLength="32" />
-                        <Button x:Name="TryXTSButton" Grid.Column="2" Text="Try Data + Tweak" Clicked="OnTryXTSClicked" ToolTipProperties.Text="Try the entered XTS data and tweak keys to open the files." />
+                        <Button x:Name="TryXTSButton" Grid.Column="2" Text="Try Data + Tweak" Padding="12,4,12,4" Clicked="OnTryXTSClicked" ToolTipProperties.Text="Try the entered XTS data and tweak keys to open the files." />
                     </Grid>
                     <Button x:Name="ReturnToFilesButton" Text="Back to Files" Clicked="OnReturnToFilesClicked" HorizontalOptions="Start" ToolTipProperties.Text="Return to the file browser without changing keys." />
                 </VerticalStackLayout>
@@ -176,10 +178,10 @@
         </Grid>
 
         <VerticalStackLayout Grid.Row="2" Spacing="4">
-            <Grid x:Name="ProgressPanel" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Grid x:Name="ProgressPanel" IsVisible="False" ColumnDefinitions="Auto,*,3*" ColumnSpacing="8">
                 <ActivityIndicator x:Name="WorkActivityIndicator" IsRunning="False" IsVisible="False" />
                 <ProgressBar x:Name="WorkProgressBar" Grid.Column="1" Progress="0" IsVisible="False" VerticalOptions="Center" />
-                <Label x:Name="ProgressLabel" Grid.Column="2" Text="Working" VerticalOptions="Center" MaximumWidthRequest="320" LineBreakMode="TailTruncation" />
+                <Label x:Name="ProgressLabel" Grid.Column="2" Text="Working" VerticalOptions="Center" LineBreakMode="CharacterWrap" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <Label x:Name="StatusLabel" TextColor="{AppThemeBinding Light=#5F6368, Dark=#BDC1C6}" LineBreakMode="WordWrap" />

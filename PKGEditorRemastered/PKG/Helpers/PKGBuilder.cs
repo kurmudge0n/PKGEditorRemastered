@@ -1,4 +1,5 @@
 using PKGEditorRemastered.GP4.Enums;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Builders;
@@ -77,10 +78,7 @@ public class PKGBuilder
     /// <param name="filename">Output Filename</param>
     /// <param name="logger">Optional Logger Callback</param>
     /// <returns>Completed PKG Structure</returns>
-    public PKG Write(
-        string filename,
-        Action<string>? logger = null
-    )
+    public PKG Write(string filename, Action<string>? logger = null)
     {
         _logger = logger ?? Console.WriteLine;
 
@@ -130,10 +128,7 @@ public class PKGBuilder
     /// <param name="s">Output PKG Stream</param>
     /// <param name="logger">Optional Logger Callback</param>
     /// <returns>Completed PKG Structure</returns>
-    public PKG Write(
-        Stream s,
-        Action<string>? logger = null
-    )
+    public PKG Write(Stream s, Action<string>? logger = null)
     {
         _logger = logger ?? Console.WriteLine;
 
@@ -203,9 +198,7 @@ public class PKGBuilder
     /// Computes the final digests and writes them to the PKG
     /// </summary>
     /// <param name="pkgStream">PKG file stream</param>
-    private void FinishPKG(
-        Stream pkgStream
-    )
+    private void FinishPKG(Stream pkgStream)
     {
         if (_pkg is null)
         {
@@ -257,9 +250,9 @@ public class PKGBuilder
 
         pkgStream.Write(_pkg.HeaderDigest, 0, _pkg.HeaderDigest.Length);
 
-        byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, 0x1000);
+        byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, Constants.HEX_1000);
 
-        pkgStream.Position = 0x1000;
+        pkgStream.Position = Constants.HEX_1000;
 
         pkgStream.Write(_pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PKGSignKey, headerSHA256), 0, 256);
     }
@@ -269,10 +262,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="pkg"></param>
     /// <param name="s"></param>
-    private static void CalcBodyDigests(
-        PKG pkg,
-        Stream s
-    )
+    private static void CalcBodyDigests(PKG pkg, Stream s)
     {
         // Entry digests
         GenericEntry digests = pkg.Digests ?? throw new InvalidDataException("The package is missing its digest table.");
@@ -344,10 +334,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="pkg">PKG</param>
     /// <param name="s">S</param>
-    private static void CalcPlaygoDigests(
-        PKG pkg,
-        Stream s
-    )
+    private static void CalcPlaygoDigests(PKG pkg, Stream s)
     {
         const int CHUNK_SIZE = 0x10000;
 
@@ -371,10 +358,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="pkg">PKG</param>
     /// <param name="file">File</param>
-    private static void CalcPlaygoDigests(
-        PKG pkg,
-        MemoryMappedFile file
-    )
+    private static void CalcPlaygoDigests(PKG pkg, MemoryMappedFile file)
     {
         const int CHUNK_SIZE = 0x10000;
         int totalChunks = (int)(pkg.Header.PFS_image_size / CHUNK_SIZE);
@@ -389,14 +373,14 @@ public class PKGBuilder
             MemoryMappedFileAccess.Read
         );
 
-        Parallel.ForEach(
+        _ = Parallel.ForEach(
             Enumerable.Range(chunkOffset, totalChunks),
             () => Tuple.Create(SHA256.Create(), new byte[CHUNK_SIZE]),
-            (chunk, _, local) =>
+            (chunk, loopState, local) =>
                 {
                     (SHA256 sha, byte[] buffer) = local;
 
-                    view.ReadArray((long)chunk * CHUNK_SIZE, buffer, 0, CHUNK_SIZE);
+                    _ = view.ReadArray((long)chunk * CHUNK_SIZE, buffer, 0, CHUNK_SIZE);
                     Buffer.BlockCopy(sha.ComputeHash(buffer), 0, fileData, chunk * 4, 4);
 
                     return local;
@@ -411,10 +395,7 @@ public class PKGBuilder
     /// <param name="value">Value</param>
     /// <param name="align">Align</param>
     /// <returns>Ulong</returns>
-    private static ulong Align(
-        ulong value,
-        ulong align
-    )
+    private static ulong Align(ulong value, ulong align)
     {
         ulong remainder = value % align;
 
@@ -432,10 +413,7 @@ public class PKGBuilder
     /// <param name="value">Value</param>
     /// <param name="align">Align</param>
     /// <returns>Long Integer Result</returns>
-    private static long Align(
-        long value,
-        long align
-    )
+    private static long Align(long value, long align)
     {
         long remainder = value % align;
 
@@ -455,9 +433,7 @@ public class PKGBuilder
     /// Creates the PKG object. Initializes the header and body.
     /// </summary>
     [MemberNotNull(nameof(_pkg))]
-    public void BuildPKG(
-        long pfsSize
-    )
+    public void BuildPKG(long pfsSize)
     {
         _pkg = new PKG
         {
@@ -555,7 +531,8 @@ public class PKGBuilder
 
         _pkg.LicenseInfo = new GenericEntry(ENTRY_ID.LicenseInfo) { FileData = GenLicenseInfo() };
 
-        FSFile paramSfoFile = _project.RootDir.GetFile("sce_sys/param.sfo") ?? throw new Exception("Missing param.sfo!");
+        PFSFile paramSfoFile = _project.RootDirectory.GetPFSFile($"{Constants.DIRECTORY_SCE_SYS}/param.sfo")
+            ?? throw new Exception("Missing param.sfo!");
 
         using (MemoryStream paramSFO = new())
         {
@@ -643,8 +620,8 @@ public class PKGBuilder
         );
 
         foreach (
-            FSFile file in _project.RootDir.Dirs
-                .First(f => f.Name == "sce_sys")
+            PFSFile file in _project.RootDirectory.Dirs
+                .First(f => f.Name == Constants.DIRECTORY_SCE_SYS)
                 .Files
                 .Where(f =>
                     EntryNames.NameToID.ContainsKey(
@@ -670,7 +647,7 @@ public class PKGBuilder
         // 1st pass: set names
         foreach (Entry entry in _pkg.Entries.OrderBy(e => e.Name))
         {
-            _pkg.EntryNames.GetOffset(entry.Name);
+            _ = _pkg.EntryNames.GetOffset(entry.Name);
         }
 
         // 2nd pass: set sizes, offsets in meta table
@@ -836,9 +813,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="t">T</param>
     /// <returns>Content Type Result</returns>
-    private static CONTENT_TYPE VolTypeToContentType(
-        VOLUME_TYPE t
-    )
+    private static CONTENT_TYPE VolTypeToContentType(VOLUME_TYPE t)
     {
         return t switch
         {
@@ -862,9 +837,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="t">T</param>
     /// <returns>Content Flags Result</returns>
-    private static CONTENT_FLAGS VolTypeToContentFlags(
-        VOLUME_TYPE t
-    )
+    private static CONTENT_FLAGS VolTypeToContentFlags(VOLUME_TYPE t)
     {
         return t switch
         {

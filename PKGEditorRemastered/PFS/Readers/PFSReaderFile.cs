@@ -44,10 +44,7 @@ public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
     /// </summary>
     /// <param name="path">Path</param>
     /// <param name="decompress">Decompress</param>
-    public void Save(
-        string path,
-        bool decompress = false
-    )
+    public void Save(string path, bool decompress = false)
     {
         byte[] buf = new byte[0x10000];
         using FileStream file = File.OpenWrite(path);

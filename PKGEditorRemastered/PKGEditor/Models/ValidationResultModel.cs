@@ -37,9 +37,7 @@ public sealed class ValidationResultModel(
     /// <summary>Explains Whether A Check Succeeded, Failed Or Could Not Be Verified</summary>
     /// <param name="result">Completed Check Result</param>
     /// <returns>Final Result Message</returns>
-    private static string GetResultMessage(
-        VALIDATION_RESULT result
-    )
+    private static string GetResultMessage(VALIDATION_RESULT result)
     {
         return result switch
         {

@@ -39,9 +39,7 @@ public abstract class Entry
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public abstract void Write(
-        Stream s
-    );
+    public abstract void Write(Stream s);
 
     #endregion Public Methods
 
@@ -93,7 +91,7 @@ public abstract class Entry
             Write(ms);
         }
 
-        Crypto.AESCBCCFB128Encrypt(tmp, tmp, tmp.Length, [.. ivKey.Skip(16).Take(16)], [.. ivKey.Take(16)]);
+        _ = Crypto.AESCBCCFB128Encrypt(tmp, tmp, tmp.Length, [.. ivKey.Skip(16).Take(16)], [.. ivKey.Take(16)]);
         s.Write(tmp, 0, tmp.Length);
     }
 
@@ -123,7 +121,7 @@ public abstract class Entry
 
         byte[] retVal = new byte[entryBytes.Length];
 
-        Crypto.AESCBCCFB128Decrypt(
+        _ = Crypto.AESCBCCFB128Decrypt(
             retVal,
             entryBytes,
             retVal.Length,

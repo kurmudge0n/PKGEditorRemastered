@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PKGEditor.Models;
@@ -17,10 +18,7 @@ public partial class PFSBrowserView
     /// </summary>
     /// <param name="sender">Export Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnExportRawClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExportRawClicked(object? sender, EventArgs e)
     {
         List<PFSBrowserEntryModel> entries = [.. EntriesList.SelectedItems
             .OfType<PFSBrowserEntryModel>()
@@ -35,10 +33,7 @@ public partial class PFSBrowserView
     /// </summary>
     /// <param name="sender">Export Directory Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnExportDirectoryClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExportDirectoryClicked(object? sender, EventArgs e)
     {
         if (
             _busy
@@ -138,7 +133,7 @@ public partial class PFSBrowserView
                 string target = ResolveDirectoryExportPath(folder, directory.RelativePath[prefix.Length..]);
 
                 RejectExportLinks(target);
-                Directory.CreateDirectory(target);
+                _ = Directory.CreateDirectory(target);
             }
 
             for (int index = 0; index < files.Count; index++)
@@ -178,17 +173,14 @@ public partial class PFSBrowserView
     /// <param name="folder">Chosen Folder</param>
     /// <param name="relative">Image Relative Path</param>
     /// <returns>Validated Windows Destination</returns>
-    private static string ResolveDirectoryExportPath(
-        string folder,
-        string relative
-    )
+    private static string ResolveDirectoryExportPath(string folder, string relative)
     {
         string[] parts = relative.TrimEnd('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 
         foreach (string part in parts)
         {
             if (
-                part is "." or ".."
+                part is Constants.DOT or Constants.DOT_DOT
                 || part.EndsWith(' ')
                 || part.EndsWith('.')
                 || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
@@ -219,9 +211,7 @@ public partial class PFSBrowserView
     /// Rejects Linked Destination Components Before Directory Creation
     /// </summary>
     /// <param name="path">Destination Path</param>
-    private static void RejectExportLinks(
-        string path
-    )
+    private static void RejectExportLinks(string path)
     {
         string? current = path;
 

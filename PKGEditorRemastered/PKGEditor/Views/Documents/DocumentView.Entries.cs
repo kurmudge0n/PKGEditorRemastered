@@ -153,7 +153,7 @@ public partial class DocumentView
 
             _preparedEntries = null;
 
-            await WaitForDocumentFrameAsync();
+            _ = await WaitForDocumentFrameAsync();
 
             if (generation == _entriesGeneration)
             {
@@ -224,9 +224,9 @@ public partial class DocumentView
 
         TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        void OnRendering(object? sender, object args) => completion.TrySetResult(true);
+        void OnRendering(object? sender, object args) => _ = completion.TrySetResult(true);
 
-        void OnUnloaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => completion.TrySetResult(false);
+        void OnUnloaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => _ = completion.TrySetResult(false);
 
         Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnRendering;
 
@@ -249,10 +249,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Entries Grid</param>
     /// <param name="e">Selection Event</param>
-    private void OnPackageEntrySelected(
-        object? sender,
-        EventArgs e
-    )
+    private void OnPackageEntrySelected(object? sender, EventArgs e)
     {
         PKGEntryRowModel? row = PKGEntriesList.SelectedItems.OfType<PKGEntryRowModel>().FirstOrDefault();
 
@@ -268,10 +265,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Preview Button</param>
     /// <param name="e">Click Event</param>
-    private void OnPreviewEntryClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnPreviewEntryClicked(object? sender, EventArgs e)
     {
         ShowSection("SFO");
     }
@@ -281,10 +275,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Export Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnExportEntryClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExportEntryClicked(object? sender, EventArgs e)
     {
         await ExportEntryAsync(false);
     }
@@ -294,10 +285,7 @@ public partial class DocumentView
     /// </summary>
     /// <param name="sender">Decrypt Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnDecryptEntryClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnDecryptEntryClicked(object? sender, EventArgs e)
     {
         await ExportEntryAsync(true);
     }
@@ -306,9 +294,7 @@ public partial class DocumentView
     /// Chooses An Entry Destination And Exports Without Blocking The UI
     /// </summary>
     /// <param name="decrypt">Whether To Decrypt Stored Entry Bytes</param>
-    private async Task ExportEntryAsync(
-        bool decrypt
-    )
+    private async Task ExportEntryAsync(bool decrypt)
     {
         if (
             IsBusy

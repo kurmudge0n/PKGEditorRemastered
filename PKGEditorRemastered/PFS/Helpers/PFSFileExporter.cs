@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
@@ -161,10 +162,13 @@ public static class PFSFileExporter
             path.Contains('\\')
             || path.Contains(':')
             || path.Contains('\0')
-            || path.Split('/').Any(part => part.Length == 0 || part is "." or "..")
+            || path.Split('/').Any(part => part.Length == 0 || part is Constants.DOT or Constants.DOT_DOT)
         )
         {
-            throw new ArgumentException("Select a file using a slash-separated uroot-relative path.", nameof(path));
+            throw new ArgumentException(
+                $"Select a file using a slash-separated {Constants.DIRECTORY_UROOT}-relative path.",
+                nameof(path)
+            );
         }
     }
 
@@ -175,7 +179,12 @@ public static class PFSFileExporter
     /// <param name="data">Optional XTS Data Key</param>
     /// <param name="tweak">Optional XTS Tweak Key</param>
     /// <param name="passcode">Optional PKG Passcode</param>
-    private static void ValidateKeys(byte[]? ekpfs, byte[]? data, byte[]? tweak, string? passcode)
+    private static void ValidateKeys(
+        byte[]? ekpfs,
+        byte[]? data,
+        byte[]? tweak,
+        string? passcode
+    )
     {
         if (
             (data is null) != (tweak is null)
@@ -260,9 +269,19 @@ public static class PFSFileExporter
     /// <param name="token">Cancellation Token</param>
     /// <returns>The optional package key warning.</returns>
     private static string? Export(
-        string path, bool pkg, byte[]? ekpfs, byte[]? data, byte[]? tweak, string? passcode,
-        bool inner, string selection, string target, bool decompress, bool overwrite,
-        PFSSourceModel source, CancellationToken token
+        string path,
+        bool pkg,
+        byte[]? ekpfs,
+        byte[]? data,
+        byte[]? tweak,
+        string? passcode,
+        bool inner,
+        string selection,
+        string target,
+        bool decompress,
+        bool overwrite,
+        PFSSourceModel source,
+        CancellationToken token
     )
     {
         RejectLinks(path);
@@ -363,8 +382,8 @@ public static class PFSFileExporter
 
         if (inner)
         {
-            PFSReaderFile innerFile = reader.GetFile("pfs_image.dat")
-                ?? throw new FileNotFoundException("The PKG has no inner pfs_image.dat.");
+            PFSReaderFile innerFile = reader.GetFile(Constants.FILE_PFS_IMAGE_DAT)
+                ?? throw new FileNotFoundException($"The PKG has no inner {Constants.FILE_PFS_IMAGE_DAT}.");
 
             reader = new(new PFSCReader(innerFile.GetView()));
         }
@@ -421,7 +440,12 @@ public static class PFSFileExporter
     /// <param name="output">New Destination Stream</param>
     /// <param name="decompress">Whether To Decode PFSC Content</param>
     /// <param name="token">Cancellation Token</param>
-    private static void CopyFile(PFSReaderFile selected, Stream output, bool decompress, CancellationToken token)
+    private static void CopyFile(
+        PFSReaderFile selected,
+        Stream output,
+        bool decompress,
+        CancellationToken token
+    )
     {
         long length = selected.Size;
 

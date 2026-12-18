@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
@@ -32,10 +33,7 @@ public class PKGValidator(PKG pkg)
     /// <param name="expected">Expected</param>
     /// <param name="actual">Actual</param>
     /// <returns>Validation Result Result</returns>
-    private static VALIDATION_RESULT CheckHashes(
-        byte[] expected,
-        byte[] actual
-    )
+    private static VALIDATION_RESULT CheckHashes(byte[] expected, byte[] actual)
     {
         if (expected.SequenceEqual(actual))
         {
@@ -104,26 +102,26 @@ public class PKGValidator(PKG pkg)
     /// </summary>
     /// <param name="pkgStream">PKG Stream</param>
     /// <returns>List&lt;Validation&gt; Result</returns>
-    public List<Validation> Validations(
-        Stream pkgStream
-    )
+    public List<Validation> Validations(Stream pkgStream)
     {
         List<Validation> validations = [];
 
         if (_pkg.Header.content_type != CONTENT_TYPE.AL)
         {
-            validations.Add(new Validation(
-                VALIDATION_TYPE.Limit,
-                "PKG Size",
-                "The PKG should be aligned to 0x8000 and have a minimum size of 1MB",
-                0x418
-            )
-            {
-                Validate = () => _pkg.Header.mount_image_size % 0x8000 == 0
-                    && _pkg.Header.mount_image_size >= 0x100000
-                        ? VALIDATION_RESULT.Ok
-                        : VALIDATION_RESULT.Fail
-            });
+            validations.Add(
+                new Validation(
+                    VALIDATION_TYPE.Limit,
+                    "PKG Size",
+                    "The PKG should be aligned to 0x8000 and have a minimum size of 1MB",
+                    0x418
+                )
+                {
+                    Validate = () => _pkg.Header.mount_image_size % 0x8000 == 0
+                        && _pkg.Header.mount_image_size >= 0x100000
+                            ? VALIDATION_RESULT.Ok
+                            : VALIDATION_RESULT.Fail
+                }
+            );
         }
 
         // Create validators for PKG general digests
@@ -209,208 +207,228 @@ public class PKGValidator(PKG pkg)
             MetaEntryModel meta = _pkg.Metas.Metas[i];
             int j = i;
 
-            validations.Add(new Validation(
-                VALIDATION_TYPE.Hash,
-                $"{meta.ID} digest",
-                $"Hash of the {meta.ID} entry",
-                digests.Metadata.DataOffset + (32 * j)
-            )
-            {
-                ReadBytes = meta.DataSize,
-                Validate = () =>
-                    CheckHashes(
-                        [.. (digests.FileData ?? throw new InvalidDataException("The PKG digest table has no data."))
-                            .Skip(32 * j).Take(32)],
-                        Crypto.SHA256(pkgStream, meta.DataOffset, meta.DataSize)
-                    ),
-            });
+            validations.Add(
+                new Validation(
+                    VALIDATION_TYPE.Hash,
+                    $"{meta.ID} digest",
+                    $"Hash of the {meta.ID} entry",
+                    digests.Metadata.DataOffset + (32 * j)
+                )
+                {
+                    ReadBytes = meta.DataSize,
+                    Validate = () =>
+                        CheckHashes(
+                            [.. (digests.FileData ?? throw new InvalidDataException("The PKG digest table has no data."))
+                                .Skip(32 * j).Take(32)],
+                            Crypto.SHA256(pkgStream, meta.DataOffset, meta.DataSize)
+                        ),
+                }
+            );
         }
 
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "PFS Signed Digest",
-            "A hash of the first 0x10000 bytes of the PFS image",
-            0x460
-        )
-        {
-            ReadBytes = 0x10000,
-            Validate = () =>
-                CheckHashes(
-                    _pkg.Header.PFS_signed_digest,
-                    Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, 0x10000)
-                )
-        });
-
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "PFS Image Digest",
-            "A hash of the entire PFS image",
-            0x440
-        )
-        {
-            ReadBytes = checked((long)_pkg.Header.PFS_image_size),
-            Validate = () =>
-                CheckHashes(
-                    _pkg.Header.PFS_image_digest,
-                    Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, (long)_pkg.Header.PFS_image_size)
-                )
-        });
-
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "Body Digest",
-            "Hash of the PKG body (entry filesystem)",
-            0x160
-        )
-        {
-            ReadBytes = checked((long)_pkg.Header.body_size),
-            Validate = () =>
-                CheckHashes(
-                    _pkg.Header.body_digest,
-                    Crypto.SHA256(pkgStream, (long)_pkg.Header.body_offset, (long)_pkg.Header.body_size)
-                )
-        });
-
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "Digest Table Hash",
-            "Hash of the entry digests table",
-            0x140
-        )
-        {
-            Validate = () =>
-                CheckHashes(
-                    _pkg.Header.digest_table_hash,
-                    SHA256.HashData(_pkg.Digests?.FileData
-                        ?? throw new InvalidDataException("The PKG digest table has no data."))
-                )
-        });
-
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "SC Entries Hash 1",
-            "Hash of 5 entries (ENTRY_KEYS, IMAGE_KEY, GENERAL_DIGESTS, METAS, DIGESTS)",
-            0x100
-        )
-        {
-            ReadBytes = _pkg.Metas.Metas
-                .Where(meta => meta.ID is ENTRY_ID.EntryKeys or ENTRY_ID.ImageKey
-                    or ENTRY_ID.GeneralDigests or ENTRY_ID.Metas or ENTRY_ID.Digests)
-                .Sum(meta => meta.DataSize),
-
-            Validate = () =>
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "PFS Signed Digest",
+                "A hash of the first 0x10000 bytes of the PFS image",
+                0x460
+            )
             {
-                MemoryStream ms = new();
-
-                foreach (Entry entry in new Entry[]
-                {
-                    _pkg.EntryKeys ?? throw new InvalidDataException("The package is missing entry keys."),
-                    _pkg.ImageKey ?? throw new InvalidDataException("The package is missing its image key."),
-                    GetGeneralDigests(),
-                    _pkg.Metas,
-                    _pkg.Digests ?? throw new InvalidDataException("The package is missing its digest table.")
-                })
-                {
-                    new SubStream(pkgStream, entry.Metadata.DataOffset, entry.Metadata.DataSize).CopyTo(ms);
-                }
-
-                return CheckHashes(_pkg.Header.sc_entries1_hash, Crypto.SHA256(ms));
+                ReadBytes = 0x10000,
+                Validate = () =>
+                    CheckHashes(
+                        _pkg.Header.PFS_signed_digest,
+                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, 0x10000)
+                    )
             }
-        });
+        );
 
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "SC Entries Hash 2",
-            "Hash of 4 entries (ENTRY_KEYS, IMAGE_KEY, GENERAL_DIGESTS, METAS)",
-            0x120
-        )
-        {
-            ReadBytes = _pkg.Metas.Metas
-                .Where(meta => meta.ID is ENTRY_ID.EntryKeys or ENTRY_ID.ImageKey or ENTRY_ID.GeneralDigests)
-                .Sum(meta => meta.DataSize) + _pkg.Header.sc_entry_count * 0x20L,
-
-            Validate = () =>
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "PFS Image Digest",
+                "A hash of the entire PFS image",
+                0x440
+            )
             {
-                MemoryStream ms = new();
+                ReadBytes = checked((long)_pkg.Header.PFS_image_size),
+                Validate = () =>
+                    CheckHashes(
+                        _pkg.Header.PFS_image_digest,
+                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, (long)_pkg.Header.PFS_image_size)
+                    )
+            }
+        );
 
-                KeysEntry entryKeys = _pkg.EntryKeys
-                    ?? throw new InvalidDataException("The package is missing entry keys.");
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "Body Digest",
+                "Hash of the PKG body (entry filesystem)",
+                0x160
+            )
+            {
+                ReadBytes = checked((long)_pkg.Header.body_size),
+                Validate = () =>
+                    CheckHashes(
+                        _pkg.Header.body_digest,
+                        Crypto.SHA256(pkgStream, (long)_pkg.Header.body_offset, (long)_pkg.Header.body_size)
+                    )
+            }
+        );
 
-                GenericEntry imageKey = _pkg.ImageKey
-                    ?? throw new InvalidDataException("The package is missing its image key.");
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "Digest Table Hash",
+                "Hash of the entry digests table",
+                0x140
+            )
+            {
+                Validate = () =>
+                    CheckHashes(
+                        _pkg.Header.digest_table_hash,
+                        SHA256.HashData(_pkg.Digests?.FileData
+                            ?? throw new InvalidDataException("The PKG digest table has no data."))
+                    )
+            }
+        );
 
-                foreach (Entry entry in new Entry[] { entryKeys, imageKey, GetGeneralDigests(), _pkg.Metas })
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "SC Entries Hash 1",
+                "Hash of 5 entries (ENTRY_KEYS, IMAGE_KEY, GENERAL_DIGESTS, METAS, DIGESTS)",
+                0x100
+            )
+            {
+                ReadBytes = _pkg.Metas.Metas
+                    .Where(meta => meta.ID is ENTRY_ID.EntryKeys or ENTRY_ID.ImageKey
+                        or ENTRY_ID.GeneralDigests or ENTRY_ID.Metas or ENTRY_ID.Digests)
+                    .Sum(meta => meta.DataSize),
+
+                Validate = () =>
                 {
-                    long size = entry.Metadata.DataSize;
+                    MemoryStream ms = new();
 
-                    if (entry.ID == ENTRY_ID.Metas)
+                    foreach (Entry entry in new Entry[]
                     {
-                        size = _pkg.Header.sc_entry_count * 0x20;
+                        _pkg.EntryKeys ?? throw new InvalidDataException("The package is missing entry keys."),
+                        _pkg.ImageKey ?? throw new InvalidDataException("The package is missing its image key."),
+                        GetGeneralDigests(),
+                        _pkg.Metas,
+                        _pkg.Digests ?? throw new InvalidDataException("The package is missing its digest table.")
+                    })
+                    {
+                        new SubStream(pkgStream, entry.Metadata.DataOffset, entry.Metadata.DataSize).CopyTo(ms);
                     }
 
-                    new SubStream(pkgStream, entry.Metadata.DataOffset, size).CopyTo(ms);
+                    return CheckHashes(_pkg.Header.sc_entries1_hash, Crypto.SHA256(ms));
                 }
-
-                return CheckHashes(_pkg.Header.sc_entries2_hash, Crypto.SHA256(ms));
             }
-        });
+        );
 
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Hash,
-            "PKG Header Digest",
-            "Hash of the first 0xFE0 bytes of the PKG",
-            0xFE0
-        )
-        {
-            ReadBytes = 0xFE0,
-            Validate = () =>
-                CheckHashes(
-                    _pkg.HeaderDigest,
-                    Crypto.SHA256(pkgStream, 0, 0xFE0)
-                )
-        });
-
-        validations.Add(new Validation(
-            VALIDATION_TYPE.Signature,
-            "PKG Header Signature",
-            "Signed hash of the first 0x1000 bytes of the PKG",
-            0x1000
-        )
-        {
-            ReadBytes = 0x1000,
-            Validate = () =>
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "SC Entries Hash 2",
+                "Hash of 4 entries (ENTRY_KEYS, IMAGE_KEY, GENERAL_DIGESTS, METAS)",
+                0x120
+            )
             {
-                byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, 0x1000);
-                byte[] sig = Crypto.RSA2048EncryptKey(Keys.PKGSignKey, headerSHA256);
+                ReadBytes = _pkg.Metas.Metas
+                    .Where(meta => meta.ID is ENTRY_ID.EntryKeys or ENTRY_ID.ImageKey or ENTRY_ID.GeneralDigests)
+                    .Sum(meta => meta.DataSize) + _pkg.Header.sc_entry_count * 0x20L,
 
-                return sig.SequenceEqual(_pkg.HeaderSignature)
-                    ? VALIDATION_RESULT.Ok
-                    : VALIDATION_RESULT.NoKey;
+                Validate = () =>
+                {
+                    MemoryStream ms = new();
+
+                    KeysEntry entryKeys = _pkg.EntryKeys
+                        ?? throw new InvalidDataException("The package is missing entry keys.");
+
+                    GenericEntry imageKey = _pkg.ImageKey
+                        ?? throw new InvalidDataException("The package is missing its image key.");
+
+                    foreach (Entry entry in new Entry[] { entryKeys, imageKey, GetGeneralDigests(), _pkg.Metas })
+                    {
+                        long size = entry.Metadata.DataSize;
+
+                        if (entry.ID == ENTRY_ID.Metas)
+                        {
+                            size = _pkg.Header.sc_entry_count * 0x20;
+                        }
+
+                        new SubStream(pkgStream, entry.Metadata.DataOffset, size).CopyTo(ms);
+                    }
+
+                    return CheckHashes(_pkg.Header.sc_entries2_hash, Crypto.SHA256(ms));
+                }
             }
-        });
+        );
+
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Hash,
+                "PKG Header Digest",
+                "Hash of the first 0xFE0 bytes of the PKG",
+                0xFE0
+            )
+            {
+                ReadBytes = 0xFE0,
+                Validate = () =>
+                    CheckHashes(
+                        _pkg.HeaderDigest,
+                        Crypto.SHA256(pkgStream, 0, 0xFE0)
+                    )
+            }
+        );
+
+        validations.Add(
+            new Validation(
+                VALIDATION_TYPE.Signature,
+                "PKG Header Signature",
+                $"Signed hash of the first 0x{Constants.HEX_1000:X} bytes of the PKG",
+                Constants.HEX_1000
+            )
+            {
+                ReadBytes = Constants.HEX_1000,
+                Validate = () =>
+                {
+                    byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, Constants.HEX_1000);
+                    byte[] sig = Crypto.RSA2048EncryptKey(Keys.PKGSignKey, headerSHA256);
+
+                    return sig.SequenceEqual(_pkg.HeaderSignature)
+                        ? VALIDATION_RESULT.Ok
+                        : VALIDATION_RESULT.NoKey;
+                }
+            }
+        );
 
         if (_pkg.LicenseDat is RIF.LicenseDat ld)
         {
-            validations.Add(new Validation(
-                VALIDATION_TYPE.Signature,
-                "Debug RIF Signature",
-                "Signed hash of the debug RIF secret",
-                ld.Metadata.DataOffset + 0x300
-            )
-            {
-                Validate = () =>
+            validations.Add(
+                new Validation(
+                    VALIDATION_TYPE.Signature,
+                    "Debug RIF Signature",
+                    "Signed hash of the debug RIF secret",
+                    ld.Metadata.DataOffset + 0x300
+                )
                 {
-                    using MemoryStream ms = new();
+                    Validate = () =>
+                    {
+                        using MemoryStream ms = new();
 
-                    ld.Write(ms);
+                        ld.Write(ms);
 
-                    byte[] hash = Crypto.SHA256(ms, 0, 0x300);
+                        byte[] hash = Crypto.SHA256(ms, 0, 0x300);
 
-                    return Crypto.RSA2048VerifySHA256(hash, ld.Signature, RSAKeysetDebugRIF.Parameters)
-                        ? VALIDATION_RESULT.Ok
-                        : VALIDATION_RESULT.Fail;
+                        return Crypto.RSA2048VerifySHA256(hash, ld.Signature, RSAKeysetDebugRIF.Parameters)
+                            ? VALIDATION_RESULT.Ok
+                            : VALIDATION_RESULT.Fail;
+                    }
                 }
-            });
+            );
         }
 
         return validations;
@@ -420,9 +438,7 @@ public class PKGValidator(PKG pkg)
     /// Checks the hashes and signatures for this PKG.
     /// </summary>
     /// <returns>Returns a list of validation steps and their success (true) or failure (false).</returns>
-    public IEnumerable<Tuple<Validation, VALIDATION_RESULT>> Validate(
-        Stream pkgStream
-    )
+    public IEnumerable<Tuple<Validation, VALIDATION_RESULT>> Validate(Stream pkgStream)
     {
         foreach (Validation validation in Validations(pkgStream))
         {

@@ -127,13 +127,13 @@ public partial class OffsetStream : Stream
         switch (origin)
         {
             case SeekOrigin.Begin:
-                _src.Seek(where + _offset, origin);
+                _ = _src.Seek(where + _offset, origin);
                 break;
             case SeekOrigin.Current:
-                _src.Seek(where, origin);
+                _ = _src.Seek(where, origin);
                 break;
             case SeekOrigin.End:
-                _src.Seek(where, origin);
+                _ = _src.Seek(where, origin);
                 break;
             default:
                 break;

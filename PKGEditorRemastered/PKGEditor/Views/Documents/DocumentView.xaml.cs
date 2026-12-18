@@ -90,10 +90,7 @@ public partial class DocumentView : ContentView
     /// <summary>Creates An Independent Document View</summary>
     /// <param name="owner">Document Shell</param>
     /// <param name="path">Document Path</param>
-    public DocumentView(
-        MainPage owner,
-        string path
-    )
+    public DocumentView(MainPage owner, string path)
     {
         _owner = owner;
 
@@ -258,10 +255,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private async void OnBrowseOutputClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnBrowseOutputClicked(object? sender, EventArgs e)
     {
         if (_isBusy)
         {
@@ -368,10 +362,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnSFOChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnSFOChanged(object? sender, EventArgs e)
     {
         _sfoModified = true;
 
@@ -385,10 +376,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnInfoTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnInfoTabClicked(object? sender, EventArgs e)
     {
         ShowSection("Info");
     }
@@ -398,10 +386,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnEntriesTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnEntriesTabClicked(object? sender, EventArgs e)
     {
         ShowSection("Entries");
 
@@ -413,10 +398,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private async void OnFilesTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnFilesTabClicked(object? sender, EventArgs e)
     {
         ShowSection("Files");
 
@@ -437,10 +419,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnChangeKeysClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnChangeKeysClicked(object? sender, EventArgs e)
     {
         _previousBrowserKeys = (
             PasscodeEntry.Text, EKPFSEntry.Text, XTSDataEntry.Text, XTSTweakEntry.Text, _browserKeyMethod
@@ -456,10 +435,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnReturnToFilesClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnReturnToFilesClicked(object? sender, EventArgs e)
     {
         if (_pfsBrowserLoaded)
         {
@@ -489,10 +465,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private async void OnReloadFilesClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnReloadFilesClicked(object? sender, EventArgs e)
     {
         await LoadFileBrowserAsync();
     }
@@ -538,10 +511,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnSFOTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnSFOTabClicked(object? sender, EventArgs e)
     {
         ShowSection("SFO");
     }
@@ -551,10 +521,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private void OnValidateTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnValidateTabClicked(object? sender, EventArgs e)
     {
         ShowSection("Validate");
     }
@@ -564,10 +531,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
-    private async void OnValidateClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnValidateClicked(object? sender, EventArgs e)
     {
         if (_isBusy || _loadedPkg is null)
         {
@@ -615,10 +579,7 @@ public partial class DocumentView : ContentView
     /// <summary>Shows The Selected Check's Metadata And Final Result As Copyable Text</summary>
     /// <param name="sender">Validation List</param>
     /// <param name="e">Selection Change</param>
-    private void OnValidationSelected(
-        object? sender,
-        SelectionChangedEventArgs e
-    )
+    private void OnValidationSelected(object? sender, SelectionChangedEventArgs e)
     {
         ValidationDetails.Text = ValidationResultsList.SelectedItem is ValidationResultModel result
             ? result.Details
@@ -630,10 +591,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">E</param>
-    private async void OnExtractClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExtractClicked(object? sender, EventArgs e)
     {
         if (_isBusy || _loadedPkg is not PKGData pkg)
         {
@@ -742,10 +700,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">E</param>
-    private async void OnExtractPFSClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnExtractPFSClicked(object? sender, EventArgs e)
     {
         if (_loadedPfsPath is null)
         {
@@ -764,7 +719,7 @@ public partial class DocumentView : ContentView
         IProgress<(int Completed, int Total, string Message)> progress =
             new Progress<(int Completed, int Total, string Message)>(UpdateExtractionProgress);
 
-        await RunOperationAsync("Extracting PFS image", () => Task.Run(() =>
+        _ = await RunOperationAsync("Extracting PFS image", () => Task.Run(() =>
         {
             using MemoryMappedFile pfsFile = MemoryMappedFile.CreateFromFile(_loadedPfsPath, FileMode.Open);
             using MemoryMappedViewAccessor accessor = pfsFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
@@ -775,7 +730,7 @@ public partial class DocumentView : ContentView
 
             PFSReaderFile[] files = [.. reader.GetURoot().GetAllFiles()];
 
-            Directory.CreateDirectory(outputDirectory);
+            _ = Directory.CreateDirectory(outputDirectory);
             progress.Report((0, files.Length, "Extracting PFS files"));
 
             for (int index = 0; index < files.Length; index++)
@@ -792,7 +747,7 @@ public partial class DocumentView : ContentView
                     relativePath.Replace('/', Path.DirectorySeparatorChar)
                 );
 
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)
                     ?? throw new InvalidOperationException("The destination directory could not be determined."));
 
                 file.Save(destination, decompress: true);
@@ -806,10 +761,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">E</param>
-    private async void OnBuildClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnBuildClicked(object? sender, EventArgs e)
     {
         if (_loadedGp4 is null)
         {
@@ -824,10 +776,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">E</param>
-    private async void OnBuildPFSClicked(
-        object? sender,
-        EventArgs e
-    )
+    private async void OnBuildPFSClicked(object? sender, EventArgs e)
     {
         if (_loadedGp4 is null)
         {
@@ -846,10 +795,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="sfo">SFO Data</param>
     /// <param name="path">Destination Path</param>
-    private static void SaveSFO(
-        ParamSFO sfo,
-        string path
-    )
+    private static void SaveSFO(ParamSFO sfo, string path)
     {
         string directory = Path.GetDirectoryName(path)
             ?? throw new InvalidOperationException("The SFO directory could not be determined.");
@@ -881,9 +827,7 @@ public partial class DocumentView : ContentView
     /// Display The Loaded Document
     /// </summary>
     /// <param name="summary">File Summary</param>
-    private void ShowDocument(
-        FileSummaryModel summary
-    )
+    private void ShowDocument(FileSummaryModel summary)
     {
         SelectedFileLabel.Text = _selectedFilePath;
 
@@ -968,9 +912,7 @@ public partial class DocumentView : ContentView
     /// Show The Selected Document Section
     /// </summary>
     /// <param name="section">Section Name</param>
-    private void ShowSection(
-        string section
-    )
+    private void ShowSection(string section)
     {
         PasscodeEntry.IsVisible = _loadedPkg is not null && section == "Files" && _editingBrowserKeys;
 
@@ -1234,7 +1176,8 @@ public partial class DocumentView : ContentView
                             + $" not be saved: {ex.Message}";
                     }
                 }
-            }
+            },
+            showFileSystemFailure: true
         );
 
         bool opened = _pfsBrowserLoaded;
@@ -1269,7 +1212,11 @@ public partial class DocumentView : ContentView
     /// <param name="byteCount">Required Key Length In Bytes</param>
     /// <param name="name">Key Name</param>
     /// <returns>Decoded Key</returns>
-    private static byte[] ParseBrowserKey(string? text, int byteCount, string name)
+    private static byte[] ParseBrowserKey(
+        string? text,
+        int byteCount,
+        string name
+    )
     {
         if (
             string.IsNullOrWhiteSpace(text)
@@ -1389,7 +1336,8 @@ public partial class DocumentView : ContentView
     private async Task<bool> RunOperationAsync(
         string operation,
         Func<Task> work,
-        bool showLoadFailure = false
+        bool showLoadFailure = false,
+        bool showFileSystemFailure = false
     )
     {
         if (_isBusy)
@@ -1437,6 +1385,17 @@ public partial class DocumentView : ContentView
                 await _owner.CurrentDialogPage.DisplayAlertAsync(
                     "File loading failed",
                     $"Could not open {Path.GetFileName(FilePath)}.\n\n{ex.Message}",
+                    "OK"
+                );
+            }
+            else if (showFileSystemFailure)
+            {
+                await _owner.CurrentDialogPage.DisplayAlertAsync(
+                    "File system opening failed",
+                    $"Could not open the file system in {Path.GetFileName(FilePath)}.\n\n{ex.Message}"
+                        + "\n\nVerify that the passcode or keys match this image. XTS keys can have the correct"
+                        + " format but still be incorrect. The image may also be damaged or unsupported."
+                        + " You can change the keys and try again.",
                     "OK"
                 );
             }
@@ -1522,9 +1481,7 @@ public partial class DocumentView : ContentView
     /// </summary>
     /// <param name="path">Path</param>
     /// <returns>File Summary Result</returns>
-    private static FileSummaryModel ReadFile(
-        string path
-    )
+    private static FileSummaryModel ReadFile(string path)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();
         using FileStream stream = File.OpenRead(path);

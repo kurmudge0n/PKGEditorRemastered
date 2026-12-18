@@ -138,10 +138,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sfo">Caller-Owned SFO To Edit</param>
     /// <param name="isReadOnly">Whether The SFO Must Not Be Changed</param>
-    public void Load(
-        ParamSFO sfo,
-        bool isReadOnly = false
-    )
+    public void Load(ParamSFO sfo, bool isReadOnly = false)
     {
         ArgumentNullException.ThrowIfNull(sfo);
 
@@ -204,9 +201,7 @@ public partial class SFOEditorView : ContentView
     /// Replaces the supplied SFO entries with a fresh copy of the selected default template.
     /// </summary>
     /// <param name="template">Default Template To Load</param>
-    private void LoadTemplate(
-        ParamSFO template
-    )
+    private void LoadTemplate(ParamSFO template)
     {
         if (_isReadOnly)
         {
@@ -249,9 +244,7 @@ public partial class SFOEditorView : ContentView
     /// <param name="value">Value To Copy</param>
     /// <returns>Independent Value Copy</returns>
     /// <exception cref="InvalidOperationException">The value uses an unsupported model type.</exception>
-    private static ValueModel CloneValue(
-        ValueModel value
-    )
+    private static ValueModel CloneValue(ValueModel value)
     {
         return value switch
         {
@@ -272,9 +265,7 @@ public partial class SFOEditorView : ContentView
     /// Displays a status message in the visible editor surface.
     /// </summary>
     /// <param name="message">Status Message</param>
-    private void SetEditorStatus(
-        string message
-    )
+    private void SetEditorStatus(string message)
     {
         StatusLabel.Text = message;
 
@@ -285,9 +276,7 @@ public partial class SFOEditorView : ContentView
     /// Rebuilds the rows and displays the selected value.
     /// </summary>
     /// <param name="selected">Value To Select, Or Null</param>
-    private void RefreshEntries(
-        ValueModel? selected
-    )
+    private void RefreshEntries(ValueModel? selected)
     {
         _changing = true;
 
@@ -330,9 +319,7 @@ public partial class SFOEditorView : ContentView
     /// Displays an entry or a blank draft and records its baseline.
     /// </summary>
     /// <param name="value">Value To Display, Or Null For A New Entry</param>
-    private void PopulateEditor(
-        ValueModel? value
-    )
+    private void PopulateEditor(ValueModel? value)
     {
         _changing = true;
 
@@ -379,10 +366,7 @@ public partial class SFOEditorView : ContentView
     /// <param name="left">Current Length</param>
     /// <param name="right">Baseline Length</param>
     /// <returns>Whether the lengths represent the same value.</returns>
-    private static bool EquivalentLength(
-        string left,
-        string right
-    )
+    private static bool EquivalentLength(string left, string right)
     {
         return left == right
             || (
@@ -420,10 +404,7 @@ public partial class SFOEditorView : ContentView
     /// <param name="text">Entered Value</param>
     /// <param name="value">Parsed Integer</param>
     /// <returns>Whether parsing succeeded.</returns>
-    private static bool TryParseInteger(
-        string text,
-        out int value
-    )
+    private static bool TryParseInteger(string text, out int value)
     {
         bool hex = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
 
@@ -461,9 +442,7 @@ public partial class SFOEditorView : ContentView
     /// Commits the current table draft after validation.
     /// </summary>
     /// <param name="update">True To Replace The Selected Entry; False To Add</param>
-    private void SaveEntry(
-        bool update
-    )
+    private void SaveEntry(bool update)
     {
         if (!TrySaveEntry(update, out string error))
         {
@@ -477,10 +456,7 @@ public partial class SFOEditorView : ContentView
     /// <param name="update">True To Replace The Selected Entry; False To Add</param>
     /// <param name="error">Validation Error, If Any</param>
     /// <returns>Whether The Draft Was Valid And Could Be Applied</returns>
-    private bool TrySaveEntry(
-        bool update,
-        out string error
-    )
+    private bool TrySaveEntry(bool update, out string error)
     {
         error = string.Empty;
 
@@ -536,7 +512,7 @@ public partial class SFOEditorView : ContentView
 
         if (original is not null)
         {
-            _sfo.Values.Remove(original);
+            _ = _sfo.Values.Remove(original);
         }
 
         _sfo[value.Name] = value;
@@ -728,10 +704,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">AC Defaults Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnAcDefaultsClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnAcDefaultsClicked(object? sender, EventArgs e)
     {
         LoadTemplate(ParamSFO.DefaultAC);
     }
@@ -741,10 +714,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">GP Defaults Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnGpDefaultsClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGpDefaultsClicked(object? sender, EventArgs e)
     {
         LoadTemplate(ParamSFO.DefaultGD);
     }
@@ -754,10 +724,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Table Tab Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnTableTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnTableTabClicked(object? sender, EventArgs e)
     {
         TableEditorTab.IsVisible = true;
 
@@ -769,10 +736,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Guided Tab Button</param>
     /// <param name="e">Click Arguments</param>
-    private void OnGuidedTabClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGuidedTabClicked(object? sender, EventArgs e)
     {
         TableEditorTab.IsVisible = false;
 
@@ -784,10 +748,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Apply Request</param>
-    private void OnGuidedApplyRequested(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGuidedApplyRequested(object? sender, EventArgs e)
     {
         if (HasTablePendingEdits)
         {
@@ -811,10 +772,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Change Arguments</param>
-    private void OnGuidedChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGuidedChanged(object? sender, EventArgs e)
     {
         ValueModel? selected = _selected is not null && _sfo?.Values.Contains(_selected) == true
             ? _selected
@@ -829,10 +787,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Pending State Arguments</param>
-    private void OnGuidedPendingChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnGuidedPendingChanged(object? sender, EventArgs e)
     {
         UpdatePendingIndicator();
     }
@@ -842,10 +797,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">List</param>
     /// <param name="e">Selection Change</param>
-    private void OnSelectionChanged(
-        object? sender,
-        SelectionChangedEventArgs e
-    )
+    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_changing)
         {
@@ -877,10 +829,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Type Picker</param>
     /// <param name="e">Event Arguments</param>
-    private void OnTypeChanged(
-        object? sender,
-        EventArgs e
-    )
+    private void OnTypeChanged(object? sender, EventArgs e)
     {
         if (_changing)
         {
@@ -904,10 +853,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Changed Field</param>
     /// <param name="e">Text Change</param>
-    private void OnInputChanged(
-        object? sender,
-        TextChangedEventArgs e
-    )
+    private void OnInputChanged(object? sender, TextChangedEventArgs e)
     {
         UpdatePendingIndicator();
     }
@@ -917,10 +863,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
-    private void OnNewClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnNewClicked(object? sender, EventArgs e)
     {
         if (HasPendingEdits)
         {
@@ -937,10 +880,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
-    private void OnDiscardClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDiscardClicked(object? sender, EventArgs e)
     {
         PopulateEditor(_selected);
     }
@@ -950,10 +890,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
-    private void OnAddClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnAddClicked(object? sender, EventArgs e)
     {
         SaveEntry(false);
     }
@@ -963,10 +900,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
-    private void OnUpdateClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnUpdateClicked(object? sender, EventArgs e)
     {
         SaveEntry(true);
     }
@@ -976,10 +910,7 @@ public partial class SFOEditorView : ContentView
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
-    private void OnDeleteClicked(
-        object? sender,
-        EventArgs e
-    )
+    private void OnDeleteClicked(object? sender, EventArgs e)
     {
         if (HasPendingEdits)
         {

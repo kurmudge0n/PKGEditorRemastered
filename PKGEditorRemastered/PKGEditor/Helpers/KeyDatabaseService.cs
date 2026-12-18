@@ -135,10 +135,7 @@ public sealed class KeyDatabaseService
     /// <param name="contentId">Package content ID, matched ordinally and case-sensitively.</param>
     /// <param name="pfsImageDigest">PFS image digest containing at least four bytes.</param>
     /// <returns>The Data/Tweak hexadecimal strings, or null.</returns>
-    public XTSKeyModel? GetXTS(
-        string contentId,
-        ReadOnlySpan<byte> pfsImageDigest
-    )
+    public XTSKeyModel? GetXTS(string contentId, ReadOnlySpan<byte> pfsImageDigest)
     {
         string key = GetXTSEntryId(contentId, pfsImageDigest);
 
@@ -181,7 +178,12 @@ public sealed class KeyDatabaseService
     /// Sets a digest-specific hexadecimal XTS pair in memory, leaving any legacy fallback intact.
     /// Call Save to persist it. Strings are stored verbatim.
     /// </summary>
-    public void SetXTS(string contentId, ReadOnlySpan<byte> pfsImageDigest, string data, string tweak)
+    public void SetXTS(
+        string contentId,
+        ReadOnlySpan<byte> pfsImageDigest,
+        string data,
+        string tweak
+    )
     {
         string key = GetXTSEntryId(contentId, pfsImageDigest);
 
@@ -243,7 +245,7 @@ public sealed class KeyDatabaseService
             string directory = Path.GetDirectoryName(FilePath)
                 ?? throw new InvalidOperationException("The key database directory could not be determined.");
 
-            Directory.CreateDirectory(directory);
+            _ = Directory.CreateDirectory(directory);
 
             string stagingPath = Path.Combine(directory, ".keydb-" + Guid.NewGuid().ToString("N") + ".json");
 
@@ -297,9 +299,7 @@ public sealed class KeyDatabaseService
     /// <summary>Reads And Validates A Legacy JSON Key Database</summary>
     /// <param name="path">Database Path</param>
     /// <returns>Validated Snapshot Or An Empty Snapshot When The File Does Not Exist</returns>
-    private static KeyDatabaseModel ReadDatabase(
-        string path
-    )
+    private static KeyDatabaseModel ReadDatabase(string path)
     {
         FileStream stream;
 
@@ -349,10 +349,13 @@ public sealed class KeyDatabaseService
                                 throw InvalidSchema();
                             }
 
-                            result.XTS.Add(entry.Name, new XTSKeyModel(ReadString(data), ReadString(tweak))
-                            {
-                                AdditionalMembers = members
-                            });
+                            result.XTS.Add(
+                                entry.Name,
+                                new XTSKeyModel(ReadString(data), ReadString(tweak))
+                                {
+                                    AdditionalMembers = members
+                                }
+                            );
                         }
 
                         break;
@@ -369,9 +372,7 @@ public sealed class KeyDatabaseService
     /// <summary>Enumerates An Object's Unique, Nonblank JSON Members</summary>
     /// <param name="element">JSON Object</param>
     /// <returns>Validated JSON Members</returns>
-    private static IEnumerable<JsonProperty> GetMembers(
-        JsonElement element
-    )
+    private static IEnumerable<JsonProperty> GetMembers(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
@@ -394,10 +395,7 @@ public sealed class KeyDatabaseService
     /// <summary>Reads A Validated JSON Object Into A String Dictionary</summary>
     /// <param name="element">JSON Object</param>
     /// <param name="destination">Destination Dictionary</param>
-    private static void ReadStrings(
-        JsonElement element,
-        Dictionary<string, string> destination
-    )
+    private static void ReadStrings(JsonElement element, Dictionary<string, string> destination)
     {
         foreach (JsonProperty property in GetMembers(element))
         {
@@ -408,9 +406,7 @@ public sealed class KeyDatabaseService
     /// <summary>Reads A Required JSON String Without Accepting Null Or Other Value Types</summary>
     /// <param name="element">JSON Value</param>
     /// <returns>Validated String</returns>
-    private static string ReadString(
-        JsonElement element
-    )
+    private static string ReadString(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.String)
         {
@@ -431,10 +427,7 @@ public sealed class KeyDatabaseService
     /// <typeparam name="T">Stored Value Type</typeparam>
     /// <param name="destination">Latest Stored Entries</param>
     /// <param name="updates">Pending Entries</param>
-    private static void Merge<T>(
-        Dictionary<string, T> destination,
-        Dictionary<string, T> updates
-    )
+    private static void Merge<T>(Dictionary<string, T> destination, Dictionary<string, T> updates)
     {
         foreach (KeyValuePair<string, T> entry in updates)
         {

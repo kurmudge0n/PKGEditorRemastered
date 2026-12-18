@@ -1,13 +1,13 @@
 using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.PFS.Builders;
 
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// A data structure representing everything configurable in a PFS image.
-/// Gets fed to a PFSBuilder.
+/// A data structure representing everything configurable in a PFS image which gets fed to a PFSBuilder.
 /// </summary>
 public class PFSPropertiesModel
 {
@@ -15,73 +15,83 @@ public class PFSPropertiesModel
     #region Properties
 
     /// <summary>
-    /// Root
+    /// The Root PFS Directory
     /// </summary>
-    public required FSDir Root;
+    public required PFSDirectory Root { get; set; }
 
     /// <summary>
     /// File Time
     /// </summary>
-    public long FileTime;
+    /// <remarks>
+    /// The value represents a file time in 100-nanosecond intervals since January 1, 1601 UTC (epoch date).
+    /// </remarks>
+    public long FileTime { get; set; }
 
     /// <summary>
     /// Block Size
     /// </summary>
-    public uint BlockSize;
+    public uint BlockSize { get; set; }
 
     /// <summary>
-    /// Min Blocks
+    /// Minimum Number of Blocks to Allocate for the PFS Image
     /// </summary>
-    public uint MinBlocks = 0;
+    public uint MinimumBlocks { get; set; }
 
     /// <summary>
-    /// Encrypt
+    /// PFS Image Encryption Flag
     /// </summary>
-    public bool Encrypt;
+    public bool Encrypt { get; set; }
 
     /// <summary>
-    /// Sign
+    /// Indicates Item is Signed
     /// </summary>
-    public bool Sign;
+    public bool Sign { get; set; }
 
     /// <summary>
-    /// EKPFS
+    /// PFS Encryption Key
     /// </summary>
-    public byte[]? EKPFS;
+    public byte[]? EKPFS { get; set; }
 
     /// <summary>
-    /// Seed
+    /// Seed Data Byte Array
     /// </summary>
-    public byte[]? Seed;
+    public byte[]? Seed { get; set; }
 
     #endregion Properties
 
-    /// <summary>
-    /// Generates a PFSPropertiesModel object for the inner PFS image of a PKG with the given properties.
-    /// </summary>
-    /// <param name="props"></param>
-    /// <returns></returns>
-    public static PFSPropertiesModel MakeInnerPFSProps(
-        PKG.Models.PKGPropertiesModel props
-    )
-    {
-        // Generate keystone for GP PKGs if it is not already there
-        if (props.VolumeType == VOLUME_TYPE.PKGPS4App && props.RootDir.GetFile("sce_sys/keystone") is null)
-        {
-            AddFile(props.RootDir, "sce_sys", "keystone", Crypto.CreateKeystone(props.Passcode));
-        }
+    #region Public Static Methods
 
-        _ = props.TimeStamp.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
+    /// <summary>
+    /// Generates a <see cref="PFSPropertiesModel"/> object for the inner PFS image of a PKG with the given properties.
+    /// </summary>
+    /// <param name="props">PKG Properties/param>
+    /// <returns>Inner PFS Properties</returns>
+    public static PFSPropertiesModel MakeInnerPFSProps(PKG.Models.PKGPropertiesModel props)
+    {
+        // Add the keystone file to the root directory if it doesn't exist and the volume type is PKGPS4App.
+        if (
+            props.VolumeType == VOLUME_TYPE.PKGPS4App
+            && props.RootDirectory.GetPFSFile($"{Constants.DIRECTORY_SCE_SYS}/{Constants.FILE_KEYSTONE}") is null
+        )
+        {
+            AddFile(
+                props.RootDirectory,
+                Constants.DIRECTORY_SCE_SYS,
+                Constants.FILE_KEYSTONE,
+                Crypto.CreateKeystone(props.Passcode)
+            );
+        }
 
         return new PFSPropertiesModel()
         {
-            Root = props.RootDir,
+            Root = props.RootDirectory,
             BlockSize = 0x10000,
 
             // Hack: allocate a minimum of 5.5MiB of blocks for GP
-            MinBlocks = props.VolumeType == VOLUME_TYPE.PKGPS4App
+            MinimumBlocks = props.VolumeType == VOLUME_TYPE.PKGPS4App
                 ? 0x55u
                 : 0,
+
             Encrypt = false,
             Sign = false,
             FileTime = GetTimeStamp(props),
@@ -89,89 +99,55 @@ public class PFSPropertiesModel
     }
 
     /// <summary>
-    /// Generates a PFSPropertiesModel object for the outer PFS image of a PKG with the given properties.
+    /// Generates a <see cref="PFSPropertiesModel"/> object for the outer PFS image of a PKG with the given properties.
     /// </summary>
-    /// <param name="props">PKG properties to convert from</param>
-    /// <param name="innerPfs">Inner pfs image to use, presumably from MakeInnerPFSProps</param>
-    /// <param name="ekpfs">Encryption key for PFS</param>
-    /// <param name="encrypt">Set to false to make a non-encrypted PFS</param>
+    /// <param name="props">PKG Properties</param>
+    /// <param name="innerPFSImage">Inner PFS Image</param>
+    /// <param name="ekpfs">PFS Encryption Key</param>
+    /// <param name="encrypt">Encrypt PFS Flag</param>
     /// <returns>Outer PFS Properties</returns>
     public static PFSPropertiesModel MakeOuterPFSProps(
         PKG.Models.PKGPropertiesModel props,
-        PFSBuilder innerPfs,
+        PFSBuilder innerPFSImage,
         byte[] ekpfs,
         bool encrypt = true
     )
     {
-        FSDir Root = new();
+        PFSDirectory pfsRoot = new();
 
-        Root.Files.Add(new FSFile(innerPfs)
-        {
-            Parent = Root,
-        });
+        pfsRoot.Files.Add(
+            new PFSFile(innerPFSImage)
+            {
+                Parent = pfsRoot
+            }
+        );
 
-        return new PFSPropertiesModel()
+        return new()
         {
-            Root = Root,
+            Root = pfsRoot,
             BlockSize = 0x10000,
             Encrypt = encrypt,
             Sign = true,
             EKPFS = ekpfs,
 
-            // This doesn't seem to really matter when verifying a PKG so use all zeroes for now
+            // Note: The seed is not used for outer PFS images, but we still need to set it to a non-null value to
+            // avoid null reference exceptions in the PFSBuilder.
             Seed = new byte[16],
             FileTime = GetTimeStamp(props),
         };
     }
 
     /// <summary>
-    /// Get Time Stamp
-    /// </summary>
-    /// <param name="props">Props</param>
-    /// <returns>Long Integer Result</returns>
-    private static long GetTimeStamp(
-        PKG.Models.PKGPropertiesModel props
-    )
-    {
-        // FIXME: This is incorrect when DST of current time and project time are different
-        double timestamp = props.TimeStamp.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
-
-        return (long)timestamp;
-    }
-
-    /// <summary>
-    /// Add File
-    /// </summary>
-    /// <param name="Root">Root</param>
-    /// <param name="path">Path</param>
-    /// <param name="name">Name</param>
-    /// <param name="data">Data</param>
-    private static void AddFile(
-        FSDir Root,
-        string path,
-        string name,
-        byte[] data
-    )
-    {
-        FSDir dir = FindDir(path, Root);
-
-        dir.Files.Add(new FSFile(s => s.Write(data, 0, data.Length), name, data.Length) { Parent = dir });
-    }
-
-    /// <summary>
-    /// Build Filesystem Tree
+    /// Builds a <see cref="PFSDirectory"/> tree from a GP4 project.
     /// </summary>
     /// <param name="proj">GP4 Project</param>
     /// <param name="projDir">GP4 Project Directory</param>
-    /// <returns>Root Filesystem Directory</returns>
-    public static FSDir BuildFSTree(
-        GP4.GP4Project proj,
-        string projDir
-    )
+    /// <returns>The root <see cref="PFSDirectory"/> containing the project directories and files.</returns>
+    public static PFSDirectory BuildFSTree(GP4.GP4Project proj, string projDir)
     {
-        FSDir Root = new();
+        PFSDirectory pfsRoot = new();
 
-        AddDirs(Root, proj.RootDirectory);
+        AddDirectories(pfsRoot, proj.RootDirectory);
 
         foreach (GP4FileModel f in proj.Files.Files)
         {
@@ -179,62 +155,103 @@ public class PFSPropertiesModel
             string name = f.TargetPath[lastSlash..];
             string source = Path.Combine(projDir, f.SourcePath);
 
-            FSDir parent = lastSlash == 0
-                ? Root
-                : FindDir(f.TargetPath[..(lastSlash - 1)], Root);
+            PFSDirectory parent = lastSlash == 0
+                ? pfsRoot
+                : ResolveDirectory(f.TargetPath[..(lastSlash - 1)], pfsRoot);
 
-            parent.Files.Add(new FSFile(source)
-            {
-                Parent = parent,
-                Name = name,
-            });
+            parent.Files.Add(
+                new PFSFile(source)
+                {
+                    Parent = parent,
+                    Name = name,
+                }
+            );
         }
 
-        return Root;
+        return pfsRoot;
+    }
+
+    #endregion Public Static Methods
+
+    #region Private Static Methods
+
+    /// <summary>
+    /// Gets the Unix timestamp from the specified package properties.
+    /// </summary>
+    /// <param name="props">PKG Properties</param>
+    /// <returns>The timestamp represented as the number of seconds since the Unix epoch.</returns>
+    private static long GetTimeStamp(PKG.Models.PKGPropertiesModel props)
+    {
+        return new DateTimeOffset(props.TimeStamp).ToUnixTimeSeconds();
     }
 
     /// <summary>
-    /// Find Dir
+    /// Adds a file with the specified name and data to the directory resolved from the supplied path.
     /// </summary>
-    /// <param name="name">Name</param>
-    /// <param name="Root">Root</param>
-    /// <returns>FS Dir Result</returns>
-    private static FSDir FindDir(
+    /// <param name="pfsRoot">PFS Root Directory</param>
+    /// <param name="path">Target Directory Path</param>
+    /// <param name="name">File Name</param>
+    /// <param name="data">File Contents</param>
+    private static void AddFile(
+        PFSDirectory pfsRoot,
+        string path,
         string name,
-        FSDir Root
+        byte[] data
     )
     {
-        FSDir dir = Root;
-        string[] breadcrumbs = name.Split('/');
+        PFSDirectory dir = ResolveDirectory(path, pfsRoot);
 
-        foreach (string crumb in breadcrumbs)
+        dir.Files.Add(
+            new PFSFile(s =>
+                s.Write(data, 0, data.Length),
+                name,
+                data.Length
+            )
+            {
+                Parent = dir
+            }
+        );
+    }
+
+    /// <summary>
+    /// Resolves a slash-separated directory path to a <see cref="PFSDirectory"/> object starting from the
+    /// specified root directory.
+    /// </summary>
+    /// <param name="name">Slash-Separated Directory Path</param>
+    /// <param name="pfsRoot">PFS Root Directory</param>
+    /// <returns>The <see cref="PFSDirectory"/> identified by the specified path.</returns>
+    private static PFSDirectory ResolveDirectory(string name, PFSDirectory pfsRoot)
+    {
+        PFSDirectory dir = pfsRoot;
+
+        foreach (string crumb in name.Split('/'))
         {
-            dir = dir.Dirs.First(d => d.Name == crumb);
+            dir = dir.Dirs.First(directory => directory.Name == crumb);
         }
 
         return dir;
     }
 
     /// <summary>
-    /// Add Directories
+    /// Recursively adds GP4 directories and their descendants to the specified PFS parent directory.
     /// </summary>
-    /// <param name="parent">Parent Directory</param>
-    /// <param name="imgDir">Image Directories</param>
-    private static void AddDirs(
-        FSDir parent,
-        List<DirectoryModel> imgDir
-    )
+    /// <param name="pfsParentDirectory">PFS Parent Directory</param>
+    /// <param name="gp4Directories">GP4 Directory Models</param>
+    private static void AddDirectories(PFSDirectory pfsParentDirectory, List<DirectoryModel> gp4Directories)
     {
-        foreach (DirectoryModel dirModel in imgDir)
+        foreach (DirectoryModel dirModel in gp4Directories)
         {
-            FSDir dir = new()
+            PFSDirectory dir = new()
             {
                 Name = dirModel.TargetName,
-                Parent = parent
+                Parent = pfsParentDirectory
             };
 
-            parent.Dirs.Add(dir);
-            AddDirs(dir, dirModel.Children);
+            pfsParentDirectory.Dirs.Add(dir);
+            AddDirectories(dir, dirModel.Children);
         }
     }
+
+    #endregion Private Static Methods
+
 }

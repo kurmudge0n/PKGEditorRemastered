@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
 using PKGEditorRemastered.PKG.Enums;
@@ -157,7 +158,7 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
 
         hdr.unk_0x0C = UInt; /* 0xF */
 
-        s.Position = 0x10;
+        s.Position = Constants.HEX_10;
 
         hdr.entry_count = UInt;
 

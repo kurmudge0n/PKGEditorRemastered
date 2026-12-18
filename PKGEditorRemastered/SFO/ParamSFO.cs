@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.SFO.Enums;
 using PKGEditorRemastered.SFO.Models;
@@ -28,7 +29,7 @@ public class ParamSFO
         {
             if (GetValueByName(name) is ValueModel v)
             {
-                Values.Remove(v);
+                _ = Values.Remove(v);
             }
 
             if (value is not null)
@@ -95,9 +96,7 @@ public class ParamSFO
     /// </summary>
     /// <param name="name">Name</param>
     /// <returns>Value Model Result, or null if absent</returns>
-    public ValueModel? GetValueByName(
-        string name
-    )
+    public ValueModel? GetValueByName(string name)
     {
         foreach (ValueModel v in Values)
         {
@@ -115,9 +114,7 @@ public class ParamSFO
     /// </summary>
     /// <param name="s">S</param>
     /// <returns>Param SFO Result</returns>
-    public static ParamSFO FromStream(
-        Stream s
-    )
+    public static ParamSFO FromStream(Stream s)
     {
         ParamSFO ret = new();
         long start = s.Position;
@@ -239,7 +236,7 @@ public class ParamSFO
     /// Gets the key table offset.
     /// </summary>
     /// <value>The offset in bytes.</value>
-    private int KeyTableOffset => 0x14 + (Values.Count * 0x10);
+    private int KeyTableOffset => 0x14 + (Values.Count * Constants.HEX_10);
 
     /// <summary>
     /// Gets the serialized file size.
@@ -287,9 +284,7 @@ public class ParamSFO
     /// Write
     /// </summary>
     /// <param name="s">S</param>
-    public void Write(
-        Stream s
-    )
+    public void Write(Stream s)
     {
         Tuple<int, int> size = CalcSize();
         int dataTableOffset = size.Item1;
@@ -307,7 +302,7 @@ public class ParamSFO
 
         foreach (ValueModel v in Values)
         {
-            s.Position = 0x14 + 0x10 * index++;
+            s.Position = 0x14 + Constants.HEX_10 * index++;
 
             s.WriteUInt16LE((ushort)keyOffset);
             s.WriteUInt16LE((ushort)v.Type);
@@ -350,9 +345,7 @@ public class ParamSFO
     /// </summary>
     /// <param name="file">File</param>
     /// <returns>Param SFO Result</returns>
-    public static ParamSFO Deserialize(
-        byte[] file
-    )
+    public static ParamSFO Deserialize(byte[] file)
     {
         using MemoryStream ms = new(file);
 

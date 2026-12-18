@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKG.Models;
 using System.Text;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
@@ -49,9 +50,7 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
     /// Write Header
     /// </summary>
     /// <param name="hdr">Hdr</param>
-    public void WriteHeader(
-        in HeaderModel hdr
-    )
+    public void WriteHeader(in HeaderModel hdr)
     {
         Stream s = SourceStream;
 
@@ -71,7 +70,7 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
 
         Write(hdr.unk_0x0C); /* 0xF */
 
-        s.Position = 0x10;
+        s.Position = Constants.HEX_10;
 
         Write(hdr.entry_count);
 

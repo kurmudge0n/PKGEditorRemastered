@@ -40,9 +40,7 @@ internal class PFSCWriter
     /// PFSC Writer
     /// </summary>
     /// <param name="size">Size</param>
-    public PFSCWriter(
-        long size
-    )
+    public PFSCWriter(long size)
     {
         _numBlocks = (size + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
@@ -65,9 +63,7 @@ internal class PFSCWriter
     /// Write PFSC Header
     /// </summary>
     /// <param name="s">S</param>
-    public void WritePFSCHeader(
-        Stream s
-    )
+    public void WritePFSCHeader(Stream s)
     {
         long start = s.Position;
 

@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
@@ -202,7 +203,7 @@ public class PKG
     /// <summary>
     /// PKG PLAYGO CHUNK HASH SIZE
     /// </summary>
-    public const int PKG_PLAYGO_CHUNK_HASH_SIZE = 0x4;
+    public const int PKG_PLAYGO_CHUNK_HASH_SIZE = Constants.HEX_4;
 
     /// <summary>
     /// PKG PLAYGO PFS CHUNK SIZE
@@ -254,7 +255,7 @@ public class PKG
 
             byte[] imageKeyDecrypted = (byte[])imageKeyData.Clone();
 
-            Crypto.AESCBCCFB128Decrypt(
+            _ = Crypto.AESCBCCFB128Decrypt(
                 imageKeyDecrypted,
                 imageKeyDecrypted,
                 imageKeyDecrypted.Length,
@@ -275,9 +276,7 @@ public class PKG
     /// </summary>
     /// <param name="passcode"></param>
     /// <returns>True if the passcode is correct</returns>
-    public bool CheckPasscode(
-        string passcode
-    )
+    public bool CheckPasscode(string passcode)
     {
         if (passcode is null || passcode.Length != 32)
         {
@@ -297,10 +296,7 @@ public class PKG
     /// <param name="dk">Dk</param>
     /// <param name="index">Index</param>
     /// <returns>Boolean Result</returns>
-    public bool CheckDerivedKey(
-        byte[] dk,
-        int index
-    )
+    public bool CheckDerivedKey(byte[] dk, int index)
     {
         if (index < 0 || index > 6)
         {
@@ -324,9 +320,7 @@ public class PKG
     /// </summary>
     /// <param name="dk1">Dk1</param>
     /// <returns>Boolean Result</returns>
-    public bool CheckEKPFS(
-        byte[] dk1
-    ) => CheckDerivedKey(dk1, 1);
+    public bool CheckEKPFS(byte[] dk1) => CheckDerivedKey(dk1, 1);
 
     /// <summary>
     /// Create Major Param String
@@ -402,11 +396,11 @@ public class PKG
 
             ms.Position = 0;
 
-            hash.TransformBlock(ms.ReadBytes(64), 0, 64, null, 0);
+            _ = hash.TransformBlock(ms.ReadBytes(64), 0, 64, null, 0);
 
             ms.Position = 0x400;
 
-            hash.TransformFinalBlock(ms.ReadBytes(128), 0, 128);
+            _ = hash.TransformFinalBlock(ms.ReadBytes(128), 0, 128);
 
             headerDigest = hash.Hash ?? throw new CryptographicException("The PKG header hash was not calculated.");
         }
@@ -450,7 +444,7 @@ public class PKG
 
         if (Header.content_type == CONTENT_TYPE.AL)
         {
-            digests.Remove(GENERAL_DIGEST.GameDigest);
+            _ = digests.Remove(GENERAL_DIGEST.GameDigest);
         }
 
         return digests;
