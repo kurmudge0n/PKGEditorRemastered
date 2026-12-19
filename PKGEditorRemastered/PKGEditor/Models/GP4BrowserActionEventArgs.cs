@@ -8,7 +8,7 @@ namespace PKGEditorRemastered.PKGEditor.Models;
 /// <param name="directory">Target Directory Or Root</param>
 /// <param name="selection">Selected Items</param>
 public sealed class GP4BrowserActionEventArgs(
-    GP4BrowserAction action,
+    GP4_BROWSER_ACTION action,
     DirectoryModel? directory,
     IReadOnlyList<GP4BrowserItem> selection
 ) : EventArgs
@@ -17,7 +17,7 @@ public sealed class GP4BrowserActionEventArgs(
     #region Properties
 
     /// <summary>Requested action.</summary>
-    public GP4BrowserAction Action { get; } = action;
+    public GP4_BROWSER_ACTION Action { get; } = action;
 
     /// <summary>Target directory, or null for Image0.</summary>
     public DirectoryModel? Directory { get; } = directory;

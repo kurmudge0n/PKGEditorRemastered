@@ -412,7 +412,7 @@ public partial class PFSBrowserView : ContentView
             flags = header.PFS_flags;
         }
 
-        if (size < 0x30)
+        if (size < Constants.HEX_30)
         {
             throw new InvalidDataException("The image is too small to contain a PFS or PFSC header.");
         }
@@ -421,9 +421,9 @@ public partial class PFSBrowserView : ContentView
             HandleInheritability.None, leaveOpen: true);
 
         using MemoryMappedViewAccessor view = map.CreateViewAccessor(offset, size, MemoryMappedFileAccess.Read);
-        bool pfsc = view.ReadInt32(0) == PFSCReader.MAGIC;
+        bool pfsc = view.ReadInt32(0) == Constants.MAGIC_PSFC_LE;
 
-        if (!pfsc && size < 0x400)
+        if (!pfsc && size < Constants.HEX_400)
         {
             throw new InvalidDataException("The image is too small to contain a PFS header.");
         }
@@ -437,7 +437,7 @@ public partial class PFSBrowserView : ContentView
             && data is null
         )
         {
-            byte[] headerBytes = new byte[0x400];
+            byte[] headerBytes = new byte[Constants.HEX_400];
 
             image.Read(0, headerBytes, 0, headerBytes.Length);
 
@@ -447,7 +447,7 @@ public partial class PFSBrowserView : ContentView
             if (pfsHeader.Mode.HasFlag(PFS_MODE.Encrypted))
             {
                 PKGData package = new PKGReader(file).ReadPKG();
-                string candidate = passcode ?? "00000000000000000000000000000000";
+                string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
 
                 if (package.CheckPasscode(candidate))
                 {

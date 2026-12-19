@@ -561,7 +561,7 @@ public sealed class GP4BrowserPlatformView : Grid
 
         if (args.Key == VirtualKey.Delete && _owner.SelectedItems.Count > 0)
         {
-            RequestAction(GP4BrowserAction.Delete);
+            RequestAction(GP4_BROWSER_ACTION.Delete);
             args.Handled = true;
         }
         else if (args.Key == VirtualKey.F2 && _owner.SelectedItems.Count == 1)
@@ -659,8 +659,8 @@ public sealed class GP4BrowserPlatformView : Grid
 
         MenuFlyout menu = new();
         AddDirectoryMenuItems(menu);
-        AddMenuItem(menu, "Rename", () => RequestAction(GP4BrowserAction.RenameDirectory), directory is not null);
-        AddMenuItem(menu, "Delete", () => RequestAction(GP4BrowserAction.DeleteDirectory), directory is not null);
+        AddMenuItem(menu, "Rename", () => RequestAction(GP4_BROWSER_ACTION.RenameDirectory), directory is not null);
+        AddMenuItem(menu, "Delete", () => RequestAction(GP4_BROWSER_ACTION.DeleteDirectory), directory is not null);
         if (node.Content is string text)
         {
             AddMenuItem(menu, "Copy", () => CopyTreeText(text));
@@ -708,9 +708,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
         else
         {
-            AddMenuItem(menu, "Edit Paths...", () => RequestAction(GP4BrowserAction.EditPaths), _owner.SelectedItems.Count == 1);
+            AddMenuItem(menu, "Edit Paths...", () => RequestAction(GP4_BROWSER_ACTION.EditPaths), _owner.SelectedItems.Count == 1);
             AddMenuItem(menu, "Rename", BeginRenameFromUser, _owner.SelectedItems.Count == 1);
-            AddMenuItem(menu, "Delete", () => RequestAction(GP4BrowserAction.Delete), _owner.SelectedItems.Count > 0);
+            AddMenuItem(menu, "Delete", () => RequestAction(GP4_BROWSER_ACTION.Delete), _owner.SelectedItems.Count > 0);
             AddMenuItem(menu, "Copy", CopySelection, _owner.SelectedItems.Count > 0);
         }
 
@@ -721,9 +721,9 @@ public sealed class GP4BrowserPlatformView : Grid
     /// <param name="menu">Context Menu</param>
     private void AddDirectoryMenuItems(MenuFlyout menu)
     {
-        AddMenuItem(menu, "Add Files", () => RequestAction(GP4BrowserAction.AddFiles));
-        AddMenuItem(menu, "New Folder", () => RequestAction(GP4BrowserAction.NewFolder));
-        AddMenuItem(menu, "Import Directory", () => RequestAction(GP4BrowserAction.ImportDirectory));
+        AddMenuItem(menu, "Add Files", () => RequestAction(GP4_BROWSER_ACTION.AddFiles));
+        AddMenuItem(menu, "New Folder", () => RequestAction(GP4_BROWSER_ACTION.NewFolder));
+        AddMenuItem(menu, "Import Directory", () => RequestAction(GP4_BROWSER_ACTION.ImportDirectory));
     }
 
     /// <summary>Shows a menu at the pointer or focused element.</summary>
@@ -767,7 +767,7 @@ public sealed class GP4BrowserPlatformView : Grid
 
     /// <summary>Requests an action from the caller.</summary>
     /// <param name="action">Requested Action</param>
-    private void RequestAction(GP4BrowserAction action)
+    private void RequestAction(GP4_BROWSER_ACTION action)
     {
         if (_owner is not null && !_owner.RequestAction(action))
         {

@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
@@ -21,5 +23,6 @@ public enum IRO_TAG : int
     /// <summary>
     /// SS THEME
     /// </summary>
-    SsTheme = 0x2,
+    SsTheme = Constants.HEX_2
+
 }

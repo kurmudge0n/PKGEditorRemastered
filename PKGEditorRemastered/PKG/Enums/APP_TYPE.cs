@@ -24,5 +24,6 @@ public enum APP_TYPE : int
     /// <summary>
     /// FREEMIUM
     /// </summary>
-    Freemium = 4,
+    Freemium = 4
+
 }

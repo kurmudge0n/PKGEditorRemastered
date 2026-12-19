@@ -66,4 +66,5 @@ public enum LICENSE_TYPE
     /// DEX
     /// </summary>
     Dex = 0x305
+
 }

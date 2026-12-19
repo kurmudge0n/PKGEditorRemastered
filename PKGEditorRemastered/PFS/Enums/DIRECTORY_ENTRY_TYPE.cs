@@ -7,7 +7,7 @@ public enum DIRECTORY_ENTRY_TYPE : int
 {
 
     /// <summary>
-    /// A regular file
+    /// A file
     /// </summary>
     File = 2,
 
@@ -25,4 +25,5 @@ public enum DIRECTORY_ENTRY_TYPE : int
     /// The special ".." file that points to the parent dir
     /// </summary>
     DotDot = 5
+
 }

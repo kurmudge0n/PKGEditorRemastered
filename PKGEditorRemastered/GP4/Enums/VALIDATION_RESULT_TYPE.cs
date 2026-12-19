@@ -14,5 +14,6 @@ public enum VALIDATION_RESULT_TYPE
     /// <summary>
     /// Fatal
     /// </summary>
-    Fatal,
+    Fatal
+
 }

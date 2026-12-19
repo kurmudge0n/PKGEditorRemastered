@@ -14,5 +14,6 @@ public enum DRM_TYPE : int
     /// <summary>
     /// PS4
     /// </summary>
-    PS4 = 0xF,
+    PS4 = 0xF
+
 }

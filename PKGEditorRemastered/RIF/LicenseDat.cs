@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.RIF.Enums;
@@ -177,7 +178,7 @@ public class LicenseDat : Entry
     /// Length
     /// </summary>
     /// <value>Length in bytes</value>
-    public override uint Length => 0x400;
+    public override uint Length => Constants.HEX_400;
 
     /// <summary>
     /// Name

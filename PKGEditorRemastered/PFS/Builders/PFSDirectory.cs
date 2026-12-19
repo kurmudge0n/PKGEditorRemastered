@@ -3,7 +3,7 @@ using PKGEditorRemastered.PFS.Models;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Represents a directory in a PFS image builder.
+/// Represents a directory in a PlayStation file system image builder.
 /// </summary>
 public class PFSDirectory : PFSNode
 {

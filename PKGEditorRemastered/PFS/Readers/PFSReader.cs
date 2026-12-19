@@ -91,9 +91,9 @@ public class PFSReader
     {
         _reader = r;
 
-        byte[] buf = new byte[0x400];
+        byte[] buf = new byte[Constants.HEX_400];
 
-        _reader.Read(0, buf, 0, 0x400);
+        _reader.Read(0, buf, 0, Constants.HEX_400);
 
         using (MemoryStream ms = new(buf))
         {
@@ -345,7 +345,7 @@ public class PFSReader
                 blocks[i] = _dinodes[dinode].DirectBlocks[i];
             }
 
-            BufferedMemoryReader bufferedReader = new(_reader, 0x10000);
+            BufferedMemoryReader bufferedReader = new(_reader, Constants.HEX_10000);
 
             remainingBlocks -= 12;
 

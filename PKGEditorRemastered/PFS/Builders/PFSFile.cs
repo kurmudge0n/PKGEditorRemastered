@@ -5,7 +5,7 @@ using PKGEditorRemastered.PFS.Helpers;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Represents a File in a PFS image builder.
+/// Represents a file in a PlayStation file system image builder.
 /// </summary>
 public class PFSFile : PFSNode
 {

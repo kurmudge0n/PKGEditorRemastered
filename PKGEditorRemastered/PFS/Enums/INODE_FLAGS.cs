@@ -3,8 +3,11 @@ using PKGEditorRemastered.Helpers;
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
-/// Inode Flags
+/// Defines flags for inode attributes.
 /// </summary>
+/// <remarks>
+/// The enum values represent bit flags that can be combined to describe inode properties.
+/// </remarks>
 public enum INODE_FLAGS : uint
 {
 
@@ -14,87 +17,88 @@ public enum INODE_FLAGS : uint
     Compressed = 0x1,
 
     /// <summary>
-    /// Unk1
+    /// Unknown 1
     /// </summary>
-    Unk1 = 0x2,
+    Unknown1 = Constants.HEX_2,
 
     /// <summary>
-    /// Unk2
+    /// Unknown 2
     /// </summary>
-    Unk2 = Constants.HEX_4,
+    Unknown2 = Constants.HEX_4,
 
     /// <summary>
-    /// Unk3
+    /// Unknown 3
     /// </summary>
-    Unk3 = 0x8,
+    Unknown3 = Constants.HEX_8,
 
     /// <summary>
-    /// Readonly
+    /// Read-only
     /// </summary>
     Readonly = Constants.HEX_10,
 
     /// <summary>
-    /// Unk4
+    /// Unknown 4
     /// </summary>
-    Unk4 = 0x20,
+    Unknown4 = 0x20,
 
     /// <summary>
-    /// Unk5
+    /// Unknown 5
     /// </summary>
-    Unk5 = 0x40,
+    Unknown5 = 0x40,
 
     /// <summary>
-    /// Unk6
+    /// Unknown 6
     /// </summary>
-    Unk6 = 0x80,
+    Unknown6 = 0x80,
 
     /// <summary>
-    /// Unk7
+    /// Unknown 7
     /// </summary>
-    Unk7 = 0x100,
+    Unknown7 = 0x100,
 
     /// <summary>
-    /// Unk8
+    /// Unknown 8
     /// </summary>
-    Unk8 = 0x200,
+    Unknown8 = 0x200,
 
     /// <summary>
-    /// Unk9
+    /// Unknown 9
     /// </summary>
-    Unk9 = 0x400,
+    Unknown9 = Constants.HEX_400,
 
     /// <summary>
-    /// Unk10
+    /// Unknown 10
     /// </summary>
-    Unk10 = 0x800,
+    Unknown10 = 0x800,
 
     /// <summary>
-    /// Unk11
+    /// Unknown 11
     /// </summary>
-    Unk11 = Constants.HEX_1000,
+    Unknown11 = Constants.HEX_1000,
 
     /// <summary>
-    /// Unk12
+    /// Unknown 12
     /// </summary>
-    Unk12 = 0x2000,
+    Unknown12 = 0x2000,
 
     /// <summary>
-    /// Unk13
+    /// Unknown 13
     /// </summary>
-    Unk13 = 0x4000,
+    Unknown13 = 0x4000,
 
     /// <summary>
-    /// Unk14
+    /// Unknown 14
     /// </summary>
-    Unk14 = 0x8000,
+    Unknown14 = 0x8000,
 
     /// <summary>
-    /// Unk15
+    /// Unknown 15
     /// </summary>
-    Unk15 = 0x10000,
+    Unknown15 = Constants.HEX_10000,
 
     /// <summary>
     /// Internal
     /// </summary>
     Internal = 0x20000
+
 }

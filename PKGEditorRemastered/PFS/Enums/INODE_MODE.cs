@@ -1,63 +1,67 @@
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
-/// Inode Mode
+/// Defines permissions and node types for a PlayStation file system inode.
 /// </summary>
+/// <remarks>
+/// The values can be combined to represent read, write, execute, directory, and file attributes.
+/// </remarks>
 public enum INODE_MODE : ushort
 {
 
     /// <summary>
-    /// O Read
+    /// Opens a file for reading.
     /// </summary>
     ORead = 1,
 
     /// <summary>
-    /// O Write
+    /// Opens a file for writing.
     /// </summary>
     OWrite = 2,
 
     /// <summary>
-    /// O Execute
+    /// Open a file for execution.
     /// </summary>
     OExecute = 4,
 
     /// <summary>
-    /// G Read
+    /// Permits group members to read the inode.
     /// </summary>
     GRead = 8,
 
     /// <summary>
-    /// G Write
+    /// Allows group members to write to the inode.
     /// </summary>
     GWrite = 16,
 
     /// <summary>
-    /// G Execute
+    /// Represents execute permission for the group.
     /// </summary>
     GExecute = 32,
 
     /// <summary>
-    /// U Read
+    /// Permits users to read the inode.
     /// </summary>
     URead = 64,
 
     /// <summary>
-    /// U Write
+    /// Allows users to write to the inode.
     /// </summary>
     UWrite = 128,
 
     /// <summary>
-    /// U Execute
+    /// Represents execute permission for the user.
     /// </summary>
     UExecute = 256,
 
     /// <summary>
-    /// Dir
+    /// Identifies a directory inode.
     /// </summary>
     Dir = 16384,
 
     /// <summary>
-    /// File
+    /// Represents a file inode.
     /// </summary>
-    File = 32768,
+    File = 32768
+
 }

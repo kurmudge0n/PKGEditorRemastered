@@ -28,5 +28,6 @@ public enum CONTENT_TYPE : int
     /// <summary>
     /// DP
     /// </summary>
-    DP = 0x1E,
+    DP = 0x1E
+
 }

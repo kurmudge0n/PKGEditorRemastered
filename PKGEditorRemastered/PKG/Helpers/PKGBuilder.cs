@@ -213,7 +213,7 @@ public class PKGBuilder
             _pkg.Header.PFS_signed_digest = Crypto.SHA256(
                 pkgStream,
                 (long)_pkg.Header.PFS_image_offset,
-                0x10000
+                Constants.HEX_10000
             );
 
             _pkg.Header.PFS_image_digest = Crypto.SHA256(
@@ -336,7 +336,7 @@ public class PKGBuilder
     /// <param name="s">S</param>
     private static void CalcPlaygoDigests(PKG pkg, Stream s)
     {
-        const int CHUNK_SIZE = 0x10000;
+        const int CHUNK_SIZE = Constants.HEX_10000;
 
         byte[] fileData = pkg.ChunkSha?.FileData
             ?? throw new InvalidOperationException("The PlayGo chunk hash table has no data.");
@@ -360,7 +360,7 @@ public class PKGBuilder
     /// <param name="file">File</param>
     private static void CalcPlaygoDigests(PKG pkg, MemoryMappedFile file)
     {
-        const int CHUNK_SIZE = 0x10000;
+        const int CHUNK_SIZE = Constants.HEX_10000;
         int totalChunks = (int)(pkg.Header.PFS_image_size / CHUNK_SIZE);
         int chunkOffset = (int)(pkg.Header.PFS_image_offset / CHUNK_SIZE);
 
@@ -495,7 +495,7 @@ public class PKGBuilder
 
             _pkg.Header.package_size = (ulong)(0x80000 + pfsSize);
 
-            _pkg.Header.PFS_signed_size = 0x10000;
+            _pkg.Header.PFS_signed_size = Constants.HEX_10000;
 
             _pkg.Header.PFS_cache_size = 0xD0000;
 
@@ -661,8 +661,8 @@ public class PKGBuilder
             { ENTRY_ID.GeneralDigests, 0x60000000 },
             { ENTRY_ID.Metas, 0x60000000 },
             { ENTRY_ID.EntryNames, 0x40000000 },
-            { ENTRY_ID.LicenseDAT, 0x80000000 },
-            { ENTRY_ID.LicenseInfo, 0x80000000 },
+            { ENTRY_ID.LicenseDAT, Constants.HEX_80000000 },
+            { ENTRY_ID.LicenseInfo, Constants.HEX_80000000 },
         };
 
         Dictionary<ENTRY_ID, uint> keyMap = new()
@@ -700,9 +700,9 @@ public class PKGBuilder
                 ) + pfsSize;
 
                 // Add the size of the chunk SHAs, plus an extra 16 bytes for good measure
-                pkgSize += (pkgSize + 16) / 0x10000 * 4;
+                pkgSize += (pkgSize + 16) / Constants.HEX_10000 * 4;
 
-                e.DataSize = (uint)(pkgSize / 0x10000L) * 4;
+                e.DataSize = (uint)(pkgSize / Constants.HEX_10000) * 4;
             }
 
             dataOffset = Align(dataOffset + e.DataSize, 16);
@@ -746,7 +746,7 @@ public class PKGBuilder
             PlayGo.ChunkDat chunkDat = _pkg.ChunkDat
                 ?? throw new InvalidOperationException("The PlayGo chunk data entry was not initialized.");
 
-            chunkSha.FileData = new byte[4 * (_pkg.Header.package_size / 0x10000)];
+            chunkSha.FileData = new byte[4 * (_pkg.Header.package_size / Constants.HEX_10000)];
 
             if (chunkSha.FileData.Length > chunkSha.Metadata.DataSize)
             {

@@ -19,5 +19,6 @@ public enum VALIDATION_RESULT
     /// <summary>
     /// The hash or signature could not be verified due to lack of keys
     /// </summary>
-    NoKey,
+    NoKey
+
 }

@@ -3,25 +3,18 @@ using PKGEditorRemastered.PFS.Models;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// PFS Builder Node
+/// Represents a node in a PlayStation file system.
 /// </summary>
+/// <remarks>
+/// Provides the node's parent, name, inode, size information, and full path.
+/// </remarks>
 public abstract class PFSNode
 {
 
     #region Fields
 
     /// <summary>
-    /// Parent Directory
-    /// </summary>
-    public PFSDirectory? Parent;
-
-    /// <summary>
-    /// Node Name
-    /// </summary>
-    public string? Name;
-
-    /// <summary>
-    /// Node Inode
+    /// Stores the inode model associated with the PFS node.
     /// </summary>
     private PFSInodeModel? _inode;
 
@@ -30,9 +23,8 @@ public abstract class PFSNode
     #region Properties
 
     /// <summary>
-    /// Node Inode
+    /// The PFS node inode.
     /// </summary>
-    /// <value>Initialized Inode</value>
     public PFSInodeModel Inode
     {
         get => _inode ?? throw new InvalidOperationException("The PFS node inode was not initialized.");
@@ -40,26 +32,37 @@ public abstract class PFSNode
     }
 
     /// <summary>
-    /// Size On Disk
+    /// Gets the size.
     /// </summary>
-    /// <value>Size In Bytes</value>
     public virtual long Size { get; protected set; }
 
     /// <summary>
-    /// Logical File Size
+    /// Gets the compressed size of the node.
     /// </summary>
-    /// <value>Compressed Size In Bytes</value>
     public virtual long CompressedSize => Size;
+
+    /// <summary>
+    /// Gets or sets the parent directory.
+    /// </summary>
+    public PFSDirectory? Parent { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the node.
+    /// </summary>
+    public string? Name { get; set; }
 
     #endregion Properties
 
     #region Public Methods
 
     /// <summary>
-    /// Full Path In Image
+    /// Returns the complete path of this filesystem node.
     /// </summary>
-    /// <param name="suffix">Optional Suffix</param>
-    /// <returns>Full Path</returns>
+    /// <param name="suffix">Suffix to Append</param>
+    /// <returns>The full path of this filesystem node.</returns>
+    /// <exception cref="InvalidDataException">
+    /// A PFS filesystem node is missing its name.
+    /// </exception>
     public string FullPath(string suffix = "")
     {
         // A null parent indicates that this node is the root directory, which has no name.

@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PFS.Models;
 
 namespace PKGEditorRemastered.PFS.Helpers;
@@ -8,12 +9,21 @@ namespace PKGEditorRemastered.PFS.Helpers;
 public class CollisionResolver
 {
 
+    #region Fields
+
+    /// <summary>
+    /// Stores directory entries grouped into lists.
+    /// </summary>
+    private readonly List<List<PFSDirectoryEntryModel>> _directoryEntries;
+
+    #endregion Fields
+
     #region Properties
 
     /// <summary>
-    /// Gets the serialized resolver size.
+    /// The size of the collision resolver in bytes, calculated based on the sizes of the directory entries
+    /// and additional padding.
     /// </summary>
-    /// <value>The size in bytes.</value>
     public int Size { get; }
 
     #endregion Properties
@@ -21,23 +31,24 @@ public class CollisionResolver
     #region Constructors
 
     /// <summary>
-    /// Collision Resolver
+    /// Constructor.
     /// </summary>
-    /// <param name="ents">Ents</param>
-    public CollisionResolver(List<List<PFSDirectoryEntryModel>> ents)
+    /// <param name="directoryEntries">A list of lists containing PFSDirectoryEntryModel objects.</param>
+    public CollisionResolver(List<List<PFSDirectoryEntryModel>> directoryEntries)
     {
-        _entries = ents;
+        _directoryEntries = directoryEntries;
 
         int size = 0;
 
-        foreach (List<PFSDirectoryEntryModel> l in ents)
+        // Calculate the total size of all directory entries and add padding for each group of entries.
+        foreach (List<PFSDirectoryEntryModel> dirEntries in directoryEntries)
         {
-            foreach (PFSDirectoryEntryModel e in l)
+            foreach (PFSDirectoryEntryModel dirEntry in dirEntries)
             {
-                size += e.EntSize;
+                size += dirEntry.EntSize;
             }
 
-            size += 0x18;
+            size += Constants.HEX_18;
         }
 
         Size = size;
@@ -45,31 +56,23 @@ public class CollisionResolver
 
     #endregion Constructors
 
-    #region Fields
-
-    /// <summary>
-    /// Entries
-    /// </summary>
-    private readonly List<List<PFSDirectoryEntryModel>> _entries;
-
-    #endregion Fields
-
     #region Public Methods
 
     /// <summary>
-    /// Write To Stream
+    /// Writes all directory entries and their associated padding to the specified stream.
     /// </summary>
-    /// <param name="s">S</param>
-    public void WriteToStream(Stream s)
+    /// <param name="stream">Stream</param>
+    public void WriteToStream(Stream stream)
     {
-        foreach (List<PFSDirectoryEntryModel> d in _entries)
+        // Write each directory entry to the stream, followed by padding for each group of entries.
+        foreach (List<PFSDirectoryEntryModel> dirEntries in _directoryEntries)
         {
-            foreach (PFSDirectoryEntryModel e in d)
+            foreach (PFSDirectoryEntryModel dirEntry in dirEntries)
             {
-                e.WriteToStream(s);
+                dirEntry.WriteToStream(stream);
             }
 
-            s.Position += 0x18;
+            stream.Position += Constants.HEX_18;
         }
     }
 

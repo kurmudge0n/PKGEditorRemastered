@@ -80,5 +80,6 @@ public enum GENERAL_DIGEST : int
     /// <summary>
     /// Target Game Digest
     /// </summary>
-    TargetGameDigest = 1 << 14,
+    TargetGameDigest = 1 << 14
+
 }

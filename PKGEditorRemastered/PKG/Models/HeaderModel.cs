@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKG.Enums;
 
 namespace PKGEditorRemastered.PKG.Models;
@@ -153,7 +154,7 @@ public struct HeaderModel
     // TODO: i think these fields are actually members of element of container array
 
     /// <summary>
-    /// Unk 0x400
+    /// Unknown field at offset <see cref="Constants.HEX_400"/>.
     /// </summary>
     public uint unk_0x400;
 

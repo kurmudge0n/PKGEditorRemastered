@@ -85,7 +85,7 @@ public class PFSPropertiesModel
         return new PFSPropertiesModel()
         {
             Root = props.RootDirectory,
-            BlockSize = 0x10000,
+            BlockSize = Constants.HEX_10000,
 
             // Hack: allocate a minimum of 5.5MiB of blocks for GP
             MinimumBlocks = props.VolumeType == VOLUME_TYPE.PKGPS4App
@@ -125,7 +125,7 @@ public class PFSPropertiesModel
         return new()
         {
             Root = pfsRoot,
-            BlockSize = 0x10000,
+            BlockSize = Constants.HEX_10000,
             Encrypt = encrypt,
             Sign = true,
             EKPFS = ekpfs,

@@ -6,14 +6,15 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Provides XTS decryption on an IMemoryReader
+/// Decrypts sectors from an underlying memory reader using AES-XTS.
 /// </summary>
-/// <remarks>
-/// Creates an AES-XTS-128 stream.
-/// Reads will decrypt data.
-/// </remarks>
+/// <param name="reader">Underlying Memory Reader</param>
+/// <param name="dataKey">16-Byte AES Data Key</param>
+/// <param name="tweakKey">16-Byte AES Tweak Key</param>
+/// <param name="startSector">First Sector to Decrypt</param>
+/// <param name="sectorSize">Sector Size in Bytes</param>
 public partial class XTSDecryptReader(
-    IMemoryReader r,
+    IMemoryReader reader,
     byte[] dataKey,
     byte[] tweakKey,
     uint startSector = 16,
@@ -24,32 +25,32 @@ public partial class XTSDecryptReader(
     #region Fields
 
     /// <summary>
-    /// Data Key
+    /// The data key used for XTS decryption.
     /// </summary>
     private readonly byte[] _dataKey = dataKey;
 
     /// <summary>
-    /// Tweak Key
+    /// The tweak key used for cryptographic operations.
     /// </summary>
     private readonly byte[] _tweakKey = tweakKey;
 
     /// <summary>
-    /// Size of each XEX sector
+    /// The size, in bytes, of a sector.
     /// </summary>
     private readonly uint _sectorSize = sectorSize;
 
     /// <summary>
-    /// Sector at and after which the encryption is active
+    /// The starting sector used for XTS decryption.
     /// </summary>
     private readonly uint _cryptStartSector = startSector;
 
     /// <summary>
-    /// Reader
+    /// The memory reader used for data operations.
     /// </summary>
-    private readonly IMemoryReader _reader = r;
+    private readonly IMemoryReader _reader = reader;
 
     /// <summary>
-    /// Zeroes
+    /// A 16-byte array containing zeros.
     /// </summary>
     private static readonly byte[] s_zeroes = new byte[16];
 
@@ -58,7 +59,7 @@ public partial class XTSDecryptReader(
     #region Public Methods
 
     /// <summary>
-    /// Decrypt Sector
+    /// Decrypts a sector of data using AES-XTS.
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="sector">Sector</param>
@@ -69,9 +70,9 @@ public partial class XTSDecryptReader(
         ulong sectorNum
     )
     {
-        byte[] tweak = context.tweak,
-            encryptedTweak = context.encryptedTweak,
-            xor = context.xor;
+        byte[] tweak = context.tweak;
+        byte[] encryptedTweak = context.encryptedTweak;
+        byte[] xor = context.xor;
 
         // Reset tweak to sector number
         Buffer.BlockCopy(BitConverter.GetBytes(sectorNum), 0, tweak, 0, 8);
@@ -80,10 +81,14 @@ public partial class XTSDecryptReader(
         using ICryptoTransform tweakEncryptor = context.tweakCipher.CreateEncryptor();
         using ICryptoTransform decryptor = context.cipher.CreateDecryptor();
 
+        // Transform the tweak using the tweak key
         _ = tweakEncryptor.TransformBlock(tweak, 0, 16, encryptedTweak, 0);
 
+        // For each 16-byte block in the sector, XOR with the encrypted tweak, decrypt, and then XOR again with
+        // the encrypted tweak to produce the final decrypted block.
         for (int plaintextOffset = 0; plaintextOffset < sector.Length; plaintextOffset += 16)
         {
+            // XOR the plaintext block with the encrypted tweak to produce the input for decryption.
             fixed (byte* xor_ = xor)
             fixed (byte* encryptedTweak_ = encryptedTweak)
             fixed (byte* sector_ = &sector[plaintextOffset])
@@ -93,8 +98,10 @@ public partial class XTSDecryptReader(
                 *((ulong*)xor_ + 1) = *((ulong*)sector_ + 1) ^ *((ulong*)encryptedTweak_ + 1);
             }
 
+            // Decrypt the XORed block using the data key.
             _ = decryptor.TransformBlock(xor, 0, 16, xor, 0);
 
+            // XOR the decrypted block with the encrypted tweak to produce the final decrypted plaintext block.
             fixed (byte* xor_ = xor)
             fixed (byte* encryptedTweak_ = encryptedTweak)
             fixed (byte* sector_ = &sector[plaintextOffset])
@@ -104,22 +111,82 @@ public partial class XTSDecryptReader(
                 *((ulong*)sector_ + 1) = *((ulong*)xor_ + 1) ^ *((ulong*)encryptedTweak_ + 1);
             }
 
-            // GF-Multiply Tweak
+            // Used to determine if the most significant bit of the encrypted tweak was set before
+            // the multiplication by x.
             int feedback = 0;
 
+            // Perform GF(2^128) multiplication by x on the encrypted tweak.
             for (int k = 0; k < 16; k++)
             {
                 byte tmp = encryptedTweak[k];
 
+                // Shift left by 1 and add the feedback bit from the previous byte.
                 encryptedTweak[k] = (byte)(2 * encryptedTweak[k] | feedback);
 
+                // Update feedback to be the most significant bit of the current byte before shifting.
                 feedback = (tmp & 0x80) >> 7;
             }
 
+            // If the most significant bit of the encrypted tweak was set before the multiplication, XOR with 0x87.
             if (feedback != 0)
             {
                 encryptedTweak[0] ^= 0x87;
             }
+        }
+    }
+
+    /// <summary>
+    /// Reads decrypted data from the underlying memory reader into the provided buffer.
+    /// </summary>
+    /// <param name="sourceOffset">Source Starting Offset</param>
+    /// <param name="targetBuffer">Target Buffer</param>
+    /// <param name="targetOffset">Target Starting Offset</param>
+    /// <param name="byteCount">Byte Count</param>
+    public void Read(
+        long sourceOffset,
+        byte[] targetBuffer,
+        int targetOffset,
+        int byteCount
+    )
+    {
+        XTSDecryptReaderContextModel ctx = MakeDecryptReaderContext();
+
+        byte[] sectorBuf = new byte[_sectorSize];
+        int currentSector = (int)(sourceOffset / _sectorSize);
+        int offsetIntoSector = (int)(sourceOffset - (_sectorSize * currentSector));
+
+        ReadSectorBuffer(ctx, currentSector, sectorBuf);
+
+        int totalRead = 0;
+
+        // While there are still bytes to read, continue reading from the current sector and moving to the next
+        // as needed.
+        while (byteCount > 0)
+        {
+            if (offsetIntoSector >= _sectorSize)
+            {
+                currentSector++;
+
+                ReadSectorBuffer(ctx, currentSector, sectorBuf);
+
+                offsetIntoSector = 0;
+            }
+
+            // Determine how many bytes can be read from the current sector without exceeding its size.
+            int bufferedRead = Math.Min((int)_sectorSize - offsetIntoSector, byteCount);
+
+            // Copy the decrypted data from the sector buffer to the target buffer.
+            Buffer.BlockCopy(sectorBuf, offsetIntoSector, targetBuffer, targetOffset, bufferedRead);
+
+            byteCount -= bufferedRead;
+
+            targetOffset += bufferedRead;
+
+            totalRead += bufferedRead;
+
+            offsetIntoSector += bufferedRead;
+
+            sourceOffset += bufferedRead;
         }
     }
 
@@ -128,54 +195,57 @@ public partial class XTSDecryptReader(
     #region Private Methods
 
     /// <summary>
-    /// Precondition: activeSector is set
-    /// Postconditions:
-    /// - sectorOffset is reset to 0
-    /// - sectorBuf[] is filled with decrypted sector
-    /// - position is updated
+    /// Reads a sector from the underlying memory reader into the sector buffer and decrypts it if necessary.
     /// </summary>
+    /// <remarks>
+    ///     Notes:<list type="bullet">
+    ///         <item><term>Pre condition</term> <description>Active sector is set</description></item>
+    ///         <item>
+    ///             <b>Post conditions:</b><list type="bullet">
+    ///                 <item>Sector offset is reset to 0</item>
+    ///                 <item>Sector buffer is filled with decrypted sector</item>
+    ///                 <item>Position is updated</item>
+    ///             </list>
+    ///         </item>
+    ///     </list>
+    /// </remarks>
     private void ReadSectorBuffer(
-        XTSDecryptReaderContextModel ctx,
+        XTSDecryptReaderContextModel context,
         int currentSector,
-        byte[] sectorBuf
+        byte[] sectorBuffer
     )
     {
-        _reader.Read(currentSector * _sectorSize, sectorBuf, 0, (int)_sectorSize);
+        // Read the sector data from the underlying reader into the sector buffer.
+        _reader.Read(currentSector * _sectorSize, sectorBuffer, 0, (int)_sectorSize);
 
+        // If the current sector is greater than or equal to the starting sector for decryption, decrypt the sector.
         if (currentSector >= _cryptStartSector)
         {
-            DecryptSector(ctx, sectorBuf, (ulong)currentSector);
+            DecryptSector(context, sectorBuffer, (ulong)currentSector);
         }
     }
 
     /// <summary>
-    /// Make Ctx
+    /// Creates and initializes a new <see cref="XTSDecryptReaderContextModel"/> with the necessary
+    /// cryptographic components.
     /// </summary>
-    /// <returns>XTS Decrypt Reader Context Model Result</returns>
-    private XTSDecryptReaderContextModel MakeCtx()
+    /// <returns>A XTS Decrypt Reader Context</returns>
+    private XTSDecryptReaderContextModel MakeDecryptReaderContext()
     {
         Aes cipher = Aes.Create();
 
         cipher.Mode = CipherMode.ECB;
-
         cipher.KeySize = 128;
-
         cipher.Key = _dataKey;
-
         cipher.Padding = PaddingMode.None;
-
         cipher.BlockSize = 128;
 
         Aes tweakCipher = Aes.Create();
 
         tweakCipher.Mode = CipherMode.ECB;
-
         tweakCipher.KeySize = 128;
-
         tweakCipher.Key = _tweakKey;
-
         tweakCipher.Padding = PaddingMode.None;
-
         tweakCipher.BlockSize = 128;
 
         return new XTSDecryptReaderContextModel
@@ -189,60 +259,6 @@ public partial class XTSDecryptReader(
     }
 
     #endregion Private Methods
-
-    #region Public Methods
-
-    /// <summary>
-    /// Read
-    /// </summary>
-    /// <param name="position">Position</param>
-    /// <param name="buffer">Buffer</param>
-    /// <param name="offset">Offset</param>
-    /// <param name="count">Count</param>
-    public void Read(
-        long position,
-        byte[] buffer,
-        int offset,
-        int count
-    )
-    {
-        XTSDecryptReaderContextModel ctx = MakeCtx();
-        byte[] sectorBuf = new byte[_sectorSize];
-        int currentSector = (int)(position / _sectorSize);
-        int offsetIntoSector = (int)(position - (_sectorSize * currentSector));
-
-        ReadSectorBuffer(ctx, currentSector, sectorBuf);
-
-        int totalRead = 0;
-
-        while (count > 0)
-        {
-            if (offsetIntoSector >= _sectorSize)
-            {
-                currentSector++;
-
-                ReadSectorBuffer(ctx, currentSector, sectorBuf);
-
-                offsetIntoSector = 0;
-            }
-
-            int bufferedRead = Math.Min((int)_sectorSize - offsetIntoSector, count);
-
-            Buffer.BlockCopy(sectorBuf, offsetIntoSector, buffer, offset, bufferedRead);
-
-            count -= bufferedRead;
-
-            offset += bufferedRead;
-
-            totalRead += bufferedRead;
-
-            offsetIntoSector += bufferedRead;
-
-            position += bufferedRead;
-        }
-    }
-
-    #endregion Public Methods
 
     #region Disposable Support
 

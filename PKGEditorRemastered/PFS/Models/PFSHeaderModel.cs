@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
 
@@ -59,7 +60,7 @@ public class PFSHeaderModel
     /// <summary>
     /// Block Size
     /// </summary>
-    public uint BlockSize = 0x10000;
+    public uint BlockSize = Constants.HEX_10000;
 
     /// <summary>
     /// N Backup
@@ -94,8 +95,8 @@ public class PFSHeaderModel
         Mode = 0,
         Nlink = 1,
         Flags = INODE_FLAGS.Readonly,
-        Size = 0x10000,
-        SizeCompressed = 0x10000,
+        Size = Constants.HEX_10000,
+        SizeCompressed = Constants.HEX_10000,
         Blocks = 1,
     };
 

@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
@@ -30,5 +32,6 @@ public enum PKG_FLAGS : uint
     /// <summary>
     /// FINALIZED
     /// </summary>
-    Finalized = 0x80000000,
+    Finalized = Constants.HEX_80000000
+
 }

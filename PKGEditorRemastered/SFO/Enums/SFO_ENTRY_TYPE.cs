@@ -22,4 +22,5 @@ public enum SFO_ENTRY_TYPE : ushort
     /// Integer
     /// </summary>
     Integer = 0x404
+
 };

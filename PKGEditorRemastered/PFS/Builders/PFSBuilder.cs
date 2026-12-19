@@ -11,7 +11,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Contains the functionality to construct a PFS disk image.
+/// Contains the functionality to construct a PlayStation file system disk image.
 /// </summary>
 public class PFSBuilder
 {
@@ -927,7 +927,7 @@ public class PFSBuilder
                 SizeCompressed = sizeCompressed,
                 Nlink = hardLinkCount,
                 Number = iNodeNumber,
-                Flags = inodeFlags | INODE_FLAGS.Unk2 | INODE_FLAGS.Unk3,
+                Flags = inodeFlags | INODE_FLAGS.Unknown2 | INODE_FLAGS.Unknown3,
             };
         }
         else
@@ -962,7 +962,7 @@ public class PFSBuilder
     [MemberNotNull(nameof(_srdInode), nameof(_fptInode), nameof(_srdEntries))]
     private void SetupRootStructure(bool hasCollision)
     {
-        uint inodeNum = 0u;
+        uint inodeNum = Constants.UINT32_ZERO;
 
         _srdInode = MakeInode(
             inodeMode: INODE_MODE.Dir | PFSInodeModel.RX_ONLY,

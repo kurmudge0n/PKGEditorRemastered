@@ -2,40 +2,51 @@ using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using System.IO.Compression;
 using System.IO.MemoryMappedFiles;
-using System.Runtime.InteropServices;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// This wraps a Memory mapped file view of a PFSC file so that you can access it
-/// as though it were uncompressed.
+/// Reads uncompressed and compressed sectors from a PlayStation file system container file.
 /// </summary>
+/// <remarks>
+/// Provides access to PlayStation file system container data through stream or byte-array reads and manages
+/// the underlying memory accessor.
+/// </remarks>
 public partial class PFSCReader : IMemoryReader
 {
 
-    #region Constants
+    #region Fields
 
     /// <summary>
-    /// Magic
-    /// </summary>
-    public const int MAGIC = 0x43534650;
-
-    #endregion Constants
-
-    /// <summary>
-    /// Accessor
+    /// Provides access to memory for PFS operations.
     /// </summary>
     private readonly IMemoryAccessor _accessor;
 
     /// <summary>
     /// Hdr
     /// </summary>
-    private PFSCHdr _hdr;
+    private PFSCHeaderStruct _header;
 
     /// <summary>
     /// Sector Map
     /// </summary>
     private readonly long[] _sectorMap;
+
+    #endregion Fields
+
+    #region Properties
+
+    /// <summary>
+    /// The size of each sector in bytes.
+    /// </summary>
+    public int SectorSize
+    {
+        get => _header.BlockSize;
+    }
+
+    #endregion Properties
+
+    #region Constructors
 
     /// <summary>
     /// Creates a PFSCReader
@@ -46,32 +57,32 @@ public partial class PFSCReader : IMemoryReader
     {
         _accessor = va;
 
-        _accessor.Read(0, out _hdr);
+        _accessor.Read(0, out _header);
 
-        if (_hdr.Magic != MAGIC)
+        if (_header.Magic != Constants.MAGIC_PSFC_LE)
         {
             throw new ArgumentException("Not a PFSC file: missing PFSC magic");
         }
 
-        if (_hdr.Unk4 != 0)
+        if (_header.Unknown4 != 0)
         {
             throw new ArgumentException(
-                $"Not a PFSC file: unknown data at 0x{Constants.HEX_4:X} (expected 0, got {_hdr.Unk4})"
+                $"Not a PFSC file: unknown data at 0x{Constants.HEX_4:X} (expected 0, got {_header.Unknown4})"
             );
         }
 
         //if (hdr.Unk8 != 6)
         //  throw new ArgumentException($"Not a PFSC file: unknown data at 0x8 (expected 6, got {hdr.Unk8})");
-        if (_hdr.BlockSz != (int)_hdr.BlockSz2)
+        if (_header.BlockSize != (int)_header.BlockSize2)
         {
             throw new ArgumentException("Not a PFSC file: block size mismatch");
         }
 
-        int num_blocks = (int)(_hdr.DataLength / _hdr.BlockSz2);
+        int num_blocks = (int)(_header.DataLength / _header.BlockSize2);
 
         _sectorMap = new long[num_blocks + 1];
 
-        _accessor.ReadArray(_hdr.BlockOffsets, _sectorMap, 0, num_blocks + 1);
+        _accessor.ReadArray(_header.BlockOffsets, _sectorMap, 0, num_blocks + 1);
     }
 
     /// <summary>
@@ -91,39 +102,41 @@ public partial class PFSCReader : IMemoryReader
     {
     }
 
-    /// <summary>
-    /// Gets the decompressed sector size.
-    /// </summary>
-    /// <value>The sector size in bytes.</value>
-    public int SectorSize => _hdr.BlockSz;
+    #endregion Constructors
+
+    #region Public Methods
 
     /// <summary>
-    /// Reads the sector at the given index into the given byte array.
+    /// Reads and decompresses a sector into the specified buffer.
     /// </summary>
-    /// <param name="idx">sector index (multiply by SectorSize to get the byte offset)</param>
-    /// <param name="output">byte array where sector will be written</param>
-    public void ReadSector(int idx, byte[] output)
+    /// <param name="index">Zero-Based Sector Index</param>
+    /// <param name="output">Output Buffer</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="index"/> is outside the valid sector range.
+    /// </exception>
+    public void ReadSector(int index, byte[] output)
     {
-        if (idx < 0 || idx > _sectorMap.Length - 1)
+        if (index < 0 || index > _sectorMap.Length - 1)
         {
-            throw new ArgumentException("Invalid index", nameof(idx));
+            throw new ArgumentException("Invalid index", nameof(index));
         }
 
-        long sectorOffset = _sectorMap[idx];
-        long sectorSize = _sectorMap[idx + 1] - sectorOffset;
+        long sectorOffset = _sectorMap[index];
+        long sectorSize = _sectorMap[index + 1] - sectorOffset;
 
-        if (sectorSize == _hdr.BlockSz2)
+        // If the sector size is equal to the block size, it means the sector is uncompressed and can be read directly.
+        if (sectorSize == _header.BlockSize2)
         {
-            // fast case: uncompressed sector
-            _accessor.Read(sectorOffset, output, 0, _hdr.BlockSz);
+            // Fast case: uncompressed sector
+            _accessor.Read(sectorOffset, output, 0, _header.BlockSize);
         }
-        else if (sectorSize > _hdr.BlockSz2)
+        else if (sectorSize > _header.BlockSize2)
         {
-            Array.Clear(output, 0, _hdr.BlockSz);
+            Array.Clear(output, 0, _header.BlockSize);
         }
         else
         {
-            // slow case: compressed sector
+            // Slow case: compressed sector
             byte[] sectorBuf = new byte[(int)sectorSize - 2];
 
             _accessor.Read(sectorOffset + 2, sectorBuf, 0, (int)sectorSize - 2);
@@ -131,35 +144,101 @@ public partial class PFSCReader : IMemoryReader
             using MemoryStream bufStream = new(sectorBuf);
             using DeflateStream ds = new(bufStream, CompressionMode.Decompress);
 
-            ds.ReadExactly(output.AsSpan(0, _hdr.BlockSz));
+            ds.ReadExactly(output.AsSpan(0, _header.BlockSize));
         }
     }
 
     /// <summary>
-    /// Read
+    /// Reads data from the specified source offset and writes it to the destination stream.
     /// </summary>
-    /// <param name="src">Src</param>
-    /// <param name="count">Count</param>
-    /// <param name="Write">Write</param>
-    private void Read(
-        long src,
-        long count,
-        Action<byte[], int, int> Write
+    /// <param name="startOffset">Starting Offset</param>
+    /// <param name="byteCount">Byte Count</param>
+    /// <param name="stream">Stream</param>
+    public void Read(
+        long startOffset,
+        long byteCount,
+        Stream stream
     )
     {
-        if (src + count > _hdr.DataLength)
+        Read(startOffset, byteCount, stream.Write);
+    }
+
+    /// <summary>
+    /// Reads a specified number of bytes from the source at the given offset.
+    /// </summary>
+    /// <param name="startOffset">Starting Offset</param>
+    /// <param name="targetBuffer">Read Buffer</param>
+    /// <param name="targetStartOffset">Zero-Based Offset</param>
+    /// <param name="byteCount">Byte Count</param>
+    public void Read(
+        long startOffset,
+        byte[] targetBuffer,
+        int targetStartOffset,
+        int byteCount
+    )
+    {
+        // Perform the read operation using the Read method that takes a delegate for writing to the buffer.
+        Read(startOffset, byteCount, (sourceBuffer, sourceStartOffset, count) =>
+            {
+                Write(sourceBuffer, sourceStartOffset, count, targetBuffer, ref targetStartOffset);
+            }
+        );
+    }
+
+    /// <summary>
+    /// Copies a buffered source sector data into an output target buffer and advances the output offset.
+    /// </summary>
+    /// <param name="sourceBuffer">Source Buffer</param>
+    /// <param name="sourceStartOffset">Source Zero-Based Offset</param>
+    /// <param name="byteCount">Byte Count</param>
+    /// <param name="targetBuffer">Target Buffer</param>
+    /// <param name="targetStartOffset">Target Zero-Based Offset</param>
+    private static void Write(
+        byte[] sourceBuffer,
+        int sourceStartOffset,
+        int byteCount,
+        byte[] targetBuffer,
+        ref int targetStartOffset
+    )
+    {
+        Buffer.BlockCopy(sourceBuffer, sourceStartOffset, targetBuffer, targetStartOffset, byteCount);
+
+        targetStartOffset += byteCount;
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Reads a range of data from the source and writes it through the supplied callback.
+    /// </summary>
+    /// <param name="startOffset">Start Offset</param>
+    /// <param name="byteCount">Byte Count</param>
+    /// <param name="writeAction">Write Action</param>
+    /// <exception cref="ArgumentException">
+    /// The requested range extends beyond the available data.
+    /// </exception>
+    private void Read(
+        long startOffset,
+        long byteCount,
+        Action<byte[], int, int> writeAction
+    )
+    {
+        if (startOffset + byteCount > _header.DataLength)
         {
             throw new ArgumentException("Attempt to read beyond end of file");
         }
 
-        int sectorSize = _hdr.BlockSz;
+        int sectorSize = _header.BlockSize;
         byte[] sectorBuffer = new byte[sectorSize];
-        int currentSector = (int)(src / sectorSize);
-        int offsetIntoSector = (int)(src - (sectorSize * currentSector));
+        int currentSector = (int)(startOffset / sectorSize);
+        int offsetIntoSector = (int)(startOffset - (sectorSize * currentSector));
 
         ReadSector(currentSector, sectorBuffer);
 
-        while (count > 0 && src < _hdr.DataLength)
+        // Read data in chunks, handling sector boundaries as needed.
+        while (byteCount > 0 && startOffset < _header.DataLength)
         {
             if (offsetIntoSector >= sectorSize)
             {
@@ -170,54 +249,21 @@ public partial class PFSCReader : IMemoryReader
                 offsetIntoSector = 0;
             }
 
-            int bufferedRead = (int)Math.Min(sectorSize - offsetIntoSector, count);
+            int bufferedRead = (int)Math.Min(sectorSize - offsetIntoSector, byteCount);
 
-            Write(sectorBuffer, offsetIntoSector, bufferedRead);
+            writeAction(sectorBuffer, offsetIntoSector, bufferedRead);
 
-            count -= bufferedRead;
+            byteCount -= bufferedRead;
 
             offsetIntoSector += bufferedRead;
 
-            src += bufferedRead;
+            startOffset += bufferedRead;
         }
     }
 
-    /// <summary>
-    /// Read `count` bytes at location `src` into the writeable Stream `dest`
-    /// </summary>
-    /// <param name="src">Byte offset into PFSC</param>
-    /// <param name="count">Number of bytes to read</param>
-    /// <param name="dest">Output stream</param>
-    public void Read(
-        long src,
-        long count,
-        Stream dest
-    )
-    {
-        Read(src, count, dest.Write);
-    }
+    #endregion Private Methods
 
-    /// <summary>
-    /// Read `count` bytes at location `src` into the byte array at offset `offset`
-    /// </summary>
-    /// <param name="src">Byte offset into PFSC</param>
-    /// <param name="buffer">Output byte array</param>
-    /// <param name="offset">Offset into byte array</param>
-    /// <param name="count">Number of bytes to read</param>
-    public void Read(
-        long src,
-        byte[] buffer,
-        int offset,
-        int count
-    )
-    {
-        Read(src, count, (sectorBuffer, offsetIntoSector, bufferedRead) =>
-        {
-            Buffer.BlockCopy(sectorBuffer, offsetIntoSector, buffer, offset, bufferedRead);
-
-            offset += bufferedRead;
-        });
-    }
+    #region Disposable Support
 
     /// <summary>
     /// Dispose
@@ -228,50 +274,6 @@ public partial class PFSCReader : IMemoryReader
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>
-    /// PFSC Hdr
-    /// </summary>
-    [StructLayout(LayoutKind.Sequential, Pack = 4, Size = 0x30)]
-    private struct PFSCHdr
-    {
-        /// <summary>
-        /// Magic
-        /// </summary>
-        public int Magic;
+    #endregion Disposable Support
 
-        /// <summary>
-        /// Unk4
-        /// </summary>
-        public int Unk4;
-
-        /// <summary>
-        /// Unk8
-        /// </summary>
-        public int Unk8;
-
-        /// <summary>
-        /// Block Sz
-        /// </summary>
-        public int BlockSz;
-
-        /// <summary>
-        /// Block Sz2
-        /// </summary>
-        public long BlockSz2;
-
-        /// <summary>
-        /// Block Offsets
-        /// </summary>
-        public long BlockOffsets;
-
-        /// <summary>
-        /// Data Start
-        /// </summary>
-        public ulong DataStart;
-
-        /// <summary>
-        /// Data Length
-        /// </summary>
-        public long DataLength;
-    }
 }

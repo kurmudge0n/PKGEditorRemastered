@@ -71,7 +71,7 @@ public class PKGValidator(PKG pkg)
             GENERAL_DIGEST.HeaderDigest,
             Tuple.Create(
                 "Header Digest",
-                "A hash of the first 64 bytes and the 128 bytes at 0x400 of the PKG"
+                $"A hash of the first 64 bytes and the 128 bytes at 0x{Constants.HEX_400:X} of the PKG"
             )
         },
         { GENERAL_DIGEST.SystemDigest, Tuple.Create("System Digest", "???") },
@@ -230,15 +230,15 @@ public class PKGValidator(PKG pkg)
             new Validation(
                 VALIDATION_TYPE.Hash,
                 "PFS Signed Digest",
-                "A hash of the first 0x10000 bytes of the PFS image",
+                $"A hash of the first 0x{Constants.HEX_10000:X} bytes of the PFS image",
                 0x460
             )
             {
-                ReadBytes = 0x10000,
+                ReadBytes = Constants.HEX_10000,
                 Validate = () =>
                     CheckHashes(
                         _pkg.Header.PFS_signed_digest,
-                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, 0x10000)
+                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, Constants.HEX_10000)
                     )
             }
         );

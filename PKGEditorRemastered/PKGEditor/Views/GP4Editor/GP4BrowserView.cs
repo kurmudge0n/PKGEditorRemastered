@@ -269,7 +269,7 @@ public sealed class GP4BrowserView : View
     /// <summary>Requests a caller action.</summary>
     /// <param name="action">Requested Action</param>
     /// <returns>Whether A Handler Was Registered</returns>
-    internal bool RequestAction(GP4BrowserAction action)
+    internal bool RequestAction(GP4_BROWSER_ACTION action)
     {
         if (ActionRequested is null)
         {

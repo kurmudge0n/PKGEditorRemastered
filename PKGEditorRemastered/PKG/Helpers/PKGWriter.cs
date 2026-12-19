@@ -82,7 +82,7 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
 
         Write(hdr.entry_count_2); /* same as entry_count */
 
-        s.Position = 0x18;
+        s.Position = Constants.HEX_18;
 
         Write(hdr.entry_table_offset);
 
@@ -167,7 +167,7 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
         Write(hdr.body_digest);
 
         // TODO: i think these fields are actually members of element of container array
-        s.Position = 0x400;
+        s.Position = Constants.HEX_400;
 
         Write(hdr.unk_0x400);
 

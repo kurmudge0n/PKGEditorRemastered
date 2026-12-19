@@ -126,7 +126,7 @@ public partial class PFSBrowserView
 
             PFSSourceModel identity = new(Path.GetFullPath(source.Path), source.Length, source.LastWriteTimeUtc);
 
-            PFSFileExporter.VerifySource(identity);
+            PFSFileExporter.EnsureSourceUnchanged(identity);
 
             foreach (PFSBrowserDirectoryModel directory in directories)
             {

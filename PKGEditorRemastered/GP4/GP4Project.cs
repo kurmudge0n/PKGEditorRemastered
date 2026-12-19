@@ -1,5 +1,6 @@
 using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.GP4.Models;
+using PKGEditorRemastered.Helpers;
 using System.Xml.Serialization;
 
 namespace PKGEditorRemastered.GP4;
@@ -78,7 +79,7 @@ public class GP4Project
                 Package = new PackageInfoModel
                 {
                     ContentID = "XXXXXX-CUSA00000_00-ZZZZZZZZZZZZZZZZ",
-                    Passcode = "00000000000000000000000000000000"
+                    Passcode = Constants.DEFAULT_CODE_KEY
                 }
             }
         };
@@ -149,7 +150,7 @@ public class GP4Project
             )
         )
         {
-            proj.Volume.Package.EntitlementKey = "00000000000000000000000000000000";
+            proj.Volume.Package.EntitlementKey = Constants.DEFAULT_CODE_KEY;
         }
 
         return proj;
@@ -357,7 +358,7 @@ public class GP4Project
             case VOLUME_TYPE.PKGPS4ACData:
             case VOLUME_TYPE.PKGPS4ACNoData:
 
-                Volume.Package.EntitlementKey = "00000000000000000000000000000000";
+                Volume.Package.EntitlementKey = Constants.DEFAULT_CODE_KEY;
                 Volume.Package.StorageType = null;
                 Volume.Package.ApplicationType = null;
                 Volume.ChunkInfo = null;

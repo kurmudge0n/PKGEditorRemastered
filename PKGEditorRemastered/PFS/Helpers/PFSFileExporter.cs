@@ -12,12 +12,16 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Reopens a PFS source and exports exactly one selected file without retaining browser mappings.
+/// Provides operations for capturing and verifying PlayStation file system source identity and exporting
+/// individual files safely.
 /// </summary>
 /// <remarks>
-/// Intended for trusted images, using the existing unauthenticated PFS readers. All errors propagate.
-/// Length and timestamp checks detect ordinary source changes, not changes preserving both values.
-/// Source and destination paths through symbolic links or junctions are deliberately rejected.
+///     Notes: <list type="bullet">
+///         <item>This is intended for trusted images, using the existing unauthenticated PFS readers.</item>
+///         <item>All errors propagate.</item>
+///         <item>Length and timestamp checks detect ordinary source changes, not changes preserving both values.</item>
+///         <item>Source and destination paths through symbolic links or junctions are deliberately rejected.</item>
+///     </list>
 /// </remarks>
 public static class PFSFileExporter
 {
@@ -25,16 +29,18 @@ public static class PFSFileExporter
     #region Public Methods
 
     /// <summary>
-    /// Captures source metadata before building a browser snapshot.
+    /// Captures the identity metadata of the file at the specified path.
     /// </summary>
-    /// <param name="path">Source Image Path</param>
-    /// <returns>The source identity to retain alongside the snapshot.</returns>
-    /// <remarks>Call <see cref="VerifySource"/> after the browser open before accepting the snapshot.</remarks>
-    public static PFSSourceModel CaptureSource(string path)
+    /// <remarks>The path must identify a regular file.</remarks>
+    /// <param name="filePath">File Path</param>
+    /// <returns>
+    /// A source model containing the fully qualified path, file length, and UTC last-write time.
+    /// </returns>
+    public static PFSSourceModel CaptureSourceIdentity(string filePath)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        string fullPath = Path.GetFullPath(path);
+        string fullPath = Path.GetFullPath(filePath);
 
         RejectLinks(fullPath);
 
@@ -44,15 +50,17 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Checks that a snapshot still refers to the same source length and timestamp.
+    /// Ensures that a snapshot still refers to the same source length and timestamp.
     /// </summary>
     /// <param name="source">Captured Source Identity</param>
-    /// <exception cref="IOException">The source changed; reopen the browser before exporting.</exception>
-    public static void VerifySource(PFSSourceModel source)
+    /// <exception cref="IOException">
+    /// The source changed; reopen the browser before exporting.
+    /// </exception>
+    public static void EnsureSourceUnchanged(PFSSourceModel source)
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        PFSSourceModel current = CaptureSource(source.Path);
+        PFSSourceModel current = CaptureSourceIdentity(source.Path);
 
         if (current != source)
         {
@@ -61,39 +69,57 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Exports one uroot-relative file on a worker, replacing the destination only after a complete write.
+    /// Asynchronously exports one file from a selected PFS image to the specified destination.
     /// </summary>
-    /// <param name="path">Original PKG Or Standalone Image Path</param>
-    /// <param name="pkg">Whether The Source Is A PKG</param>
-    /// <param name="ekpfs">Optional 32-Byte EKPFS Key</param>
-    /// <param name="dataKey">Optional 16-Byte XTS Data Key</param>
-    /// <param name="tweakKey">Optional 16-Byte XTS Tweak Key</param>
-    /// <param name="passcode">Optional 32-Character ASCII PKG Passcode</param>
-    /// <param name="inner">Whether To Select The PKG Inner PFS</param>
-    /// <param name="relativeFilePath">Slash-Separated Path Relative To The Selected PFS uroot</param>
-    /// <param name="destination">Destination File Path In An Existing Directory</param>
-    /// <param name="decompress">Whether To Decode A Compressed File Rather Than Export Its Stored Bytes</param>
-    /// <param name="overwrite">Whether To Replace An Existing Destination After User Confirmation</param>
-    /// <param name="source">Identity Captured Before The Browser Snapshot</param>
-    /// <param name="cancellationToken">Optional Cancellation Token</param>
-    /// <returns>A non-secret warning if the embedded key was used or the passcode was ignored; otherwise null.</returns>
+    /// <param name="sourcePath">Source PKG or Standalone PFS/PFSC Image Path</param>
+    /// <param name="isPKG">Whether The Source is a PKG</param>
+    /// <param name="ekpfs"><i>(Optional)</i> 32-Byte EKPFS Decryption Key</param>
+    /// <param name="dataKey"><i>(Optional)</i> 16-Byte XTS Data Encryption Key</param>
+    /// <param name="tweakKey"><i>(Optional)</i> 16-Byte XTS Tweak Encryption Key</param>
+    /// <param name="passcode"><i>(Optional)</i> 32-Character ASCII PKG Passcode</param>
+    /// <param name="isInnerPFS">Inner PFS Image Flag</param>
+    /// <param name="relativeFilePath">Slash-Separated Path Relative to the Selected PFS "uroot"</param>
+    /// <param name="destination">Destination File Path in an Existing Directory</param>
+    /// <param name="decompress">Decompress Flag</param>
+    /// <param name="overwrite">Overwrite Flag</param>
+    /// <param name="source">PFS Source</param>
+    /// <param name="cancellationToken"><i>(Optional)</i> Cancellation Token</param>
     /// <remarks>
-    /// Standalone PFSC containers are decoded to open the filesystem regardless of <paramref name="decompress"/>.
-    /// Raw output means stored file bytes after filesystem decryption, not ciphertext. Inner selection requires a PKG.
-    /// Cancellation is honored before commit; cancellation after commit cannot undo a successful export.
-    /// With overwrite disabled, the final atomic move fails if a destination appeared after selection.
-    /// Existing destinations are replaced only with permission, never opened for writing. No bulk export is provided.
+    /// Notes: <list type="bullet">
+    ///     <item>
+    ///         A standalone PFSC image is decoded to read its filesystem regardless of <paramref name="decompress"/>.
+    ///     </item>
+    ///     <item>
+    ///         Exported file data is decrypted by the filesystem reader; disabling decompression preserves the stored
+    ///         compressed data, not ciphertext.
+    ///     </item>
+    ///     <item>Selecting the inner PFS image or supplying a passcode requires a PKG.</item>
+    ///     <item>The source is checked again before committing the destination.</item>
+    ///     <item>
+    ///         Existing destination files are replaced only when <paramref name="overwrite"/> is true; otherwise,
+    ///         the operation fails if the destination already exists.
+    ///     </item>
+    ///     <item>The destination is written only after the complete file has been copied.</item>
+    ///     <item>Cancellation after commit cannot undo export.</item>
+    /// </list>
     /// </remarks>
-    /// <exception cref="ArgumentException">An input path, key combination, key length, or passcode is invalid.</exception>
-    /// <exception cref="IOException">The source changed, the selected file is absent, or an I/O operation failed.</exception>
+    /// <returns>
+    /// A warning if an embedded key was used or the passcode was ignored; otherwise, <see langword="null"/>.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// The source path, destination, or export options are invalid.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The source changed, the selected file is missing, or an I/O operation failed.
+    /// </exception>
     public static Task<string?> ExportAsync(
-        string path,
-        bool pkg,
+        string sourcePath,
+        bool isPKG,
         byte[]? ekpfs,
         byte[]? dataKey,
         byte[]? tweakKey,
         string? passcode,
-        bool inner,
+        bool isInnerPFS,
         string relativeFilePath,
         string destination,
         bool decompress,
@@ -102,34 +128,32 @@ public static class PFSFileExporter
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
         ArgumentNullException.ThrowIfNull(source);
+
         ValidateSelection(relativeFilePath);
         ValidateKeys(ekpfs, dataKey, tweakKey, passcode);
 
+        // If the source is not a PKG, then inner selection and passcodes are invalid.
         if (
-            (
-                !pkg
-                && inner
-            )
-            || (
-                !pkg
-                && passcode is not null
-            )
+            (!isPKG && isInnerPFS)
+            || (!isPKG && passcode is not null)
         )
         {
             throw new ArgumentException("Inner selection and passcodes require a PKG source.");
         }
 
-        string fullPath = Path.GetFullPath(path);
+        string fullPath = Path.GetFullPath(sourcePath);
         string target = Path.GetFullPath(destination);
 
+        // If the source path is not the same as the captured source, then the source has changed.
         if (!string.Equals(fullPath, source.Path, StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("The captured source does not match the requested image.", nameof(source));
         }
 
+        // If the source path is the same as the destination, then the export would overwrite the source.
         if (string.Equals(fullPath, target, StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("The destination must not be the source image.", nameof(destination));
@@ -140,8 +164,21 @@ public static class PFSFileExporter
         byte[]? tweakCopy = tweakKey?.ToArray();
 
         return Task.Run(
-            () => Export(fullPath, pkg, ekpfsCopy, dataCopy, tweakCopy, passcode, inner,
-                relativeFilePath, target, decompress, overwrite, source, cancellationToken),
+            () => Export(
+                fullPath,
+                isPKG,
+                ekpfsCopy,
+                dataCopy,
+                tweakCopy,
+                passcode,
+                isInnerPFS,
+                relativeFilePath,
+                target,
+                decompress,
+                overwrite,
+                source,
+                cancellationToken
+            ),
             cancellationToken
         );
     }
@@ -158,6 +195,8 @@ public static class PFSFileExporter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
+        // If the path contains a backslash, colon, or null character, or if any component is empty or
+        // "." or "..", then the path is invalid.
         if (
             path.Contains('\\')
             || path.Contains(':')
@@ -175,10 +214,10 @@ public static class PFSFileExporter
     /// <summary>
     /// Validates mutually exclusive key and passcode inputs without including secrets in diagnostics.
     /// </summary>
-    /// <param name="ekpfs">Optional EKPFS Key</param>
-    /// <param name="data">Optional XTS Data Key</param>
-    /// <param name="tweak">Optional XTS Tweak Key</param>
-    /// <param name="passcode">Optional PKG Passcode</param>
+    /// <param name="ekpfs"><i>(Optional)</i> EKPFS Key</param>
+    /// <param name="data"><i>(Optional)</i> XTS Data Key</param>
+    /// <param name="tweak"><i>(Optional)</i> XTS Tweak Key</param>
+    /// <param name="passcode"><i>(Optional)</i> PKG Passcode</param>
     private static void ValidateKeys(
         byte[]? ekpfs,
         byte[]? data,
@@ -186,46 +225,40 @@ public static class PFSFileExporter
         string? passcode
     )
     {
+        // If either the data or tweak key is supplied, then both must be supplied; otherwise, neither may be supplied.
         if (
             (data is null) != (tweak is null)
-            || (
-                ekpfs is not null
-                && data is not null
-            )
+            || (ekpfs is not null && data is not null)
         )
         {
             throw new ArgumentException("Supply either EKPFS or both XTS data and tweak keys, not both.");
         }
 
+        // If any key is supplied, then it must be the correct length; otherwise, the passcode must be exactly
+        // 32 ASCII characters.
         if (
-            ekpfs is not null
-            && ekpfs.Length != 32
-            || data is not null
-            && data.Length != 16
-            || tweak is not null
-            && tweak.Length != 16
+            ekpfs is not null && ekpfs.Length != 32
+            || data is not null && data.Length != 16
+            || tweak is not null && tweak.Length != 16
         )
         {
             throw new ArgumentException("EKPFS must be 32 bytes; each XTS key must be 16 bytes.");
         }
 
+        // If a passcode is supplied, then it must be exactly 32 ASCII characters.
         if (
             passcode is not null
-            && (
-                passcode.Length != 32
-                || passcode.Any(character => character > 127)
-            )
+            && (passcode.Length != 32 || passcode.Any(character => character > 127))
         )
         {
             throw new ArgumentException("The passcode must contain exactly 32 ASCII characters.", nameof(passcode));
         }
 
+        // If a passcode is supplied, then no keys may be supplied; otherwise, either EKPFS or both XTS keys
+        // must be supplied.
         if (
             passcode is not null
-            && (
-                ekpfs is not null
-                || data is not null
-            )
+            && (ekpfs is not null || data is not null)
         )
         {
             throw new ArgumentException("Supply a passcode or explicit keys, not both.");
@@ -240,6 +273,8 @@ public static class PFSFileExporter
     {
         string? component = path;
 
+        // While the component is not null or whitespace, check if it exists and is a reparse point
+        // (symbolic link or junction).
         while (!string.IsNullOrWhiteSpace(component))
         {
             if (Path.Exists(component) && File.GetAttributes(component).HasFlag(FileAttributes.ReparsePoint))
@@ -252,54 +287,57 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Holds the original file and mapping open until the selected file has been copied and committed.
+    /// Exports one file from a selected PFS image to the specified destination, returning an optional warning.
     /// </summary>
-    /// <param name="path">Canonical Source Path</param>
-    /// <param name="pkg">Whether The Source Is A PKG</param>
-    /// <param name="ekpfs">Copied EKPFS Key</param>
-    /// <param name="data">Copied XTS Data Key</param>
-    /// <param name="tweak">Copied XTS Tweak Key</param>
-    /// <param name="passcode">Optional Passcode</param>
-    /// <param name="inner">Whether To Open The Inner PFS</param>
-    /// <param name="selection">Relative Selected File Path</param>
-    /// <param name="target">Canonical Destination Path</param>
-    /// <param name="decompress">Whether To Decode Compressed Files</param>
-    /// <param name="overwrite">Whether Destination Replacement Is Authorized</param>
-    /// <param name="source">Expected Source Identity</param>
-    /// <param name="token">Cancellation Token</param>
-    /// <returns>The optional package key warning.</returns>
+    /// <param name="sourcePath">Canonical Source Path</param>
+    /// <param name="isPKG">Whether The Source is a PKG</param>
+    /// <param name="ekpfs"><i>(Optional)</i> 32-Byte EKPFS Decryption Key</param>
+    /// <param name="dataKey"><i>(Optional)</i> 16-Byte XTS Data Encryption Key</param>
+    /// <param name="tweakKey"><i>(Optional)</i> 16-Byte XTS Tweak Encryption Key</param>
+    /// <param name="passcode"><i>(Optional)</i> 32-Character ASCII PKG Passcode</param>
+    /// <param name="isInnerPFS">Whether To Open The Inner PFS</param>
+    /// <param name="selectedFilePath">Relative Selected File Path</param>
+    /// <param name="targetPath">Canonical Destination Path</param>
+    /// <param name="decompress">Decompress Flag</param>
+    /// <param name="overwrite">Overwrite Flag</param>
+    /// <param name="source">PFS Source</param>
+    /// <param name="cancellationToken"><i>(Optional)</i> Cancellation Token</param>
+    /// <returns>
+    /// A warning if an embedded key was used or the passcode was ignored; otherwise, <see langword="null"/>.
+    /// </returns>
     private static string? Export(
-        string path,
-        bool pkg,
+        string sourcePath,
+        bool isPKG,
         byte[]? ekpfs,
-        byte[]? data,
-        byte[]? tweak,
+        byte[]? dataKey,
+        byte[]? tweakKey,
         string? passcode,
-        bool inner,
-        string selection,
-        string target,
+        bool isInnerPFS,
+        string selectedFilePath,
+        string targetPath,
         bool decompress,
         bool overwrite,
         PFSSourceModel source,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        RejectLinks(path);
-        RejectLinks(target);
+        RejectLinks(sourcePath);
+        RejectLinks(targetPath);
 
-        using FileStream file = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using FileStream file = new(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        VerifySource(source);
-        token.ThrowIfCancellationRequested();
+        EnsureSourceUnchanged(source);
+        cancellationToken.ThrowIfCancellationRequested();
 
         long offset = 0;
         long size = file.Length;
         ulong flags = 0;
 
-        if (pkg)
+        if (isPKG)
         {
             HeaderModel header = new PKGReader(file).ReadHeader();
 
+            // If the outer PFS range is empty or outside the file, then the PKG is invalid.
             if (
                 header.PFS_image_size == 0
                 || header.PFS_image_offset > (ulong)size
@@ -310,50 +348,65 @@ public static class PFSFileExporter
             }
 
             offset = checked((long)header.PFS_image_offset);
-
             size = checked((long)header.PFS_image_size);
-
             flags = header.PFS_flags;
         }
 
-        if (size < 0x30)
+        // If the outer PFS range is too small to contain a PFS or PFSC header, then the PKG is invalid.
+        if (size < Constants.HEX_30)
         {
             throw new InvalidDataException("The image is too small to contain a PFS or PFSC header.");
         }
 
         using MemoryMappedFile map = MemoryMappedFile.CreateFromFile(
-            file, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true
+            file,
+            null,
+            0,
+            MemoryMappedFileAccess.Read,
+            HandleInheritability.None,
+            leaveOpen: true
         );
 
         using MemoryMappedViewAccessor view = map.CreateViewAccessor(offset, size, MemoryMappedFileAccess.Read);
-        bool pfsc = view.ReadInt32(0) == PFSCReader.MAGIC;
 
-        if (!pfsc && size < 0x400)
+        // If the outer PFS range does not begin with a PFSC header, then it is assumed to be a PFS image.
+        bool isPFSC = view.ReadInt32(0) == Constants.MAGIC_PSFC_LE;
+
+        // If the outer PFS range is not a PFSC image and is too small to contain a PFS header, then the PKG is invalid.
+        if (!isPFSC && size < Constants.HEX_400)
         {
             throw new InvalidDataException("The image is too small to contain a PFS header.");
         }
 
-        using IMemoryReader image = pfsc ? new PFSCReader(view) : new MemoryMappedViewAccessorExtended(view);
+        // If the outer PFS range is not a PFSC image and does not begin with a PFS header, then the PKG is invalid.
+        using IMemoryReader image = isPFSC
+            ? new PFSCReader(view)
+            : new MemoryMappedViewAccessorExtended(view);
+
         string? warning = null;
 
+        // If the outer PFS is encrypted and no keys or passcode were supplied, then attempt to recover an embedded key.
         if (
-            pkg
+            isPKG
             && ekpfs is null
-            && data is null
+            && dataKey is null
         )
         {
-            byte[] headerBytes = new byte[0x400];
+            byte[] headerBytes = new byte[Constants.HEX_400];
 
             image.Read(0, headerBytes, 0, headerBytes.Length);
 
             using MemoryStream headerStream = new(headerBytes, writable: false);
             PFSHeaderModel header = PFSHeaderModel.ReadFromStream(headerStream);
 
+            // If the outer PFS is encrypted, then attempt to recover an embedded key or derive one from the passcode.
             if (header.Mode.HasFlag(PFS_MODE.Encrypted))
             {
                 PKGData package = new PKGReader(file).ReadPKG();
-                string candidate = passcode ?? "00000000000000000000000000000000";
+                string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
 
+                // If the passcode matches, then derive the EKPFS key from it; otherwise, attempt to recover
+                // an embedded key.
                 if (package.CheckPasscode(candidate))
                 {
                     ekpfs = Crypto.ComputeKeys(package.Header.content_id, candidate, 1);
@@ -378,9 +431,9 @@ public static class PFSFileExporter
             }
         }
 
-        PFSReader reader = new(image, flags, ekpfs, tweak, data);
+        PFSReader reader = new(image, flags, ekpfs, tweakKey, dataKey);
 
-        if (inner)
+        if (isInnerPFS)
         {
             PFSReaderFile innerFile = reader.GetFile(Constants.FILE_PFS_IMAGE_DAT)
                 ?? throw new FileNotFoundException($"The PKG has no inner {Constants.FILE_PFS_IMAGE_DAT}.");
@@ -388,36 +441,39 @@ public static class PFSFileExporter
             reader = new(new PFSCReader(innerFile.GetView()));
         }
 
-        PFSReaderFile selected = reader.GetFile(selection)
+        PFSReaderFile selected = reader.GetFile(selectedFilePath)
             ?? throw new FileNotFoundException("The selected path no longer identifies a file in the chosen PFS.");
 
-        string directory = Path.GetDirectoryName(target)
-            ?? throw new ArgumentException("The destination must identify a file.", nameof(target));
+        string directory = Path.GetDirectoryName(targetPath)
+            ?? throw new ArgumentException("The destination must identify a file.", nameof(targetPath));
 
         string sibling = Path.Combine(directory, $".pfs-export-{Guid.NewGuid():N}.tmp");
         bool ownsSibling = false;
 
+        // If the sibling file already exists, then the export operation will fail; otherwise, it will be deleted
+        // in the finally block.
         try
         {
+            // Create the sibling file with exclusive access to prevent other processes from interfering with the export.
             using (FileStream output = new(sibling, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 ownsSibling = true;
 
-                CopyFile(selected, output, decompress, token);
+                CopyFile(selected, output, decompress, cancellationToken);
                 output.Flush(flushToDisk: true);
             }
 
-            VerifySource(source);
-            RejectLinks(target);
-            token.ThrowIfCancellationRequested();
+            EnsureSourceUnchanged(source);
+            RejectLinks(targetPath);
+            cancellationToken.ThrowIfCancellationRequested();
 
-            if (overwrite && File.Exists(target))
+            if (overwrite && File.Exists(targetPath))
             {
-                File.Replace(sibling, target, null);
+                File.Replace(sibling, targetPath, null);
             }
             else
             {
-                File.Move(sibling, target, overwrite: false);
+                File.Move(sibling, targetPath, overwrite: false);
             }
 
             ownsSibling = false;
@@ -434,37 +490,40 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Copies stored bytes or exactly the PFSC header's declared decompressed length, without padded output tails.
+    /// Copies the contents of the selected PFS file (without padded output tails) to the output stream, optionally
+    /// decompressing PFSC content.
     /// </summary>
-    /// <param name="selected">Selected PFS File</param>
-    /// <param name="output">New Destination Stream</param>
-    /// <param name="decompress">Whether To Decode PFSC Content</param>
-    /// <param name="token">Cancellation Token</param>
+    /// <param name="file">Selected PFS File</param>
+    /// <param name="stream">New Destination Stream</param>
+    /// <param name="decompress">Decompress Flag</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     private static void CopyFile(
-        PFSReaderFile selected,
-        Stream output,
+        PFSReaderFile file,
+        Stream stream,
         bool decompress,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        long length = selected.Size;
+        long length = file.Size;
 
-        if (length < 0 || selected.CompressedSize < 0)
+        if (length < 0 || file.CompressedSize < 0)
         {
             throw new InvalidDataException("The selected file has an invalid size.");
         }
 
-        using IMemoryReader stored = selected.GetView();
+        using IMemoryReader stored = file.GetView();
         IMemoryReader content = stored;
 
-        if (decompress && selected.Size != selected.CompressedSize)
+        // If the file is compressed and decompression is requested, then read the PFSC header to determine the
+        // decompressed length and use a PFSC reader to decompress the content.
+        if (decompress && file.Size != file.CompressedSize)
         {
-            if (length < 0x30)
+            if (length < Constants.HEX_30)
             {
                 throw new InvalidDataException("The compressed file is too small to contain a PFSC header.");
             }
 
-            byte[] header = new byte[0x30];
+            byte[] header = new byte[Constants.HEX_30];
 
             stored.Read(0, header, 0, header.Length);
 
@@ -478,17 +537,18 @@ public static class PFSFileExporter
             content = new PFSCReader(stored);
         }
 
-        byte[] buffer = new byte[0x10000];
+        byte[] buffer = new byte[Constants.HEX_10000];
         long position = 0;
 
+        // Copy the content to the output stream in chunks, checking for cancellation.
         while (position < length)
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
 
             int count = (int)Math.Min(length - position, buffer.Length);
 
             content.Read(position, buffer, 0, count);
-            output.Write(buffer, 0, count);
+            stream.Write(buffer, 0, count);
 
             position += count;
         }

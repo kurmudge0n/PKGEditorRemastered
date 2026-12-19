@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Helpers;
 
@@ -33,7 +34,7 @@ public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
     {
         if (Blocks is not null)
         {
-            return new ChunkedMemoryReader(_reader, 0x10000, Blocks);
+            return new ChunkedMemoryReader(_reader, Constants.HEX_10000, Blocks);
         }
 
         return new MemoryAccessor(_reader, Offset);
@@ -46,7 +47,7 @@ public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
     /// <param name="decompress">Decompress</param>
     public void Save(string path, bool decompress = false)
     {
-        byte[] buf = new byte[0x10000];
+        byte[] buf = new byte[Constants.HEX_10000];
         using FileStream file = File.OpenWrite(path);
         long sz = Size;
 

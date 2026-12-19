@@ -55,5 +55,6 @@ public enum CONTENT_FLAGS : uint
     /// <summary>
     /// CUMULATIVE PATCH
     /// </summary>
-    CumulativePatch = 0x60000000,
+    CumulativePatch = 0x60000000
+
 }

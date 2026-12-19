@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 
@@ -95,7 +96,7 @@ public class MetaEntryModel
     /// Gets whether the entry is encrypted.
     /// </summary>
     /// <value>Whether the encryption flag is set.</value>
-    public bool Encrypted => (Flags1 & 0x80000000) != 0;
+    public bool Encrypted => (Flags1 & Constants.HEX_80000000) != 0;
 
     #endregion Properties
 

@@ -49,9 +49,24 @@ public static class Constants
     public const string FILE_PFS_IMAGE_DAT = "pfs_image.dat";
 
     /// <summary>
+    /// The default 32-character PKG code key consisting entirely of zeroes.
+    /// </summary>
+    public const string DEFAULT_CODE_KEY = "00000000000000000000000000000000";
+
+    /// <summary>
+    /// The hexadecimal value 0x2.
+    /// </summary>
+    public const int HEX_2 = 0x2;
+
+    /// <summary>
     /// The hexadecimal value 0x4.
     /// </summary>
     public const int HEX_4 = 0x4;
+
+    /// <summary>
+    /// The hexadecimal value 0x8.
+    /// </summary>
+    public const int HEX_8 = 0x8;
 
     /// <summary>
     /// The hexadecimal value 0x10.
@@ -59,9 +74,54 @@ public static class Constants
     public const int HEX_10 = 0x10;
 
     /// <summary>
+    /// The hexadecimal value 0x18.
+    /// </summary>
+    public const int HEX_18 = 0x18;
+
+    /// <summary>
+    /// The hexadecimal value 0x30.
+    /// </summary>
+    public const int HEX_30 = 0x30;
+
+    /// <summary>
+    /// The hexadecimal value 0x400.
+    /// </summary>
+    public const int HEX_400 = 0x400;
+
+    /// <summary>
     /// The hexadecimal value 0x1000.
     /// </summary>
     public const int HEX_1000 = 0x1000;
+
+    /// <summary>
+    /// The hexadecimal value 0x10000.
+    /// </summary>
+    public const int HEX_10000 = 0x10000;
+
+    /// <summary>
+    /// The unsigned hexadecimal value 0x80000000.
+    /// </summary>
+    public const uint HEX_80000000 = 0x80000000u;
+
+    /// <summary>
+    /// The PKG file magic string.
+    /// </summary>
+    public const string MAGIC_PKG = "\u007FCNT";
+
+    /// <summary>
+    /// The PFSC file magic number (Little-Endian).
+    /// </summary>
+    public const int MAGIC_PSFC_LE = 0x43534650;
+
+    /// <summary>
+    /// The PFSC file magic number (Big-Endian).
+    /// </summary>
+    public const int MAGIC_PSFC_BE = 0x50465343;
+
+    /// <summary>
+    /// The unsigned integer value zero.
+    /// </summary>
+    public const uint UINT32_ZERO = 0u;
 
     #endregion Constants
 

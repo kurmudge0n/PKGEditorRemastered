@@ -141,7 +141,7 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
 
         hdr.CNTMagic = s.ReadASCIINullTerminated(4);
 
-        if (hdr.CNTMagic != PKG.MAGIC)
+        if (hdr.CNTMagic != Constants.MAGIC_PKG)
         {
             throw new Exception("Invalid CNT header");
         }
@@ -170,7 +170,7 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
 
         hdr.entry_count_2 = UShort; /* same as entry_count */
 
-        s.Position = 0x18;
+        s.Position = Constants.HEX_18;
 
         hdr.entry_table_offset = UInt;
 
@@ -255,7 +255,7 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
         hdr.body_digest = ReadBytes(PKG.HASH_SIZE);
 
         // TODO: i think these fields are actually members of element of container array
-        s.Position = 0x400;
+        s.Position = Constants.HEX_400;
 
         hdr.unk_0x400 = UInt;
 

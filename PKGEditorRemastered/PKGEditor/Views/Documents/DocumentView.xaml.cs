@@ -1,5 +1,6 @@
 using PKGEditorRemastered.GP4;
 using PKGEditorRemastered.GP4.Helpers;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
@@ -724,7 +725,7 @@ public partial class DocumentView : ContentView
             using MemoryMappedFile pfsFile = MemoryMappedFile.CreateFromFile(_loadedPfsPath, FileMode.Open);
             using MemoryMappedViewAccessor accessor = pfsFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
 
-            PFSReader reader = accessor.ReadInt32(0) == PFSCReader.MAGIC
+            PFSReader reader = accessor.ReadInt32(0) == Constants.MAGIC_PSFC_LE
                 ? new PFSReader(new PFSCReader(accessor))
                 : new PFSReader(accessor);
 
@@ -1502,7 +1503,7 @@ public partial class DocumentView : ContentView
                     try
                     {
                         if (
-                            pkg.Header.PFS_image_size < 0x400
+                            pkg.Header.PFS_image_size < Constants.HEX_400
                             || pkg.Header.PFS_image_offset > (ulong)stream.Length
                             || pkg.Header.PFS_image_size > (ulong)stream.Length - pkg.Header.PFS_image_offset
                         )

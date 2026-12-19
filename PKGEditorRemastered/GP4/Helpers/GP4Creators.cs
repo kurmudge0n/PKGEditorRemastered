@@ -101,7 +101,7 @@ public static class GP4Creators
 
         progress?.Report((count, 0, "Counting package files..."));
 
-        passcode ??= "00000000000000000000000000000000";
+        passcode ??= Constants.DEFAULT_CODE_KEY;
 
         if (
             passcode.Length != 32

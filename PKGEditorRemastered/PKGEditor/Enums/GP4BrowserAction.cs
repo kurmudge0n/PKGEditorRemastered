@@ -1,8 +1,7 @@
 namespace PKGEditorRemastered.PKGEditor.Enums;
 
-// TODO: Rename to GP4_BROWSER_ACTION when the API can change.
 /// <summary>Action requested by the GP4 browser.</summary>
-public enum GP4BrowserAction
+public enum GP4_BROWSER_ACTION
 {
     /// <summary>Add files to the current directory.</summary>
     AddFiles,
@@ -24,4 +23,5 @@ public enum GP4BrowserAction
 
     /// <summary>Delete the current non-root directory.</summary>
     DeleteDirectory
+
 }

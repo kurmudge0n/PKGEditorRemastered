@@ -146,11 +146,6 @@ public class PKG
     public const int HASH_SIZE = 0x20;
 
     /// <summary>
-    /// MAGIC
-    /// </summary>
-    public const string MAGIC = "\u007FCNT";
-
-    /// <summary>
     /// PKG ENTRY NAME PARAM SFO
     /// </summary>
     public readonly string PKG_ENTRY_NAME_PARAM_SFO = ENTRY_ID.ParamSFO.GetDescription();
@@ -208,7 +203,7 @@ public class PKG
     /// <summary>
     /// PKG PLAYGO PFS CHUNK SIZE
     /// </summary>
-    public const int PKG_PLAYGO_PFS_CHUNK_SIZE = 0x10000;
+    public const int PKG_PLAYGO_PFS_CHUNK_SIZE = Constants.HEX_10000;
 
     /// <summary>
     /// PKG SHAREPARAM FILE VERSION MAJOR
@@ -223,7 +218,7 @@ public class PKG
     /// <summary>
     /// PKG CONTENT ID SIZE
     /// </summary>
-    public const int PKG_CONTENT_ID_SIZE = 0x30;
+    public const int PKG_CONTENT_ID_SIZE = Constants.HEX_30;
 
     /// <summary>
     /// PKG HEADER SIZE
@@ -398,7 +393,7 @@ public class PKG
 
             _ = hash.TransformBlock(ms.ReadBytes(64), 0, 64, null, 0);
 
-            ms.Position = 0x400;
+            ms.Position = Constants.HEX_400;
 
             _ = hash.TransformFinalBlock(ms.ReadBytes(128), 0, 128);
 
@@ -426,7 +421,7 @@ public class PKG
     ///   - content_type
     ///   - pfs_image_digest (if there is a pfs image)
     ///   - all header values from 0x0 to 0x40
-    ///   - all header values from 0x400 to 0x480
+    ///   - all header values from <see cref="Constants.HEX_400"/> to 0x480
     /// </summary>
     public Dictionary<GENERAL_DIGEST, byte[]> CalcGeneralDigests()
     {

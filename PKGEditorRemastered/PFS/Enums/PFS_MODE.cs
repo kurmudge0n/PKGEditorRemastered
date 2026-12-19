@@ -21,7 +21,7 @@ public enum PFS_MODE : ushort
     /// <summary>
     /// Is64 Bit
     /// </summary>
-    Is64Bit = 0x2,
+    Is64Bit = Constants.HEX_2,
 
     /// <summary>
     /// Encrypted
@@ -31,5 +31,6 @@ public enum PFS_MODE : ushort
     /// <summary>
     /// Unknown Flag Always Set
     /// </summary>
-    UnknownFlagAlwaysSet = 0x8,
+    UnknownFlagAlwaysSet = Constants.HEX_8
+
 }

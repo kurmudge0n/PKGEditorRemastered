@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Builders;
 using PKGEditorRemastered.PFS.Enums;
@@ -6,29 +7,45 @@ using PKGEditorRemastered.PFS.Models;
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Flat Path Table
+/// Represents a flat path table that maps path hashes to node identifiers.
 /// </summary>
-/// <remarks>
-/// Maps file-name hashes to inode numbers for lookup by the Orbis OS.
-/// </remarks>
-/// <param name="hashMap">Path Hash To Inode Number Map</param>
+/// <remarks>The table is serialized as pairs of 32-bit hash and identifier values.</remarks>
+/// <param name="hashMap">The mapping of path hashes to node identifiers.</param>
 public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
 {
+
+    #region Fields
+
+    /// <summary>
+    /// Stores the mapping of hash values to identifiers.
+    /// </summary>
+    private readonly SortedDictionary<uint, uint> _hashMap = hashMap;
+
+    #endregion Fields
+
+    #region Properties
+
+    /// <summary>
+    /// The size of the hash map in bytes.
+    /// </summary>
+    public int Size => _hashMap.Count * 8;
+
+    #endregion Properties
 
     #region Public Methods
 
     /// <summary>
-    /// Has Collision
+    /// Determines whether multiple PFS nodes produce the same hash.
     /// </summary>
-    /// <param name="nodes">Nodes</param>
-    /// <returns>Boolean Result</returns>
+    /// <param name="nodes">PFS Nodes</param>
+    /// <returns>true if a hash is duplicated; otherwise, false.</returns>
     public static bool HasCollision(List<PFSNode> nodes)
     {
         HashSet<uint> hashSet = [];
 
-        foreach (PFSNode n in nodes)
+        foreach (PFSNode node in nodes)
         {
-            uint hash = HashFunction(n.FullPath());
+            uint hash = HashFunction(node.FullPath());
 
             if (hashSet.Contains(hash))
             {
@@ -42,37 +59,40 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     }
 
     /// <summary>
-    /// Create
+    /// Creates a flat path table from the specified PFS nodes.
     /// </summary>
-    /// <param name="nodes">Nodes</param>
-    /// <returns>Flat Path Table And Optional Collision Resolver</returns>
+    /// <remarks>
+    /// Returns a collision resolver when multiple nodes have the same hash.
+    /// </remarks>
+    /// <param name="nodes">PFS Nodes</param>
+    /// <returns>A tuple containing the flat path table and an optional collision resolver.</returns>
     public static Tuple<FlatPathTable, CollisionResolver?> Create(List<PFSNode> nodes)
     {
         SortedDictionary<uint, uint> hashMap = [];
         Dictionary<uint, List<PFSNode>> nodeMap = [];
         bool collision = false;
 
-        foreach (PFSNode n in nodes)
+        foreach (PFSNode node in nodes)
         {
-            uint hash = HashFunction(n.FullPath());
+            uint hash = HashFunction(node.FullPath());
 
             if (hashMap.ContainsKey(hash))
             {
-                hashMap[hash] = 0x80000000;
+                hashMap[hash] = Constants.HEX_80000000;
 
-                nodeMap[hash].Add(n);
+                nodeMap[hash].Add(node);
 
                 collision = true;
             }
             else
             {
-                hashMap[hash] = n.Inode.Number | (
-                    n is PFSDirectory
+                hashMap[hash] = node.Inode.Number | (
+                    node is PFSDirectory
                         ? 0x20000000u
-                        : 0u
+                        : Constants.UINT32_ZERO
                 );
 
-                nodeMap[hash] = [n];
+                nodeMap[hash] = [node];
             }
         }
 
@@ -82,20 +102,23 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
         }
 
         uint offset = 0;
-        List<List<PFSDirectoryEntryModel>> colEnts = [];
+        List<List<PFSDirectoryEntryModel>> directoryEntries = [];
 
-        foreach (KeyValuePair<uint, uint> kv in hashMap.Where(kv => kv.Value == 0x80000000).ToList())
+        foreach (
+            KeyValuePair<uint, uint> nodeHash in hashMap.Where(kv =>
+                kv.Value == Constants.HEX_80000000
+            ).ToList()
+        )
         {
-            hashMap[kv.Key] = 0x80000000 | offset;
+            hashMap[nodeHash.Key] = Constants.HEX_80000000 | offset;
 
-            List<PFSDirectoryEntryModel> entList = [];
+            List<PFSDirectoryEntryModel> dirEntries = [];
 
-            colEnts.Add(entList);
+            directoryEntries.Add(dirEntries);
 
-            foreach (PFSNode node in nodeMap[kv.Key])
+            foreach (PFSNode node in nodeMap[nodeHash.Key])
             {
-                PFSDirectoryEntryModel d = new()
-                {
+                PFSDirectoryEntryModel dirEntry = new() {
                     InodeNumber = node.Inode.Number,
 
                     Type = node is PFSDirectory
@@ -105,50 +128,30 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
                     Name = node.FullPath(),
                 };
 
-                entList.Add(d);
+                dirEntries.Add(dirEntry);
 
-                offset += (uint)d.EntSize;
+                offset += (uint)dirEntry.EntSize;
             }
 
-            offset += 0x18;
+            offset += Constants.HEX_18;
         }
 
-        return new Tuple<FlatPathTable, CollisionResolver?>(new FlatPathTable(hashMap), new CollisionResolver(colEnts));
+        return new Tuple<FlatPathTable, CollisionResolver?>(
+            new FlatPathTable(hashMap),
+            new CollisionResolver(directoryEntries)
+        );
     }
 
-    #endregion Public Methods
-
-    #region Fields
-
     /// <summary>
-    /// Hash Map
+    /// Writes the hash map entries to the specified stream as little-endian 32-bit key and value pairs.
     /// </summary>
-    private readonly SortedDictionary<uint, uint> _hashMap = hashMap;
-
-    #endregion Fields
-
-    #region Properties
-
-    /// <summary>
-    /// Gets the serialized path table size.
-    /// </summary>
-    /// <value>The size in bytes.</value>
-    public int Size => _hashMap.Count * 8;
-
-    #endregion Properties
-
-    #region Public Methods
-
-    /// <summary>
-    /// Write this file to the stream.
-    /// </summary>
-    /// <param name="s"></param>
-    public void WriteToStream(Stream s)
+    /// <param name="stream">Stream</param>
+    public void WriteToStream(Stream stream)
     {
         foreach (uint hash in _hashMap.Keys)
         {
-            s.WriteUInt32LE(hash);
-            s.WriteUInt32LE(_hashMap[hash]);
+            stream.WriteUInt32LE(hash);
+            stream.WriteUInt32LE(_hashMap[hash]);
         }
     }
 
@@ -157,10 +160,13 @@ public class FlatPathTable(SortedDictionary<uint, uint> hashMap)
     #region Private Methods
 
     /// <summary>
-    /// Hashes the given name for the table.
+    /// Calculates a case-insensitive 32-bit hash for a name.
     /// </summary>
-    /// <param name="name"></param>
-    /// <returns></returns>
+    /// <remarks>
+    /// Characters are converted to uppercase before the hash is calculated.
+    /// </remarks>
+    /// <param name="name">Name to Hash</param>
+    /// <returns>The calculated 32-bit hash.</returns>
     private static uint HashFunction(string name)
     {
         uint hash = 0;

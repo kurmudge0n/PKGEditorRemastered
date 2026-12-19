@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.Helpers.Randomness;
 
 /// <summary>
@@ -37,7 +39,7 @@ public class MersenneTwister
     /// <summary>
     /// Masks the most significant bit of a 32-bit unsigned integer.
     /// </summary>
-    private const uint UPPER_MASK = 0x80000000;
+    private const uint UPPER_MASK = Constants.HEX_80000000;
 
     /// <summary>
     /// Specifies the mask that clears the most significant bit of a 32-bit unsigned integer.
@@ -279,7 +281,7 @@ public class MersenneTwister
     private static uint Mask(int val)
     {
         // The Mask method generates a bitmask with the specified number of low-order bits set to 1.
-        return ~((~0u) << val);
+        return ~((~Constants.UINT32_ZERO) << val);
     }
 
     /// <summary>

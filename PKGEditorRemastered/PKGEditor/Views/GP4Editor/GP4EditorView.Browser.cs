@@ -88,25 +88,25 @@ public partial class GP4EditorView
         {
             switch (e.Action)
             {
-                case GP4BrowserAction.AddFiles:
+                case GP4_BROWSER_ACTION.AddFiles:
                     await AddFilesAsync(project, directory, version);
                     break;
-                case GP4BrowserAction.ImportDirectory:
+                case GP4_BROWSER_ACTION.ImportDirectory:
                     await ImportDirectoryAsync(project, directory, version);
                     break;
-                case GP4BrowserAction.NewFolder:
+                case GP4_BROWSER_ACTION.NewFolder:
                     await CreateDirectoryAsync(project, directory, version);
                     break;
-                case GP4BrowserAction.RenameDirectory:
+                case GP4_BROWSER_ACTION.RenameDirectory:
                     await RenameDirectoryAsync(project, directory, version);
                     break;
-                case GP4BrowserAction.DeleteDirectory:
+                case GP4_BROWSER_ACTION.DeleteDirectory:
                     await DeleteDirectoryAsync(project, directory, version);
                     break;
-                case GP4BrowserAction.EditPaths:
+                case GP4_BROWSER_ACTION.EditPaths:
                     await EditPathsAsync(project, directory, version, e.Selection);
                     break;
-                case GP4BrowserAction.Delete:
+                case GP4_BROWSER_ACTION.Delete:
                     DeleteBrowserItems(project, e.Selection);
                     break;
             }
