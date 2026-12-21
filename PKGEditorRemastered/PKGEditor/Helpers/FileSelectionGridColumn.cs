@@ -5,7 +5,7 @@ using WinUI.TableView;
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
 /// <summary>
-/// Toggles File Selection Consistently When A Data Cell Is Clicked
+/// Toggles File Selection Consistently When a Data Cell Is Clicked
 /// </summary>
 public sealed class FileSelectionGridColumn : SelectableTextGridColumn
 {
@@ -13,7 +13,7 @@ public sealed class FileSelectionGridColumn : SelectableTextGridColumn
     #region Public Methods
 
     /// <summary>
-    /// Creates A Full-Cell Pointer Target Without Changing Native Column Layout
+    /// Creates a Full-Cell Pointer Target Without Changing Native Column Layout
     /// </summary>
     /// <param name="cell">Native Grid Cell</param>
     /// <param name="dataItem">File Entry</param>
@@ -38,7 +38,7 @@ public sealed class FileSelectionGridColumn : SelectableTextGridColumn
     #region Private Methods
 
     /// <summary>
-    /// Toggles A Row Before The Grid Starts Its Drag-Selection Gesture
+    /// Toggles a Row Before the Grid Starts Its Drag-Selection Gesture
     /// </summary>
     /// <param name="sender">Cell Pointer Target</param>
     /// <param name="e">Pointer Event</param>

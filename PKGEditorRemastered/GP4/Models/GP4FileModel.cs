@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// Represents a file in the GP4 project.
+/// Represents a File in the GP4 Project
 /// </summary>
 [XmlType(TypeName = "Gp4File")]
 public class GP4FileModel
@@ -12,19 +12,22 @@ public class GP4FileModel
     #region Properties
 
     /// <summary>
-    /// The target path of the file in the GP4 project.
+    /// The Target Path of the File in the GP4 Project
     /// </summary>
     [XmlAttribute("targ_path")]
     public required string TargetPath;
 
     /// <summary>
-    /// The original path of the file, if specified. This is optional and may be null.
+    /// The Original Path of the File, If Specified
     /// </summary>
+    /// <remarks>
+    /// This is optional and may be null.
+    /// </remarks>
     [XmlAttribute("orig_path")]
     public string? OriginalPath;
 
     /// <summary>
-    /// Gets the source path of the file.
+    /// Gets the Source Path of the File
     /// </summary>
     /// <remarks>
     /// If OriginalPath is specified, it returns that; otherwise, it returns the TargetPath with platform-native
@@ -37,7 +40,7 @@ public class GP4FileModel
     }
 
     /// <summary>
-    /// Gets the file name from the TargetPath.
+    /// Gets the File Name From the TargetPath
     /// </summary>
     public string FileName
     {
@@ -45,7 +48,7 @@ public class GP4FileModel
     }
 
     /// <summary>
-    /// Gets the directory name from the TargetPath.
+    /// Gets the Directory Name From the TargetPath
     /// </summary>
     public string DirName
     {

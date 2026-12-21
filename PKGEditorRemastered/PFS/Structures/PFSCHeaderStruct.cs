@@ -1,10 +1,10 @@
 using PKGEditorRemastered.Helpers;
 using System.Runtime.InteropServices;
 
-namespace PKGEditorRemastered.PFS.Helpers;
+namespace PKGEditorRemastered.PFS.Structures;
 
 /// <summary>
-/// Represents the fixed-size PlayStation file system container header structure.
+/// Represents the Fixed-Size PlayStation File System Container Header Structure
 /// </summary>
 /// <remarks>Uses sequential layout with 4-byte packing and a total size of 48 bytes.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 4, Size = Constants.HEX_30)]
@@ -14,42 +14,42 @@ internal struct PFSCHeaderStruct
     #region Fields
 
     /// <summary>
-    /// PFS container magic number.
+    /// PFS Container Magic Number
     /// </summary>
     public int Magic;
 
     /// <summary>
-    /// Unknown header value at offset 0x4.
+    /// Unknown Header Value at Offset 0x4
     /// </summary>
     public int Unknown4;
 
     /// <summary>
-    /// Unknown header value at offset 0x8.
+    /// Unknown Header Value at Offset 0x8
     /// </summary>
     public int Unknown8;
 
     /// <summary>
-    /// The block size.
+    /// The Block Size
     /// </summary>
     public int BlockSize;
 
     /// <summary>
-    /// The second block size value.
+    /// The Second Block Size Value
     /// </summary>
     public long BlockSize2;
 
     /// <summary>
-    /// The offset of the block table.
+    /// The Offset of the Block Table
     /// </summary>
     public long BlockOffsets;
 
     /// <summary>
-    /// The zero-based index of the first block in the block table that contains the data section.
+    /// The Zero-Based Index of the First Block in the Block Table That Contains the Data Section
     /// </summary>
     public ulong DataStart;
 
     /// <summary>
-    /// The length of the data section.
+    /// The Length of the Data Section
     /// </summary>
     public long DataLength;
 

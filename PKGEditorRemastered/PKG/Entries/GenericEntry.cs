@@ -3,7 +3,7 @@ using PKGEditorRemastered.PKG.Enums;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// Generic entry, for when all you need is a bunch o' bytes
+/// Generic Entry, for When All You Need Is a Bunch O' Bytes
 /// </summary>
 public class GenericEntry(ENTRY_ID id, string? name = null) : Entry
 {

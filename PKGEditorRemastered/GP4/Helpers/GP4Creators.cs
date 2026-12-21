@@ -16,7 +16,7 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.GP4.Helpers;
 
 /// <summary>
-/// Contains functionality to create a GP4 from a PKG.
+/// Contains Functionality to Create a GP4 From a PKG
 /// </summary>
 public static class GP4Creators
 {
@@ -24,7 +24,7 @@ public static class GP4Creators
     #region Properties
 
     /// <summary>
-    /// Gets or sets the generated entry identifiers.
+    /// Gets or Sets the Generated Entry Identifiers
     /// </summary>
     /// <value>The entry identifiers generated for the PKG.</value>
     public static ENTRY_ID[] GeneratedEntries { get; set; } =
@@ -40,7 +40,7 @@ public static class GP4Creators
         ENTRY_ID.PSReservedDAT,
         ENTRY_ID.PlayGoChunkDAT,
         ENTRY_ID.PlayGoChunkSHA,
-        ENTRY_ID.PlayGoManifestXML,
+        ENTRY_ID.PlayGoManifestXML
     ];
 
     #endregion Properties
@@ -48,7 +48,7 @@ public static class GP4Creators
     #region Public Methods
 
     /// <summary>
-    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// Creates a GP4 Project in the Given Output Directory From the Given PKG
     /// </summary>
     /// <param name="outputDir">Output Dir</param>
     /// <param name="pkgFile">PKG File</param>
@@ -63,7 +63,7 @@ public static class GP4Creators
     }
 
     /// <summary>
-    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// Creates a GP4 Project in the Given Output Directory From the Given PKG
     /// </summary>
     /// <param name="outputDir">Output Dir</param>
     /// <param name="pkgFile">PKG File</param>
@@ -73,6 +73,7 @@ public static class GP4Creators
     /// <param name="EKPFSKey">Optional EKPFS Key</param>
     /// <param name="dataKey">Optional XTS Data Key</param>
     /// <param name="tweakKey">Optional XTS Tweak Key</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     public static void CreateProjectFromPKG(
         string outputDir,
         MemoryMappedFile pkgFile,
@@ -81,9 +82,11 @@ public static class GP4Creators
         string? projectPath = null,
         byte[]? ekpfsKey = null,
         byte[]? dataKey = null,
-        byte[]? tweakKey = null
+        byte[]? tweakKey = null,
+        CancellationToken cancellationToken = default
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         int count = 0;
 
         _ = Directory.CreateDirectory(outputDir);
@@ -126,7 +129,7 @@ public static class GP4Creators
         if (ekpfs is null && dataKey is null)
         {
             ekpfs = pkg.CheckPasscode(passcode)
-                ? Crypto.ComputeKeys(pkg.Header.content_id, passcode, 1)
+                ? Utilities.ComputeKeys(pkg.Header.ContentID, passcode, 1)
                 : pkg.GetEKPFS();
         }
 
@@ -142,18 +145,18 @@ public static class GP4Creators
             ?? throw new InvalidDataException($"The outer PFS image does not contain {Constants.FILE_PFS_IMAGE_DAT}.");
 
         PFSReader inner = new(new PFSCReader(innerFile.GetView()));
-        PFSReaderDir rootDirectory = inner.GetURoot();
+        PFSReaderDirectory rootDirectory = inner.GetURoot();
 
         total += rootDirectory.GetAllFiles().Count();
 
-        progress?.Report((count, total, "Extracting package files..."));
+        progress?.Report((count, total, $"Ready to process {total} file(s)"));
 
         // Initialize project parameters
-        GP4Project project = GP4Project.Create(ContentTypeToVolumeType(pkg.Header.content_type));
+        GP4Project project = GP4Project.Create(ContentTypeToVolumeType(pkg.Header.ContentType));
 
         project.Volume.Package.Passcode = passcode;
 
-        project.Volume.Package.ContentID = pkg.Header.content_id;
+        project.Volume.Package.ContentID = pkg.Header.ContentID;
 
         project.Volume.Package.ApplicationType = project.Volume.Type == VOLUME_TYPE.PKGPS4App
             ? "full"
@@ -163,7 +166,7 @@ public static class GP4Creators
             ? "digital50"
             : null;
 
-        if (pkg.Header.content_type == CONTENT_TYPE.AC || pkg.Header.content_type == CONTENT_TYPE.AL)
+        if (pkg.Header.ContentType == CONTENT_TYPE.AC || pkg.Header.ContentType == CONTENT_TYPE.AL)
         {
             LicenseDat license = pkg.LicenseDat
                 ?? throw new InvalidDataException("The package license could not be read.");
@@ -186,6 +189,8 @@ public static class GP4Creators
 
         foreach (MetaEntryModel meta in pkg.Metas.Metas)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             // Skip entries that are auto-generated or that we don't know the filenames for
             if (GeneratedEntries.Contains(meta.ID))
             {
@@ -225,6 +230,8 @@ public static class GP4Creators
             );
 
             // Save to the filesystem
+            progress?.Report((count, total, $"Processing file {count + 1} of {total}: {entryName}"));
+
             using MemoryMappedViewStream s = pkgFile.CreateViewStream(
                 meta.DataOffset,
                 meta.DataSize,
@@ -233,15 +240,23 @@ public static class GP4Creators
 
             using FileStream entryFile = File.Create(filename);
 
-            s.CopyTo(entryFile);
+            CopyTo(s, entryFile, cancellationToken);
 
             count++;
 
-            progress?.Report((count, total, $"Extracted {entryName}"));
+            progress?.Report((count, total, $"Processed file {count} of {total}: {entryName}"));
         }
 
         // Fixup the param.sfo
-        using (FileStream f = File.Open(Path.Combine(outputDir, $"{Constants.DIRECTORY_SCE_SYS}/param.sfo"), FileMode.Open))
+        using (
+            FileStream f = File.Open(
+                Path.Combine(
+                    outputDir,
+                    $"{Constants.DIRECTORY_SCE_SYS}/param.sfo"
+                ),
+                FileMode.Open
+            )
+        )
         {
             ParamSFO sfo = ParamSFO.FromStream(f);
 
@@ -288,19 +303,20 @@ public static class GP4Creators
         #region Extract PFS Files
 
         // Convert PFS image timestamp from UNIX time and save it in the project
-        project.Volume.Timestamp = new DateTime(1970, 1, 1).AddSeconds(inner.Header.InodeBlockSignature.Time1_sec);
+        project.Volume.Timestamp = new DateTime(1970, 1, 1).AddSeconds(inner.Header.InodeBlockSignature.Time1Seconds);
 
         progress?.Report((count, total, "Extracting PFS files..."));
 
         DirectoryModel? currentDir = null;
         Queue<DirectoryModel?> projectDirs = new();
-        Queue<PFSReaderDir> pfsDirs = new();
+        Queue<PFSReaderDirectory> pfsDirs = new();
 
         pfsDirs.Enqueue(rootDirectory);
         projectDirs.Enqueue(currentDir);
 
         while (pfsDirs.Count > 0)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             currentDir = projectDirs.Dequeue();
 
             if (currentDir is not null)
@@ -310,7 +326,7 @@ public static class GP4Creators
 
             foreach (PFSReaderNode node in pfsDirs.Dequeue().Children)
             {
-                if (node is PFSReaderDir directory)
+                if (node is PFSReaderDirectory directory)
                 {
                     pfsDirs.Enqueue(directory);
                     projectDirs.Enqueue(project.AddDirectory(currentDir, directory.Name));
@@ -318,7 +334,7 @@ public static class GP4Creators
                 else if (node is PFSReaderFile file)
                 {
                     // Remove "/uroot/"
-                    string path = file.FullName[7..];
+                    string path = file.FullPath[7..];
 
                     project.Files.Files.Add(
                         new GP4FileModel()
@@ -328,11 +344,12 @@ public static class GP4Creators
                         }
                     );
 
-                    file.Save(Path.Combine(outputDir, path));
+                    progress?.Report((count, total, $"Processing file {count + 1} of {total}: {path}"));
+                    file.Save(Path.Combine(outputDir, path), cancellationToken: cancellationToken);
 
                     count++;
 
-                    progress?.Report((count, total, $"Extracted {path}"));
+                    progress?.Report((count, total, $"Processed file {count} of {total}: {path}"));
                 }
             }
         }
@@ -340,6 +357,8 @@ public static class GP4Creators
         #endregion Extract PFS Files
 
         // Last step: save the project file
+        cancellationToken.ThrowIfCancellationRequested();
+
         using (FileStream f = File.Create(projectPath ?? Path.Combine(outputDir, "Project.gp4")))
         {
             GP4Project.WriteTo(project, f);
@@ -347,7 +366,7 @@ public static class GP4Creators
     }
 
     /// <summary>
-    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// Creates a GP4 Project in the Given Output Directory From the Given PKG
     /// </summary>
     /// <param name="outputDir">Directory in which to save the project and files</param>
     /// <param name="pkgFilename">Path to the PKG file</param>
@@ -362,7 +381,7 @@ public static class GP4Creators
     }
 
     /// <summary>
-    /// Creates a GP4 project in the given output directory from the given PKG.
+    /// Creates a GP4 Project in the Given Output Directory From the Given PKG
     /// </summary>
     /// <param name="outputDir">Output Dir</param>
     /// <param name="pkgFilename">PKG Filename</param>
@@ -385,13 +404,13 @@ public static class GP4Creators
     #region Private Methods
 
     /// <summary>
-    /// Converts a CONTENT_TYPE to a VOLUME_TYPE.
+    /// Converts a CONTENT_TYPE to a VOLUME_TYPE
     /// </summary>
-    /// <param name="t">T</param>
+    /// <param name="type">Content Type</param>
     /// <returns>Volume Type Result</returns>
-    private static VOLUME_TYPE ContentTypeToVolumeType(CONTENT_TYPE t)
+    private static VOLUME_TYPE ContentTypeToVolumeType(CONTENT_TYPE type)
     {
-        return t switch
+        return type switch
         {
             CONTENT_TYPE.GD => VOLUME_TYPE.PKGPS4App,
             CONTENT_TYPE.DP => VOLUME_TYPE.PKGPS4Patch,
@@ -399,6 +418,26 @@ public static class GP4Creators
             CONTENT_TYPE.AL => VOLUME_TYPE.PKGPS4ACNoData,
             _ => 0,
         };
+    }
+
+    /// <summary>
+    /// Copies a Stream in Chunks While Honoring Cancellation
+    /// </summary>
+    /// <param name="source">Source Stream</param>
+    /// <param name="destination">Destination Stream</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    private static void CopyTo(Stream source, Stream destination, CancellationToken cancellationToken)
+    {
+        byte[] buffer = new byte[Constants.HEX_10000];
+        int bytesRead;
+
+        while (
+            (bytesRead = source.Read(buffer, 0, buffer.Length)) > 0
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            destination.Write(buffer, 0, bytesRead);
+        }
     }
 
     #endregion Private Methods

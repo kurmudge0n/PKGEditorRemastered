@@ -16,18 +16,18 @@
                         ToolTipProperties.Text="{Binding Text, Source={x:Reference PathLabel}, x:DataType=Label}" />
                 </Border>
                 <HorizontalStackLayout Grid.Column="1" Spacing="6">
-                    <Button x:Name="ExportButton" Text="Export Selected Files..." Padding="12,4,12,4" 
-                        Clicked="OnExportClicked" IsEnabled="False" ToolTipProperties.Text="Export selected files, decompressing them when needed." />
-                    <Button x:Name="ExportRawButton" Text="Export Stored Bytes..." Padding="12,4,12,4" 
-                        Clicked="OnExportRawClicked" IsEnabled="False" ToolTipProperties.Text="Export selected file bytes without decompressing them." />
+                    <Button x:Name="ExtractButton" Text="Extract Selected Files..." Padding="12,4,12,4" 
+                        Clicked="OnExtractClicked" IsEnabled="False" ToolTipProperties.Text="Extract selected files, decompressing them when needed." />
+                    <Button x:Name="ExtractRawButton" Text="Extract Stored Bytes..." Padding="12,4,12,4" 
+                        Clicked="OnExtractRawClicked" IsEnabled="False" ToolTipProperties.Text="Extract selected file bytes without decompressing them." />
                 </HorizontalStackLayout>
             </Grid>
             <Grid Grid.Row="2" ColumnDefinitions="2*,4*" ColumnSpacing="8">
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
                     <HorizontalStackLayout Spacing="8">
                         <Label Text="Directories" FontAttributes="Bold" VerticalOptions="Center" />
-                        <Button x:Name="ExportDirectoryButton" Text="Export Directory..." Padding="12,4,12,4"
-                            Clicked="OnExportDirectoryClicked" IsEnabled="False" ToolTipProperties.Text="Export the selected directory and its descendants." />
+                        <Button x:Name="ExtractDirectoryButton" Text="Extract Directory..." Padding="12,4,12,4"
+                            Clicked="OnExtractDirectoryClicked" IsEnabled="False" ToolTipProperties.Text="Extract the selected directory and its descendants." />
                     </HorizontalStackLayout>
                     <Border Grid.Row="1" Stroke="{AppThemeBinding Light=#8A9BAD, Dark=#74879B}" StrokeThickness="1" Padding="0" Margin="0,4,0,0">
                         <local:DirectoryTreeView x:Name="DirectoriesList" SelectionChanged="OnDirectorySelected" />

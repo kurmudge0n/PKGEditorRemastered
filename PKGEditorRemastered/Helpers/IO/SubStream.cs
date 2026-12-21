@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides a read-only view over a bounded range of a stream.
+/// Provides a Read-Only View Over a Bounded Range of a Stream
 /// </summary>
 /// <remarks>The stream supports reading and seeking but does not support writing.</remarks>
 /// <param name="stream">Source Stream</param>
@@ -65,12 +65,12 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     }
 
     /// <summary>
-    /// Window Length In Bytes
+    /// Window Length in Bytes
     /// </summary>
     public override long Length { get; } = length;
 
     /// <summary>
-    /// Current Position Within The Window
+    /// Current Position Within the Window
     /// </summary>
     public override long Position
     {
@@ -83,7 +83,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     #region Public Methods
 
     /// <summary>
-    /// Reads the requested number of bytes, limited to the end of the window.
+    /// Reads the Requested Number of Bytes, Limited to the End of the Window
     /// </summary>
     /// <param name="buffer">Read Byte Buffer Array</param>
     /// <param name="offset">Zero-Based Byte Offset</param>
@@ -116,7 +116,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     }
 
     /// <summary>
-    /// Sets the position within the window, clamped to its bounds.
+    /// Sets the Position Within the Window, Clamped to Its Bounds
     /// </summary>
     /// <param name="offset">Byte Offset</param>
     /// <param name="origin">Seek Origin</param>
@@ -157,7 +157,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     #region Not Supported
 
     /// <summary>
-    /// Flushes the stream.
+    /// Flushes the Stream
     /// </summary>
     /// <exception cref="NotSupportedException">Flushing is not supported.</exception>
     public override void Flush()
@@ -166,7 +166,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     }
 
     /// <summary>
-    /// Sets the length of the current stream.
+    /// Sets the Length of the Current Stream
     /// </summary>
     /// <param name="value">Stream Length In Bytes</param>
     /// <exception cref="NotSupportedException">Changing the length is not supported.</exception>
@@ -176,7 +176,7 @@ public partial class SubStream(Stream stream, long offset, long length) : Stream
     }
 
     /// <summary>
-    /// Writes a sequence of bytes to the current stream.
+    /// Writes a Sequence of Bytes to the Current Stream
     /// </summary>
     /// <param name="buffer">Write Byte Buffer Array</param>
     /// <param name="offset">Zero-Based Byte Offset</param>

@@ -5,7 +5,7 @@ using System.Reflection;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Displays A Header Hierarchy With Copyable Key-Value Leaves
+/// Displays a Header Hierarchy with Copyable Key-Value Leaves
 /// </summary>
 public sealed partial class HeaderTreeView : View
 {
@@ -13,7 +13,7 @@ public sealed partial class HeaderTreeView : View
     #region Fields
 
     /// <summary>
-    /// Detached Header To Display
+    /// Detached Header to Display
     /// </summary>
     private object? _header;
 
@@ -22,7 +22,7 @@ public sealed partial class HeaderTreeView : View
     #region Public Methods
 
     /// <summary>
-    /// Replaces The Header Without Combining Package And Filesystem Fields
+    /// Replaces the Header Without Combining Package and Filesystem Fields
     /// </summary>
     /// <param name="header">Header Or Null To Clear</param>
     public void SetHeader(object? header)
@@ -37,7 +37,7 @@ public sealed partial class HeaderTreeView : View
     #region Protected Methods
 
     /// <summary>
-    /// Populates The Native Tree After Handler Creation
+    /// Populates the Native Tree After Handler Creation
     /// </summary>
     protected override void OnHandlerChanged()
     {
@@ -50,7 +50,7 @@ public sealed partial class HeaderTreeView : View
     #region Private Methods
 
     /// <summary>
-    /// Builds The Requested Header's Top-Level Fields
+    /// Builds the Requested Header's Top-Level Fields
     /// </summary>
     private void Populate()
     {
@@ -73,7 +73,7 @@ public sealed partial class HeaderTreeView : View
     }
 
     /// <summary>
-    /// Preserves Nested Objects And Arrays As Expandable Branches
+    /// Preserves Nested Objects and Arrays as Expandable Branches
     /// </summary>
     /// <param name="name">Field Name Or Array Index</param>
     /// <param name="value">Field Value</param>
@@ -116,7 +116,7 @@ public sealed partial class HeaderTreeView : View
     }
 
     /// <summary>
-    /// Creates A Read-Only Copyable Key-Value Leaf
+    /// Creates a Read-Only Copyable Key-Value Leaf
     /// </summary>
     /// <param name="name">Field Name</param>
     /// <param name="value">Field Value</param>

@@ -6,7 +6,7 @@ using DataTemplate = Microsoft.UI.Xaml.DataTemplate;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Hosts The Native Expandable Header Tree
+/// Hosts the Native Expandable Header Tree
 /// </summary>
 public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView>
 {
@@ -14,7 +14,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     #region Constructors
 
     /// <summary>
-    /// Creates The Header Tree Handler
+    /// Creates the Header Tree Handler
     /// </summary>
     public HeaderTreeViewHandler() : base(ViewMapper)
     {
@@ -25,7 +25,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     #region Protected Methods
 
     /// <summary>
-    /// Creates A Header Tree With Selectable Key-Value Nodes
+    /// Creates a Header Tree with Selectable Key-Value Nodes
     /// </summary>
     /// <returns>Native Header Tree</returns>
     protected override TreeView CreatePlatformView()
@@ -43,7 +43,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     }
 
     /// <summary>
-    /// Applies The Browser Palette And Watches System Theme Changes
+    /// Applies the Browser Palette and Watches System Theme Changes
     /// </summary>
     /// <param name="platformView">Native Tree</param>
     protected override void ConnectHandler(TreeView platformView)
@@ -60,7 +60,7 @@ public sealed class HeaderTreeViewHandler : ViewHandler<HeaderTreeView, TreeView
     }
 
     /// <summary>
-    /// Removes The Theme Event Subscription
+    /// Removes the Theme Event Subscription
     /// </summary>
     /// <param name="platformView">Native Tree</param>
     protected override void DisconnectHandler(TreeView platformView)

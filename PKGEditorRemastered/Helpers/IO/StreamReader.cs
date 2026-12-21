@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Reads exactly the requested number of bytes from a stream at positions relative to a starting offset.
+/// Reads Exactly the Requested Number of Bytes From a Stream at Positions Relative to a Starting Offset
 /// </summary>
 /// <param name="stream">Source Stream</param>
 /// <param name="offset">Zero-Based Starting Offset</param>
@@ -12,17 +12,17 @@ public partial class StreamReader(Stream stream, long offset = 0, bool takeOwner
     #region Fields
 
     /// <summary>
-    /// Indicates whether the reader owns the stream.
+    /// Indicates Whether the Reader Owns the Stream
     /// </summary>
     private readonly bool _ownsStream = takeOwnership;
 
     /// <summary>
-    /// Starting offset in the stream.
+    /// Starting Offset in the Stream
     /// </summary>
     private readonly long _startOffset = offset;
 
     /// <summary>
-    /// Source stream.
+    /// Source Stream
     /// </summary>
     private readonly Stream _stream = stream;
 
@@ -31,7 +31,7 @@ public partial class StreamReader(Stream stream, long offset = 0, bool takeOwner
     #region Public Methods
 
     /// <summary>
-    /// Reads exactly the requested number of bytes at a position relative to the starting offset.
+    /// Reads Exactly the Requested Number of Bytes at a Position Relative to the Starting Offset
     /// </summary>
     /// <param name="pos">Relative Source Position</param>
     /// <param name="buf">Destination Buffer</param>

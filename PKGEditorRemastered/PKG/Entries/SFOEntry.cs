@@ -4,7 +4,7 @@ using PKGEditorRemastered.PKG.Helpers;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// param.sfo file entry
+/// param.sfo File Entry
 /// </summary>
 public class SFOEntry(SFO.ParamSFO paramSfo) : Entry
 {
@@ -12,7 +12,7 @@ public class SFOEntry(SFO.ParamSFO paramSfo) : Entry
     #region Fields
 
     /// <summary>
-    /// Parameter SFO data.
+    /// Parameter SFO Data
     /// </summary>
     public readonly SFO.ParamSFO ParamSFO = paramSfo;
 
@@ -21,19 +21,19 @@ public class SFOEntry(SFO.ParamSFO paramSfo) : Entry
     #region Properties
 
     /// <summary>
-    /// Gets the entry identifier.
+    /// Gets the Entry Identifier
     /// </summary>
     /// <value>The parameter SFO entry identifier.</value>
     public override ENTRY_ID ID => ENTRY_ID.ParamSFO;
 
     /// <summary>
-    /// Gets the entry name.
+    /// Gets the Entry Name
     /// </summary>
     /// <value>The parameter SFO file name.</value>
     public override string Name => ENTRY_ID.ParamSFO.GetDescription();
 
     /// <summary>
-    /// Gets the serialized entry length.
+    /// Gets the Serialized Entry Length
     /// </summary>
     /// <value>The length in bytes.</value>
     public override uint Length => (uint)ParamSFO.FileSize;

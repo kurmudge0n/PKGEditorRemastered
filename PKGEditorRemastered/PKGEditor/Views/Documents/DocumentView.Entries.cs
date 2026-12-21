@@ -1,6 +1,7 @@
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 using PKGData = PKGEditorRemastered.PKG.PKG;
@@ -8,30 +9,40 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// Package Entry Preview And Raw Or Decrypted Extraction
+/// Package Entry Preview and Raw or Decrypted Extraction
 /// </summary>
 public partial class DocumentView
 {
 
     #region Fields
 
-    /// <summary>Prepared Rows Waiting To Be Displayed</summary>
+    /// <summary>
+    /// Prepared Rows Waiting to Be Displayed
+    /// </summary>
     private List<object>? _preparedEntries;
 
-    /// <summary>Whether Entry Preparation Or Publication Is Active</summary>
+    /// <summary>
+    /// Whether Entry Preparation or Publication Is Active
+    /// </summary>
     private bool _entriesPreparing;
 
-    /// <summary>Whether The Current Package Entries Have Been Published</summary>
+    /// <summary>
+    /// Whether the Current Package Entries Have Been Published
+    /// </summary>
     private bool _entriesDisplayed;
 
-    /// <summary>Identifies The Current Document Summary</summary>
+    /// <summary>
+    /// Identifies the Current Document Summary
+    /// </summary>
     private int _entriesGeneration;
 
     #endregion Fields
 
     #region Internal Methods
 
-    /// <summary>Resumes Deferred Displays When This Document Becomes Active</summary>
+    /// <summary>
+    /// Resumes Deferred Displays When This Document Becomes Active
+    /// </summary>
     internal void OnDocumentActivated()
     {
         if (PKGEntriesPanel.IsVisible)
@@ -49,7 +60,9 @@ public partial class DocumentView
 
     #region Private Methods
 
-    /// <summary>Clears Rows And Invalidates Work For The Previous Summary</summary>
+    /// <summary>
+    /// Clears Rows and Invalidates Work for the Previous Summary
+    /// </summary>
     private void ResetEntries()
     {
         _entriesGeneration++;
@@ -67,7 +80,9 @@ public partial class DocumentView
         EntriesActivityIndicator.IsRunning = false;
     }
 
-    /// <summary>Prepares And Displays The Current Package Entries After The Empty Panel Renders</summary>
+    /// <summary>
+    /// Prepares and Displays the Current Package Entries After the Empty Panel Renders
+    /// </summary>
     private async void EnsureEntriesDisplayed()
     {
         if (_entriesPreparing || _entriesDisplayed || _loadedPkg is not PKGData pkg)
@@ -184,7 +199,9 @@ public partial class DocumentView
         }
     }
 
-    /// <summary>Builds Entry Rows Without Accessing UI Controls</summary>
+    /// <summary>
+    /// Builds Entry Rows Without Accessing UI Controls
+    /// </summary>
     /// <param name="pkg">Package</param>
     /// <param name="progress">Completed Entry Reporter</param>
     /// <returns>Prepared Rows</returns>
@@ -213,7 +230,9 @@ public partial class DocumentView
         return rows;
     }
 
-    /// <summary>Waits Until WinUI Begins A Frame Or The Document Is Unloaded</summary>
+    /// <summary>
+    /// Waits Until WinUI Begins a Frame or the Document Is Unloaded
+    /// </summary>
     /// <returns>Whether A Frame Was Raised</returns>
     private async Task<bool> WaitForDocumentFrameAsync()
     {
@@ -224,9 +243,15 @@ public partial class DocumentView
 
         TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        void OnRendering(object? sender, object args) => _ = completion.TrySetResult(true);
+        void OnRendering(object? sender, object args)
+        {
+            _ = completion.TrySetResult(true);
+        }
 
-        void OnUnloaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => _ = completion.TrySetResult(false);
+        void OnUnloaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+        {
+            _ = completion.TrySetResult(false);
+        }
 
         Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnRendering;
 
@@ -245,7 +270,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Enables Actions For The Selected Package Entry
+    /// Enables Actions for the Selected Package Entry
     /// </summary>
     /// <param name="sender">Entries Grid</param>
     /// <param name="e">Selection Event</param>
@@ -261,7 +286,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Displays The Embedded Parameter SFO In Its Read-Only Grid
+    /// Displays the Embedded Parameter SFO in Its Read-Only Grid
     /// </summary>
     /// <param name="sender">Preview Button</param>
     /// <param name="e">Click Event</param>
@@ -271,7 +296,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Exports The Selected Entry In Its Stored Form
+    /// Exports the Selected Entry in Its Stored Form
     /// </summary>
     /// <param name="sender">Export Button</param>
     /// <param name="e">Click Event</param>
@@ -281,7 +306,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Decrypts And Exports The Selected Entry
+    /// Decrypts and Exports the Selected Entry
     /// </summary>
     /// <param name="sender">Decrypt Button</param>
     /// <param name="e">Click Event</param>
@@ -291,7 +316,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Chooses An Entry Destination And Exports Without Blocking The UI
+    /// Chooses an Entry Destination and Exports Without Blocking the UI
     /// </summary>
     /// <param name="decrypt">Whether To Decrypt Stored Entry Bytes</param>
     private async Task ExportEntryAsync(bool decrypt)
@@ -356,19 +381,17 @@ public partial class DocumentView
                 : row.ID;
 
             string extension = Path.GetExtension(name);
-            Windows.Storage.Pickers.FileSavePicker picker = new() { SuggestedFileName = name };
+            string pattern = string.IsNullOrEmpty(extension) ? "*.bin" : "*" + extension;
 
-            picker.FileTypeChoices.Add("Entry files", [string.IsNullOrEmpty(extension) ? ".bin" : extension]);
+            string destination = await NativePathPicker.PickSaveFileAsync(
+                WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+                LastUsedPathPreference.GetFolder(LastUsedPathKeys.PKG_ENTRY_EXPORT),
+                name,
+                "Entry files",
+                pattern
+            ) ?? throw new OperationCanceledException();
 
-            WinRT.Interop.InitializeWithWindow.Initialize(
-                picker,
-                WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow)
-            );
-
-            Windows.Storage.StorageFile selected = await picker.PickSaveFileAsync()
-                ?? throw new OperationCanceledException();
-
-            string destination = selected.Path;
+            LastUsedPathPreference.Remember(LastUsedPathKeys.PKG_ENTRY_EXPORT, destination);
 
             if (string.Equals(Path.GetFullPath(destination), Path.GetFullPath(_selectedFilePath),
                 StringComparison.OrdinalIgnoreCase))
@@ -383,7 +406,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Writes An Entry Through A Temporary File To Preserve Existing Outputs On Failure
+    /// Writes an Entry Through a Temporary File to Preserve Existing Outputs on Failure
     /// </summary>
     /// <param name="pkg">Package</param>
     /// <param name="entry">Entry Metadata</param>
@@ -434,7 +457,7 @@ public partial class DocumentView
 
                     byte[] decoded = entry.KeyIndex == 3
                         ? Entry.Decrypt(bytes, pkg, entry)
-                        : Entry.Decrypt(bytes, pkg.Header.content_id,
+                        : Entry.Decrypt(bytes, pkg.Header.ContentID,
                             passcode ?? throw new InvalidOperationException("A passcode is required."), entry);
 
                     output.Write(decoded, 0, checked((int)entry.DataSize));

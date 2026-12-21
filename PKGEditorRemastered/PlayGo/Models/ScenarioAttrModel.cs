@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 
 namespace PKGEditorRemastered.PlayGo.Models;
@@ -47,9 +48,9 @@ public class ScenarioAttrModel
 
         s.Position += 0x13;
 
-        s.WriteUInt16LE(InitialChunkCount);
-        s.WriteUInt16LE(ChunkCount);
-        s.WriteUInt32LE(ChunksOffset);
-        s.WriteUInt32LE(LabelOffset);
+        s.WriteUnsignedInt(InitialChunkCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        s.WriteUnsignedInt(ChunkCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        s.WriteUnsignedInt(ChunksOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        s.WriteUnsignedInt(LabelOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
     }
 }

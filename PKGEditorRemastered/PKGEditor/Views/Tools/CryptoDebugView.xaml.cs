@@ -2,32 +2,43 @@ using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using System.IO.MemoryMappedFiles;
 using System.Reflection;
 using System.Text;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Tools;
 
-/// <summary>Interactive standalone PFS key derivation and first-block XTS debugger.</summary>
+/// <summary>
+/// Interactive Standalone PFS Key Derivation and First-Block XTS Debugger
+/// </summary>
 public partial class CryptoDebugView : ContentView
 {
 
     #region Fields
 
-    /// <summary>Current source file.</summary>
+    /// <summary>
+    /// Current Source File
+    /// </summary>
     private string? _path;
 
-    /// <summary>Whether an image operation is running.</summary>
+    /// <summary>
+    /// Whether an Image Operation Is Running
+    /// </summary>
     private bool _busy;
 
-    /// <summary>Prevents initialization events from reading uninitialized controls.</summary>
+    /// <summary>
+    /// Prevents Initialization Events From Reading Uninitialized Controls
+    /// </summary>
     private readonly bool _initialized;
 
     #endregion Fields
 
     #region Constructors
 
-    /// <summary>Creates an initially empty crypto debugger.</summary>
+    /// <summary>
+    /// Creates an Initially Empty Crypto Debugger
+    /// </summary>
     public CryptoDebugView()
     {
         InitializeComponent();
@@ -39,14 +50,18 @@ public partial class CryptoDebugView : ContentView
 
     #region Properties
 
-    /// <summary>Whether an image operation is in progress.</summary>
+    /// <summary>
+    /// Whether an Image Operation Is in Progress
+    /// </summary>
     public bool IsBusy => _busy;
 
     #endregion Properties
 
     #region Events
 
-    /// <summary>Raised when the operation state changes.</summary>
+    /// <summary>
+    /// Raised When the Operation State Changes
+    /// </summary>
     public event EventHandler? BusyChanged;
 
     #endregion Events
@@ -54,7 +69,7 @@ public partial class CryptoDebugView : ContentView
     #region Private Methods
 
     /// <summary>
-    /// Returns To The Main Workspace When No Operation Is Running
+    /// Returns to the Main Workspace When No Operation Is Running
     /// </summary>
     /// <param name="sender">Close Button</param>
     /// <param name="e">Click Event</param>
@@ -81,7 +96,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Opens a standalone PFS image and displays its header and raw first block.</summary>
+    /// <summary>
+    /// Opens a Standalone PFS Image and Displays Its Header and Raw First Block
+    /// </summary>
     /// <param name="sender">Open Button</param>
     /// <param name="e">Click Event</param>
     private async void OnOpenPFSClicked(object? sender, EventArgs e)
@@ -95,16 +112,29 @@ public partial class CryptoDebugView : ContentView
 
         try
         {
-            FileResult? file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Open a PFS image" });
+            if (Window?.Handler?.PlatformView is not Microsoft.UI.Xaml.Window nativeWindow)
+            {
+                throw new InvalidOperationException("The application window is not available.");
+            }
+
+            List<string> files = await PackagePartsPicker.PickFilesAsync(
+                WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+                "All files\0*.*\0\0",
+                "Open a PFS image",
+                LastUsedPathKeys.CRYPTO_INPUT,
+                false
+            );
+
+            string? file = files.FirstOrDefault();
 
             if (file is null)
             {
                 return;
             }
 
-            (PFSHeaderModel header, string preview) = await Task.Run(() => ReadPreview(file.FullPath, null, null, 0, 0));
+            (PFSHeaderModel header, string preview) = await Task.Run(() => ReadPreview(file, null, null, 0, 0));
 
-            _path = file.FullPath;
+            _path = file;
 
             FileLabel.Text = _path;
 
@@ -128,7 +158,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Derives tweak and data keys whenever complete valid inputs are supplied.</summary>
+    /// <summary>
+    /// Derives Tweak and Data Keys Whenever Complete Valid Inputs Are Supplied
+    /// </summary>
     /// <param name="sender">Changed Entry</param>
     /// <param name="e">Text Change</param>
     private void OnDerivationInputChanged(object? sender, TextChangedEventArgs e)
@@ -154,7 +186,7 @@ public partial class CryptoDebugView : ContentView
                 return;
             }
 
-            byte[] keys = Crypto.PFSGenCryptoKey(ekpfs, seed, index);
+            byte[] keys = Utilities.GeneratePFSCryptoKey(ekpfs, seed, index);
 
             TweakKeyEntry.Text = Convert.ToHexString(keys.AsSpan(0, 16));
 
@@ -168,7 +200,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Marks the sector preview as requiring reload.</summary>
+    /// <summary>
+    /// Marks the Sector Preview as Requiring Reload
+    /// </summary>
     /// <param name="sender">Changed Entry</param>
     /// <param name="e">Text Change</param>
     private void OnXTSInputChanged(object? sender, TextChangedEventArgs e)
@@ -183,7 +217,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Reloads the first PFS block using the supplied XTS parameters.</summary>
+    /// <summary>
+    /// Reloads the First PFS Block Using the Supplied XTS Parameters
+    /// </summary>
     /// <param name="sender">Reload Button</param>
     /// <param name="e">Click Event</param>
     private async void OnReloadClicked(object? sender, EventArgs e)
@@ -240,7 +276,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Reads a validated header and first PFS block without retaining file handles.</summary>
+    /// <summary>
+    /// Reads a Validated Header and First PFS Block Without Retaining File Handles
+    /// </summary>
     /// <param name="path">PFS Path</param>
     /// <param name="data">Optional Data Key</param>
     /// <param name="tweak">Optional Tweak Key</param>
@@ -319,7 +357,9 @@ public partial class CryptoDebugView : ContentView
         return (header, text.ToString());
     }
 
-    /// <summary>Formats the public PFS header fields for inspection.</summary>
+    /// <summary>
+    /// Formats the Public PFS Header Fields for Inspection
+    /// </summary>
     /// <param name="header">PFS Header</param>
     /// <returns>Formatted Header</returns>
     private static string FormatHeader(PFSHeaderModel header)
@@ -331,7 +371,9 @@ public partial class CryptoDebugView : ContentView
         return text.ToString();
     }
 
-    /// <summary>Formats nested header fields and array entries.</summary>
+    /// <summary>
+    /// Formats Nested Header Fields and Array Entries
+    /// </summary>
     /// <param name="text">Output Builder</param>
     /// <param name="value">Object To Format</param>
     /// <param name="indent">Indentation</param>
@@ -383,7 +425,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Enables native text selection, copying, and scrolling for a read-only preview.</summary>
+    /// <summary>
+    /// Enables Native Text Selection, Copying, and Scrolling for a Read-Only Preview
+    /// </summary>
     /// <param name="sender">Preview Editor</param>
     /// <param name="e">Event Arguments</param>
     private void OnPreviewHandlerChanged(object? sender, EventArgs e)
@@ -408,7 +452,9 @@ public partial class CryptoDebugView : ContentView
         }
     }
 
-    /// <summary>Resets both previews after their updated text is laid out.</summary>
+    /// <summary>
+    /// Resets Both Previews After Their Updated Text Is Laid Out
+    /// </summary>
     private async Task ResetPreviewScrollAsync()
     {
         await Task.Yield();
@@ -418,7 +464,9 @@ public partial class CryptoDebugView : ContentView
         ResetPreviewScroll(HeaderPreview);
     }
 
-    /// <summary>Scrolls a native preview to its first line without moving the page.</summary>
+    /// <summary>
+    /// Scrolls a Native Preview to Its First Line Without Moving the Page
+    /// </summary>
     /// <param name="preview">Preview Editor</param>
     private static void ResetPreviewScroll(Editor preview)
     {
@@ -459,7 +507,9 @@ public partial class CryptoDebugView : ContentView
         throw new InvalidOperationException("The preview scroll control is not available.");
     }
 
-    /// <summary>Updates the UI and notifies the host about operation state.</summary>
+    /// <summary>
+    /// Updates the UI and Notifies the Host About Operation State
+    /// </summary>
     /// <param name="busy">Busy State</param>
     private void SetBusy(bool busy)
     {
@@ -499,7 +549,9 @@ public partial class CryptoDebugView : ContentView
         BusyChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Displays an error in the containing page.</summary>
+    /// <summary>
+    /// Displays an Error in the Containing Page
+    /// </summary>
     /// <param name="title">Error Title</param>
     /// <param name="message">Error Message</param>
     /// <returns>Dialog Task</returns>

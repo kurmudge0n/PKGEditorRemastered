@@ -3,7 +3,7 @@ using PKGEditorRemastered.Helpers.Structures;
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides methods for reading primitive values and byte arrays from a stream.
+/// Provides Methods for Reading Primitive Values and Byte Arrays From a Stream
 /// </summary>
 /// <param name="flipEndian">Reverse Multi-Byte Order Read Flag</param>
 /// <param name="stream">Stream</param>
@@ -13,7 +13,7 @@ public class ReaderBase(bool flipEndian, Stream stream)
     #region Fields
 
     /// <summary>
-    /// Stores the internal data buffer.
+    /// Stores the Internal Data Buffer
     /// </summary>
     private StorageStruct _buffer;
 
@@ -22,77 +22,70 @@ public class ReaderBase(bool flipEndian, Stream stream)
     #region Protected Properties
 
     /// <summary>
-    /// Gets the stream used by this reader.
+    /// The Stream Used by This Reader
     /// </summary>
     protected Stream SourceStream { get; } = stream;
 
     /// <summary>
-    /// Gets the next byte.
+    /// The Next Byte
     /// </summary>
-    protected byte Byte
+    protected byte NextByte
     {
         get => ReadEndian(1).U8;
     }
 
     /// <summary>
-    /// Gets the next signed byte.
+    /// The Next Signed Byte
     /// </summary>
-    /// <returns>Sbyte</returns>
-    protected sbyte SByte
+    protected sbyte NextSignedByte
     {
         get => ReadEndian(1).S8;
     }
 
     /// <summary>
-    /// Gets the next unsigned short.
+    /// The Next Unsigned Short
     /// </summary>
-    /// <returns>Ushort</returns>
-    protected ushort UShort
+    protected ushort NextUnsignedShort
     {
         get => ReadEndian(2).U16;
     }
 
     /// <summary>
-    /// Gets the next short.
+    /// The Next Short
     /// </summary>
-    /// <returns>Short</returns>
-    protected short Short
+    protected short NextShort
     {
         get => ReadEndian(2).S16;
     }
 
     /// <summary>
-    /// Gets the next unsigned int.
+    /// The Next Unsigned Int
     /// </summary>
-    /// <returns>Uint</returns>
-    protected uint UInt
+    protected uint NextUnsignedInt
     {
         get => ReadEndian(4).U32;
     }
 
     /// <summary>
-    /// Gets the next int.
+    /// The Next Int
     /// </summary>
-    /// <returns>Integer Result</returns>
-    protected int Int
+    protected int NextInt
     {
         get => ReadEndian(4).S32;
     }
 
     /// <summary>
-    /// Gets the next unsigned long.
+    /// The Next Unsigned Long
     /// </summary>
-    /// <returns>Ulong</returns>
-    protected ulong ULong
+    protected ulong NextUnsignedLong
     {
         get => ReadEndian(8).U64;
     }
 
     /// <summary>
-    /// Gets the next long.
+    /// The Next Long
     /// </summary>
-    /// <returns>Long Integer Result</returns>
-    protected long Long
+    protected long NextLong
     {
         get => ReadEndian(8).S64;
     }
@@ -102,17 +95,17 @@ public class ReaderBase(bool flipEndian, Stream stream)
     #region Protected Methods
 
     /// <summary>
-    /// Reads the specified number of bytes from the source stream.
+    /// Reads the Specified Number of Bytes From the Source Stream
     /// </summary>
-    /// <param name="count">Bytes to Read</param>
+    /// <param name="count">Byte Count</param>
     /// <returns>A byte array containing the bytes read from the source stream.</returns>
     protected byte[] ReadBytes(int count)
     {
-        byte[] ret = new byte[count];
+        byte[] retVal = new byte[count];
 
-        SourceStream.ReadExactly(ret);
+        SourceStream.ReadExactly(retVal);
 
-        return ret;
+        return retVal;
     }
 
     #endregion Protected Methods
@@ -120,16 +113,19 @@ public class ReaderBase(bool flipEndian, Stream stream)
     #region Private Methods
 
     /// <summary>
-    /// Reads bytes from the stream into the storage buffer in the configured byte order.
+    /// Reads Bytes From the Stream Into the Storage Buffer in the Configured Byte Order
     /// </summary>
-    /// <remarks>The byte order is reversed when endianness requires flipping.</remarks>
-    /// <param name="count">Bytes to Read</param>
+    /// <remarks>
+    /// Note: The byte order is reversed when endianness requires flipping.
+    /// </remarks>
+    /// <param name="count">Byte Count</param>
     /// <returns>A reference to the storage buffer containing the read bytes.</returns>
     private ref StorageStruct ReadEndian(int count)
     {
         // Unsafe context is used to allow pointer manipulation for efficient byte reading.
         unsafe
         {
+            // If the flipEndian flag is set, read bytes in reverse order; otherwise, read them in normal order.
             if (flipEndian)
             {
                 for (int i = count - 1; i >= 0; i--)

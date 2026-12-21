@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 
 namespace PKGEditorRemastered.PlayGo.Models;
@@ -50,18 +51,18 @@ public struct ChunkAttrModel
     /// <summary>
     /// Write To
     /// </summary>
-    /// <param name="s">S</param>
-    public readonly void WriteTo(Stream s)
+    /// <param name="stream">S</param>
+    public readonly void WriteTo(Stream stream)
     {
-        s.WriteByte(Flag);
-        s.WriteByte(ImageDiscLayerNumber);
-        s.WriteByte(RequiredLocus);
+        stream.WriteByte(Flag);
+        stream.WriteByte(ImageDiscLayerNumber);
+        stream.WriteByte(RequiredLocus);
 
-        s.Position += 0xB;
+        stream.Position += 0xB;
 
-        s.WriteUInt16LE(MChunkCount);
-        s.WriteUInt64LE(LanguageMask);
-        s.WriteUInt32LE(MChunksOffset);
-        s.WriteUInt32LE(LabelOffset);
+        stream.WriteUnsignedInt(MChunkCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(LanguageMask, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(MChunksOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(LabelOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
     }
 }

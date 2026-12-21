@@ -14,7 +14,7 @@ internal static class PKGArtworkHelper
     #region Constants
 
     /// <summary>
-    /// Maximum PNG Size In Bytes
+    /// Maximum PNG Size in Bytes
     /// </summary>
     private const int MAX_ICON_BYTES = 4 * 1024 * 1024;
 
@@ -33,7 +33,7 @@ internal static class PKGArtworkHelper
     #region Public Methods
 
     /// <summary>
-    /// Read The Package Icon
+    /// Read the Package Icon
     /// </summary>
     /// <param name="pkg">Package Metadata</param>
     /// <param name="stream">Package Stream</param>
@@ -83,7 +83,7 @@ internal static class PKGArtworkHelper
     #region Private Methods
 
     /// <summary>
-    /// Validate PNG Signature And Dimensions
+    /// Validate PNG Signature and Dimensions
     /// </summary>
     /// <param name="image">PNG Data</param>
     /// <returns>Whether The Image Meets The Limits</returns>

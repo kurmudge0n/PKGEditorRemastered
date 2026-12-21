@@ -6,11 +6,12 @@ using PKGEditorRemastered.PFS.Builders;
 using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
+using PKGEditorRemastered.PKGEditor.Helpers;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// Validated And Atomic Project Build Commands
+/// Validated and Atomic Project Build Commands
 /// </summary>
 public partial class DocumentView
 {
@@ -18,7 +19,7 @@ public partial class DocumentView
     #region Private Methods
 
     /// <summary>
-    /// Applies Drafts And Validates A Project Before Building Its Image
+    /// Applies Drafts and Validates a Project Before Building Its Image
     /// </summary>
     /// <param name="pfs">Whether To Build A PFS Image Instead Of A Package</param>
     private async Task BuildProjectAsync(bool pfs)
@@ -28,7 +29,7 @@ public partial class DocumentView
             return;
         }
 
-        IProgress<string> progress = new Progress<string>(message => ProgressLabel.Text = message);
+        LastUsedPathPreference.RememberGP4OutputPath(OutputPathEntry.Text);
 
         await RunOperationAsync(pfs ? "Building PFS image" : "Building package", async () =>
         {
@@ -85,24 +86,42 @@ public partial class DocumentView
                 throw new OperationCanceledException();
             }
 
-            await Task.Run(() => WriteProjectImage(project, directory, output, pfs, progress));
-        });
+            await using OperationProgressDialog dialog = new(
+                _owner.CurrentDialogPage,
+                pfs ? "Building PFS image" : "Building package"
+            );
+            IProgress<string> progress = new Progress<string>(message => dialog.Report(message));
+            IProgress<(int Completed, int Total, string Message)> fileProgress =
+                new Progress<(int Completed, int Total, string Message)>(report =>
+                    dialog.Report(report.Message, report.Total == 0 ? null : (double)report.Completed / report.Total)
+                );
+
+            await Task.Run(
+                () => WriteProjectImage(project, directory, output, pfs, progress, fileProgress, dialog.Token),
+                dialog.Token
+            );
+
+            LastUsedPathPreference.RememberGP4OutputPath(OutputPathEntry.Text);
+        }, showInlineProgress: false);
     }
 
     /// <summary>
-    /// Builds Through A Temporary File So Failed Builds Preserve Existing Outputs
+    /// Builds Through a Temporary File So Failed Builds Preserve Existing Outputs
     /// </summary>
     /// <param name="project">Validated Project</param>
     /// <param name="directory">Source Base Directory</param>
     /// <param name="output">Destination Path</param>
     /// <param name="pfs">Whether To Build PFS</param>
     /// <param name="progress">Build Messages</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     private static void WriteProjectImage(
         GP4Project project,
         string directory,
         string output,
         bool pfs,
-        IProgress<string> progress
+        IProgress<string> progress,
+        IProgress<(int Completed, int Total, string Message)> fileProgress,
+        CancellationToken cancellationToken
     )
     {
         string outputDirectory = Path.GetDirectoryName(output)
@@ -114,22 +133,29 @@ public partial class DocumentView
 
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
             PKGPropertiesModel properties = PKGPropertiesModel.FromGP4(project, directory);
 
             if (pfs)
             {
                 using FileStream stream = new(temporary, FileMode.CreateNew, FileAccess.Write);
 
-                new PFSBuilder(PFSPropertiesModel.MakeInnerPFSProps(properties), progress.Report)
-                    .WriteImage(stream);
+                new PFSBuilder(
+                    PFSPropertiesModel.MakeInnerPFSProps(properties),
+                    progress.Report,
+                    fileProgress,
+                    cancellationToken
+                ).WriteImage(stream, cancellationToken);
             }
             else
             {
-                _ = new PKGBuilder(properties).Write(temporary, progress.Report);
+                _ = new PKGBuilder(properties).Write(temporary, progress.Report, fileProgress, cancellationToken);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             File.Move(temporary, output, true);
             progress.Report($"Saved to {output}");
+            fileProgress.Report((1, 1, "Build complete"));
         }
         finally
         {

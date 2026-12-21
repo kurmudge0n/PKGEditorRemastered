@@ -3,12 +3,12 @@ using System.IO.MemoryMappedFiles;
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides an <see cref="IMemoryAccessor"/> implementation backed by a <see cref="MemoryMappedViewAccessor"/>.
+/// Provides an <see cref="IMemoryAccessor"/> Implementation Backed by A <see cref="MemoryMappedViewAccessor"/>
 /// </summary>
-/// <param name="v">Memory Mapped View Accessor</param>
+/// <param name="accessor">Memory Mapped View Accessor</param>
 /// <param name="shouldDispose">Disposal Flag</param>
 public partial class MemoryMappedViewAccessorExtended(
-    MemoryMappedViewAccessor v,
+    MemoryMappedViewAccessor accessor,
     bool shouldDispose = false
 ) : IMemoryAccessor
 {
@@ -16,31 +16,31 @@ public partial class MemoryMappedViewAccessorExtended(
     #region Public Methods
 
     /// <inheritdoc/>
-    public void Read<T>(long pos, out T value) where T : struct
+    public void Read<T>(long position, out T value) where T : struct
     {
-        v.Read(pos, out value);
+        accessor.Read(position, out value);
     }
 
     /// <inheritdoc/>
     public void ReadArray<T>(
-        long pos,
+        long position,
         T[] value,
         int offset,
         int count
     ) where T : struct
     {
-        _ = v.ReadArray(pos, value, offset, count);
+        _ = accessor.ReadArray(position, value, offset, count);
     }
 
     /// <inheritdoc/>
     public void Read(
-        long pos,
-        byte[] buf,
+        long position,
+        byte[] buffer,
         int offset,
         int count
     )
     {
-        _ = v.ReadArray(pos, buf, offset, count);
+        _ = accessor.ReadArray(position, buffer, offset, count);
     }
 
     #endregion Public Methods
@@ -54,7 +54,7 @@ public partial class MemoryMappedViewAccessorExtended(
     {
         if (shouldDispose)
         {
-            v.Dispose();
+            accessor.Dispose();
         }
 
         GC.SuppressFinalize(this);

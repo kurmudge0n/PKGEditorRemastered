@@ -1,12 +1,13 @@
 using PKGEditorRemastered.GP4;
 using PKGEditorRemastered.GP4.Enums;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using PKGEditorRemastered.SFO;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// New Documents And Persistent GP4 Project Editing
+/// New Documents and Persistent GP4 Project Editing
 /// </summary>
 public partial class DocumentView
 {
@@ -23,7 +24,7 @@ public partial class DocumentView
     #region Public Methods
 
     /// <summary>
-    /// Initializes A New Empty Editable Document
+    /// Initializes a New Empty Editable Document
     /// </summary>
     /// <param name="project">Whether To Create A GP4 Project Instead Of SFO</param>
     public void InitializeNew(bool project)
@@ -31,6 +32,8 @@ public partial class DocumentView
         if (project)
         {
             _loadedGp4 = GP4Project.Create(VOLUME_TYPE.PKGPS4ACData);
+
+            OutputPathEntry.Text = LastUsedPathPreference.GetGP4OutputPath();
 
             ShowDocument(new FileSummaryModel("GP4 project", null, _loadedGp4));
 
@@ -49,7 +52,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Saves The Active Editable Document To Its Current Or A New Path
+    /// Saves the Active Editable Document to Its Current or a New Path
     /// </summary>
     /// <param name="saveAs">Whether To Choose Another Destination</param>
     public async Task SaveDocumentAsync(bool saveAs = false)
@@ -117,7 +120,7 @@ public partial class DocumentView
     #region Private Methods
 
     /// <summary>
-    /// Marks Project Edits As Unsaved
+    /// Marks Project Edits as Unsaved
     /// </summary>
     /// <param name="sender">Project Editor</param>
     /// <param name="e">Change Event</param>
@@ -130,7 +133,9 @@ public partial class DocumentView
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Updates The GP4 Directory And File Totals In The Document Status Area</summary>
+    /// <summary>
+    /// Updates the GP4 Directory and File Totals in the Document Status Area
+    /// </summary>
     private void UpdateGP4Counts()
     {
         GP4CountsLabel.IsVisible = _loadedGp4 is not null;
@@ -142,7 +147,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Saves A GP4 Project Atomically Without Truncating An Existing Project On Failure
+    /// Saves a GP4 Project Atomically Without Truncating an Existing Project on Failure
     /// </summary>
     /// <param name="project">Project Data</param>
     /// <param name="originalPath">Current Project Path</param>

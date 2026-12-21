@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// A file-table row in a detached browser snapshot.
+/// A File-Table Row in a Detached Browser Snapshot
 /// </summary>
 /// <param name="name">Entry name.</param>
 /// <param name="size">Size column, or empty for a directory.</param>
@@ -26,46 +26,46 @@ internal sealed class PFSBrowserEntryModel(
     #region Properties
 
     /// <summary>
-    /// Entry name.
+    /// Entry Name
     /// </summary>
     /// <value>The name displayed in the table.</value>
     public string Name { get; } = name;
 
     /// <summary>
-    /// Inode size in bytes.
+    /// Inode Size in Bytes
     /// </summary>
     /// <value>The formatted inode size, or empty for a directory.</value>
     public string Size { get; } = size;
 
     /// <summary>
-    /// Numeric size for column sorting.
+    /// Numeric Size for Column Sorting
     /// </summary>
     public long SizeBytes { get; } = sizeBytes;
 
     /// <summary>
-    /// Numeric compressed size for column sorting.
+    /// Numeric Compressed Size for Column Sorting
     /// </summary>
     public long CompressedSizeBytes { get; } = compressedSizeBytes;
 
     /// <summary>
-    /// Inode compressed size in bytes.
+    /// Inode Compressed Size in Bytes
     /// </summary>
     /// <value>The formatted inode compressed size, or empty for a directory.</value>
     public string CompressedSize { get; } = compressedSize;
 
     /// <summary>
-    /// Directory target, or null for a file.
+    /// Directory Target, or Null for a File
     /// </summary>
     /// <value>The destination directory, if this row represents one.</value>
     public PFSBrowserDirectoryModel? Directory { get; } = directory;
 
     /// <summary>
-    /// Whether The Entry Belongs To The Inner Image
+    /// Whether the Entry Belongs to the Inner Image
     /// </summary>
     public bool IsInnerImage { get; } = isInnerImage;
 
     /// <summary>
-    /// Path Relative To The Image Root
+    /// Path Relative to the Image Root
     /// </summary>
     public string RelativePath { get; } = relativePath;
 

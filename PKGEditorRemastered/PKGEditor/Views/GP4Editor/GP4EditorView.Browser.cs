@@ -1,11 +1,14 @@
 using PKGEditorRemastered.GP4;
 using PKGEditorRemastered.GP4.Models;
 using PKGEditorRemastered.PKGEditor.Enums;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
-/// <summary>Connects the GP4 project browser to the editor and validation.</summary>
+/// <summary>
+/// Connects the GP4 Project Browser to the Editor and Validation
+/// </summary>
 public partial class GP4EditorView
 {
     private void OnBrowserDirectoryChanging(object? sender, GP4BrowserDirectoryChangingEventArgs e)
@@ -158,10 +161,21 @@ public partial class GP4EditorView
         int version
     )
     {
-        IEnumerable<FileResult>? results = await FilePicker.Default.PickMultipleAsync();
-        if (results is not null && IsCurrent(project, directory, version))
+        if (Window?.Handler?.PlatformView is not Microsoft.UI.Xaml.Window nativeWindow)
         {
-            await ImportPathsAsync([.. results.Select(result => result.FullPath)]);
+            throw Error("The application window is not available.");
+        }
+
+        List<string> paths = await PackagePartsPicker.PickFilesAsync(
+            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+            "All files\0*.*\0\0",
+            "Select files",
+            LastUsedPathKeys.GP4_IMPORT_FILES
+        );
+
+        if (paths.Count > 0 && IsCurrent(project, directory, version))
+        {
+            await ImportPathsAsync(paths);
         }
     }
 
@@ -182,13 +196,16 @@ public partial class GP4EditorView
             throw Error("The application window is not available.");
         }
 
-        Windows.Storage.Pickers.FolderPicker picker = new();
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow));
-        Windows.Storage.StorageFolder? folder = await picker.PickSingleFolderAsync();
+        string? folder = await NativePathPicker.PickFolderAsync(
+            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+            LastUsedPathPreference.GetFolder(LastUsedPathKeys.GP4_IMPORT_FOLDER)
+        );
+
         if (folder is not null && IsCurrent(project, directory, version))
         {
-            await ImportPathsAsync([folder.Path]);
+            LastUsedPathPreference.Remember(LastUsedPathKeys.GP4_IMPORT_FOLDER, folder);
+
+            await ImportPathsAsync([folder]);
         }
 #else
         await Task.CompletedTask;

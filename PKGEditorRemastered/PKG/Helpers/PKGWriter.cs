@@ -20,10 +20,14 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
     /// <param name="pkg">PKG</param>
     /// <param name="contentId">Content ID</param>
     /// <param name="passcode">Passcode</param>
+    /// <param name="progress">Entry Progress Callback</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     public void WriteBody(
         PKG pkg,
         string contentId,
-        string passcode
+        string passcode,
+        IProgress<(int Completed, int Total, string Message)>? progress = null,
+        CancellationToken cancellationToken = default
     )
     {
         Stream s = SourceStream;
@@ -31,18 +35,25 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
         List<Entry> entries = pkg.Entries
             ?? throw new InvalidOperationException("The package entry list was not initialized.");
 
-        foreach (Entry entry in entries)
+        for (int index = 0; index < entries.Count; index++)
         {
+            Entry entry = entries[index];
+            string entryName = entry.Name ?? entry.ID.ToString();
+
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report((index, entries.Count, $"Writing package file {index + 1} of {entries.Count}: {entryName}"));
             s.Position = entry.Metadata.DataOffset;
 
             if (entry.Metadata.Encrypted)
             {
-                entry.WriteEncrypted(s, contentId, passcode);
+                entry.WriteEncrypted(s, contentId, passcode, cancellationToken);
             }
             else
             {
-                entry.Write(s);
+                entry.Write(s, cancellationToken);
             }
+
+            progress?.Report((index + 1, entries.Count, $"Wrote package file {index + 1} of {entries.Count}: {entryName}"));
         }
     }
 
@@ -60,116 +71,116 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
 
         s.Position = 0x04;
 
-        Write((uint)hdr.flags);
+        Write((uint)hdr.Flags);
 
         s.Position = 0x08;
 
-        Write(hdr.unk_0x08);
+        Write(hdr.Unk0x08);
 
         s.Position = 0x0C;
 
-        Write(hdr.unk_0x0C); /* 0xF */
+        Write(hdr.Unk0x0C); /* 0xF */
 
         s.Position = Constants.HEX_10;
 
-        Write(hdr.entry_count);
+        Write(hdr.EntryCount);
 
         s.Position = 0x14;
 
-        Write(hdr.sc_entry_count);
+        Write(hdr.SCEntryCount);
 
         s.Position = 0x16;
 
-        Write(hdr.entry_count_2); /* same as entry_count */
+        Write(hdr.EntryCount2); /* same as entry_count */
 
         s.Position = Constants.HEX_18;
 
-        Write(hdr.entry_table_offset);
+        Write(hdr.EntryTableOffset);
 
         s.Position = 0x1C;
 
-        Write(hdr.main_ent_data_size);
+        Write(hdr.MainEntDataSize);
 
         s.Position = 0x20;
 
-        Write(hdr.body_offset);
+        Write(hdr.BodyOffset);
 
         s.Position = 0x28;
 
-        Write(hdr.body_size);
+        Write(hdr.BodySize);
 
         s.Position = 0x40;
 
-        Write(Encoding.ASCII.GetBytes(hdr.content_id)); // Length = PKG_CONTENT_ID_SIZE
+        Write(Encoding.ASCII.GetBytes(hdr.ContentID)); // Length = PKG_CONTENT_ID_SIZE
 
         s.Position = 0x70;
 
-        Write((uint)hdr.drm_type);
+        Write((uint)hdr.DRMType);
 
         s.Position = 0x74;
 
-        Write((uint)hdr.content_type);
+        Write((uint)hdr.ContentType);
 
         s.Position = 0x78;
 
-        Write((uint)hdr.content_flags);
+        Write((uint)hdr.ContentFlags);
 
         s.Position = 0x7C;
 
-        Write(hdr.promote_size);
+        Write(hdr.PromoteSize);
 
         s.Position = 0x80;
 
-        Write(hdr.version_date);
+        Write(hdr.VersionDate);
 
         s.Position = 0x84;
 
-        Write(hdr.version_hash);
+        Write(hdr.VersionHash);
 
         s.Position = 0x88;
 
-        Write(hdr.unk_0x88); /* for delta patches only? */
+        Write(hdr.Unk0x88); /* for delta patches only? */
 
         s.Position = 0x8C;
 
-        Write(hdr.unk_0x8C); /* for delta patches only? */
+        Write(hdr.Unk0x8C); /* for delta patches only? */
 
         s.Position = 0x90;
 
-        Write(hdr.unk_0x90); /* for delta patches only? */
+        Write(hdr.Unk0x90); /* for delta patches only? */
 
         s.Position = 0x94;
 
-        Write(hdr.unk_0x94); /* for delta patches only? */
+        Write(hdr.Unk0x94); /* for delta patches only? */
 
         s.Position = 0x98;
 
-        Write((uint)hdr.iro_tag);
+        Write((uint)hdr.IROTag);
 
         s.Position = 0x9C;
 
-        Write(hdr.ekc_version); /* drm type version */
+        Write(hdr.EKCVersion); /* drm type version */
 
         s.Position = 0x100;
 
-        Write(hdr.sc_entries1_hash);
+        Write(hdr.SCEntries1Hash);
 
         s.Position = 0x120;
 
-        Write(hdr.sc_entries2_hash);
+        Write(hdr.SCEntries2Hash);
 
         s.Position = 0x140;
 
-        Write(hdr.digest_table_hash);
+        Write(hdr.DigestTableHash);
 
         s.Position = 0x160;
 
-        Write(hdr.body_digest);
+        Write(hdr.BodyDigest);
 
         // TODO: i think these fields are actually members of element of container array
         s.Position = Constants.HEX_400;
 
-        Write(hdr.unk_0x400);
+        Write(hdr.Unk0x400);
 
         s.Position = 0x404;
 
@@ -189,15 +200,15 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
 
         s.Position = 0x420;
 
-        Write(hdr.mount_image_offset);
+        Write(hdr.MountImageOffset);
 
         s.Position = 0x428;
 
-        Write(hdr.mount_image_size);
+        Write(hdr.MountImageSize);
 
         s.Position = 0x430;
 
-        Write(hdr.package_size);
+        Write(hdr.PackageSize);
 
         s.Position = 0x438;
 

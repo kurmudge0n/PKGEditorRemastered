@@ -6,7 +6,7 @@ using System.Text;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The table of names for entries that have filenames.
+/// The Table of Names for Entries That Have Filenames
 /// </summary>
 public class NameTableEntry : Entry
 {
@@ -14,14 +14,14 @@ public class NameTableEntry : Entry
     #region Constructors
 
     /// <summary>
-    /// Default constructor, intended for a new PKG
+    /// Default Constructor, Intended for a New PKG
     /// </summary>
     public NameTableEntry()
     {
     }
 
     /// <summary>
-    /// Constructor intended to be used when reading from a PKG
+    /// Constructor Intended to Be Used When Reading From a PKG
     /// </summary>
     public NameTableEntry(List<string> names)
     {
@@ -65,7 +65,7 @@ public class NameTableEntry : Entry
     #region Public Methods
 
     /// <summary>
-    /// Gets the offset of a name, adding it to the table if it's not here already.
+    /// Gets the Offset of a Name, Adding It to the Table If It's Not Here Already
     /// </summary>
     public uint GetOffset(string? name)
     {

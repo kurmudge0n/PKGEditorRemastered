@@ -5,8 +5,8 @@ using PKGEditorRemastered.PKGEditor.Models;
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
 /// <summary>
-/// Caller-owned GP4 browser. All methods and events run on the UI thread. Register
-/// <see cref="GP4BrowserViewHandler"/> for this view before using it.
+/// Caller-Owned GP4 Browser. All Methods and Events Run on the UI Thread. Register
+/// <see cref="GP4BrowserViewHandler"/> for This View Before Using It
 /// </summary>
 /// <remarks>
 /// SetRoots refreshes the directory tree; SetItems supplies only files directly in the current
@@ -34,48 +34,75 @@ public sealed class GP4BrowserView : View
 
     #region Properties
 
-    /// <summary>Selected directory, or null for Image0.</summary>
+    /// <summary>
+    /// Selected Directory, or Null for Image0
+    /// </summary>
     public DirectoryModel? CurrentDirectory { get; private set; }
 
-    /// <summary>Immediate files in the current directory.</summary>
+    /// <summary>
+    /// Immediate Files in the Current Directory
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> Items => _items.AsReadOnly();
 
-    /// <summary>Current list selection.</summary>
+    /// <summary>
+    /// Current List Selection
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> SelectedItems => _selection.AsReadOnly();
 
     #endregion Properties
 
     #region Events
 
-    /// <summary>Cancelable directory navigation, including the list selection clear.</summary>
+    /// <summary>
+    /// Cancelable Directory Navigation, Including the List Selection Clear
+    /// </summary>
     public event EventHandler<GP4BrowserDirectoryChangingEventArgs>? DirectoryChanging;
 
-    /// <summary>Cancelable direct list selection transition.</summary>
+    /// <summary>
+    /// Cancelable Direct List Selection Transition
+    /// </summary>
     public event EventHandler<GP4BrowserSelectionChangingEventArgs>? SelectionChanging;
 
-    /// <summary>Reports a completed directory transition.</summary>
+    /// <summary>
+    /// Reports a Completed Directory Transition
+    /// </summary>
     public event EventHandler<GP4BrowserDirectoryChangedEventArgs>? DirectoryChanged;
 
-    /// <summary>Reports a completed list selection transition.</summary>
+    /// <summary>
+    /// Reports a Completed List Selection Transition
+    /// </summary>
     public event EventHandler<GP4BrowserSelectionChangedEventArgs>? SelectionChanged;
 
-    /// <summary>Requests an action from the caller.</summary>
+    /// <summary>
+    /// Requests an Action From the Caller
+    /// </summary>
     public event EventHandler<GP4BrowserActionEventArgs>? ActionRequested;
 
-    /// <summary>Requests synchronous validation and application of a rename.</summary>
+    /// <summary>
+    /// Requests Synchronous Validation and Application of a Rename
+    /// </summary>
     public event EventHandler<GP4BrowserRenameEventArgs>? RenameRequested;
 
-    /// <summary>Each subscribed callback is awaited in order. Exceptions are reported in the control.</summary>
+    /// <summary>
+    /// Each Subscribed Callback Is Awaited in Order
+    /// </summary>
+    /// <remarks>
+    /// Exceptions are reported in the control.
+    /// </remarks>
     public event Func<GP4BrowserDropEventArgs, Task>? PathsDroppedAsync;
 
     #endregion Events
 
     #region Internal Properties
 
-    /// <summary>Top-level directory models.</summary>
+    /// <summary>
+    /// Top-Level Directory Models
+    /// </summary>
     internal IReadOnlyList<DirectoryModel> Roots => _roots;
 
-    /// <summary>Width of the directory tree.</summary>
+    /// <summary>
+    /// Width of the Directory Tree
+    /// </summary>
     internal double TreeWidth { get; private set; } = 220;
 
     private GP4BrowserPlatformView? Native => Handler?.PlatformView as GP4BrowserPlatformView;
@@ -84,7 +111,9 @@ public sealed class GP4BrowserView : View
 
     #region Public Methods
 
-    /// <summary>Updates the width of the directory tree.</summary>
+    /// <summary>
+    /// Updates the Width of the Directory Tree
+    /// </summary>
     /// <param name="width">Tree Width</param>
     internal void SetTreeWidth(double width)
     {
@@ -93,7 +122,12 @@ public sealed class GP4BrowserView : View
         Native?.UpdateTreeWidth();
     }
 
-    /// <summary>Rebuilds the directory tree from root children. Duplicate or cyclic nodes are rejected.</summary>
+    /// <summary>
+    /// Rebuilds the Directory Tree From Root Children
+    /// </summary>
+    /// <remarks>
+    /// Duplicate or cyclic nodes are rejected.
+    /// </remarks>
     /// <param name="roots">Root Directories</param>
     public void SetRoots(IEnumerable<DirectoryModel> roots)
     {
@@ -125,7 +159,12 @@ public sealed class GP4BrowserView : View
         }
     }
 
-    /// <summary>Selects a tree directory, or null for Image0. Returns false if vetoed.</summary>
+    /// <summary>
+    /// Selects a Tree Directory, or Null for Image0
+    /// </summary>
+    /// <remarks>
+    /// Returns false if vetoed.
+    /// </remarks>
     /// <param name="directory">Directory Or Root</param>
     /// <returns>Whether The Transition Was Accepted</returns>
     public bool SetCurrentDirectory(DirectoryModel? directory)
@@ -157,7 +196,9 @@ public sealed class GP4BrowserView : View
         return true;
     }
 
-    /// <summary>Queues inline rename on the single selected item.</summary>
+    /// <summary>
+    /// Queues Inline Rename on the Single Selected Item
+    /// </summary>
     /// <remarks>A later focus failure is displayed in the browser status area.</remarks>
     /// <returns>False When No Connected Native Control Or Editable Single Selection Exists</returns>
     public bool BeginRename()
@@ -165,7 +206,9 @@ public sealed class GP4BrowserView : View
         return Native?.BeginRename() ?? false;
     }
 
-    /// <summary>Replaces immediate files for the current directory; folders appear only in the tree.</summary>
+    /// <summary>
+    /// Replaces Immediate Files for the Current Directory; Folders Appear Only in the Tree
+    /// </summary>
     /// <param name="files">Immediate Files</param>
     public void SetItems(IEnumerable<GP4FileModel> files)
     {
@@ -189,7 +232,9 @@ public sealed class GP4BrowserView : View
         RebuildItems();
     }
 
-    /// <summary>Selects by model reference; returns false if vetoed and rejects items outside the list.</summary>
+    /// <summary>
+    /// Selects by Model Reference; Returns False If Vetoed and Rejects Items Outside the List
+    /// </summary>
     /// <param name="items">Proposed Selection</param>
     /// <returns>Whether The Transition Was Accepted</returns>
     public bool SetSelection(IEnumerable<GP4BrowserItem> items)
@@ -217,7 +262,9 @@ public sealed class GP4BrowserView : View
 
     #region Internal Methods
 
-    /// <summary>Proposes a list selection to the caller.</summary>
+    /// <summary>
+    /// Proposes a List Selection to the Caller
+    /// </summary>
     /// <param name="next">Proposed Selection</param>
     /// <returns>Whether Accepted</returns>
     internal bool TrySelection(List<GP4BrowserItem> next)
@@ -244,7 +291,9 @@ public sealed class GP4BrowserView : View
         return true;
     }
 
-    /// <summary>Commits a list selection.</summary>
+    /// <summary>
+    /// Commits a List Selection
+    /// </summary>
     /// <param name="items">Selected Items</param>
     internal void UpdateSelection(IEnumerable<GP4BrowserItem> items)
     {
@@ -266,7 +315,9 @@ public sealed class GP4BrowserView : View
         SelectionChanged?.Invoke(this, new(_selection.AsReadOnly()));
     }
 
-    /// <summary>Requests a caller action.</summary>
+    /// <summary>
+    /// Requests a Caller Action
+    /// </summary>
     /// <param name="action">Requested Action</param>
     /// <returns>Whether A Handler Was Registered</returns>
     internal bool RequestAction(GP4_BROWSER_ACTION action)
@@ -280,7 +331,9 @@ public sealed class GP4BrowserView : View
         return true;
     }
 
-    /// <summary>Requests validation and application of a rename.</summary>
+    /// <summary>
+    /// Requests Validation and Application of a Rename
+    /// </summary>
     /// <param name="item">Original Item</param>
     /// <param name="name">Proposed Basename</param>
     /// <returns>Rename Result</returns>
@@ -291,7 +344,9 @@ public sealed class GP4BrowserView : View
         return args;
     }
 
-    /// <summary>Reports a drop to registered asynchronous handlers.</summary>
+    /// <summary>
+    /// Reports a Drop to Registered Asynchronous Handlers
+    /// </summary>
     /// <param name="args">Drop Details</param>
     internal async Task ReportDropAsync(GP4BrowserDropEventArgs args)
     {
@@ -312,7 +367,9 @@ public sealed class GP4BrowserView : View
 
     #region Protected Methods
 
-    /// <summary>Refreshes the native browser after its handler changes.</summary>
+    /// <summary>
+    /// Refreshes the Native Browser After Its Handler Changes
+    /// </summary>
     protected override void OnHandlerChanged()
     {
         base.OnHandlerChanged();
@@ -324,7 +381,9 @@ public sealed class GP4BrowserView : View
 
     #region Private Methods
 
-    /// <summary>Checks the supplied directory graph for duplicates and cycles.</summary>
+    /// <summary>
+    /// Checks the Supplied Directory Graph for Duplicates and Cycles
+    /// </summary>
     /// <param name="directory">Directory Model</param>
     /// <param name="found">Previously Visited Nodes</param>
     private static void ValidateDirectory(DirectoryModel directory, HashSet<DirectoryModel> found)
@@ -342,7 +401,9 @@ public sealed class GP4BrowserView : View
         }
     }
 
-    /// <summary>Rebuilds rows and preserves selection by underlying model reference.</summary>
+    /// <summary>
+    /// Rebuilds Rows and Preserves Selection by Underlying Model Reference
+    /// </summary>
     private void RebuildItems()
     {
         _items = [.. _files.Select(GP4BrowserItem.ForFile)];

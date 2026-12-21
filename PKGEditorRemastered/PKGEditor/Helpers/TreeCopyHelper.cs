@@ -11,7 +11,7 @@ using MenuFlyoutItem = Microsoft.UI.Xaml.Controls.MenuFlyoutItem;
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
 /// <summary>
-/// Provides Keyboard And Context-Menu Copying For Native Trees
+/// Provides Keyboard and Context-Menu Copying for Native Trees
 /// </summary>
 internal static class TreeCopyHelper
 {
@@ -19,7 +19,7 @@ internal static class TreeCopyHelper
     #region Public Methods
 
     /// <summary>
-    /// Enables Copying The Selected Node's Displayed Text
+    /// Enables Copying the Selected Node's Displayed Text
     /// </summary>
     /// <param name="tree">Native Tree</param>
     public static void Attach(TreeView tree)
@@ -45,7 +45,7 @@ internal static class TreeCopyHelper
     #region Private Methods
 
     /// <summary>
-    /// Copies The Selected Node When Control+C Is Pressed
+    /// Copies the Selected Node When Control+C Is Pressed
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Key Event</param>
@@ -81,7 +81,7 @@ internal static class TreeCopyHelper
     }
 
     /// <summary>
-    /// Selects The Right-Clicked Node And Shows A Copy Command
+    /// Selects the Right-Clicked Node and Shows a Copy Command
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Context Request</param>
@@ -136,7 +136,7 @@ internal static class TreeCopyHelper
     }
 
     /// <summary>
-    /// Copies The Context Menu's Target Node
+    /// Copies the Context Menu's Target Node
     /// </summary>
     /// <param name="sender">Copy Command</param>
     /// <param name="e">Click Event</param>
@@ -149,7 +149,7 @@ internal static class TreeCopyHelper
     }
 
     /// <summary>
-    /// Copies Display Text And Explicitly Reports Clipboard Failures
+    /// Copies Display Text and Explicitly Reports Clipboard Failures
     /// </summary>
     /// <param name="tree">Owning Tree</param>
     /// <param name="text">Displayed Node Text</param>

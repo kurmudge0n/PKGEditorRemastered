@@ -3,7 +3,7 @@ using PKGEditorRemastered.PFS.Models;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Represents a node in a PlayStation file system.
+/// Represents a Node in a PlayStation File System
 /// </summary>
 /// <remarks>
 /// Provides the node's parent, name, inode, size information, and full path.
@@ -14,7 +14,7 @@ public abstract class PFSNode
     #region Fields
 
     /// <summary>
-    /// Stores the inode model associated with the PFS node.
+    /// Stores the Inode Model Associated with the PFS Node
     /// </summary>
     private PFSInodeModel? _inode;
 
@@ -23,7 +23,7 @@ public abstract class PFSNode
     #region Properties
 
     /// <summary>
-    /// The PFS node inode.
+    /// The PFS Node Inode
     /// </summary>
     public PFSInodeModel Inode
     {
@@ -32,22 +32,22 @@ public abstract class PFSNode
     }
 
     /// <summary>
-    /// Gets the size.
+    /// Gets the Size
     /// </summary>
     public virtual long Size { get; protected set; }
 
     /// <summary>
-    /// Gets the compressed size of the node.
+    /// Gets the Compressed Size of the Node
     /// </summary>
     public virtual long CompressedSize => Size;
 
     /// <summary>
-    /// Gets or sets the parent directory.
+    /// Gets or Sets the Parent Directory
     /// </summary>
     public PFSDirectory? Parent { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of the node.
+    /// Gets or Sets the Name of the Node
     /// </summary>
     public string? Name { get; set; }
 
@@ -56,7 +56,7 @@ public abstract class PFSNode
     #region Public Methods
 
     /// <summary>
-    /// Returns the complete path of this filesystem node.
+    /// Returns the Complete Path of This Filesystem Node
     /// </summary>
     /// <param name="suffix">Suffix to Append</param>
     /// <returns>The full path of this filesystem node.</returns>

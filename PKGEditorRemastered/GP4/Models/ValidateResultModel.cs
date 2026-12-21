@@ -3,7 +3,7 @@ using PKGEditorRemastered.GP4.Enums;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// A model representing the result of a validation operation, including its type and associated message.
+/// A Model Representing the Result of a Validation Operation, Including Its Type and Associated Message
 /// </summary>
 public class ValidateResultModel
 {
@@ -11,12 +11,12 @@ public class ValidateResultModel
     #region Properties
 
     /// <summary>
-    /// The type of the validation result.
+    /// The Type of the Validation Result
     /// </summary>
     public readonly VALIDATION_RESULT_TYPE Type;
 
     /// <summary>
-    /// The message associated with the validation result, providing additional context or information.
+    /// The Message Associated with the Validation Result, Providing Additional Context or Information
     /// </summary>
     public readonly string Message;
 
@@ -25,8 +25,8 @@ public class ValidateResultModel
     #region Constructors
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ValidateResultModel"/> class with the specified
-    /// <see cref="VALIDATION_RESULT_TYPE"/> and message.
+    /// Initializes a New Instance of the <see cref="ValidateResultModel"/> Class with the Specified
+    /// <see cref="VALIDATION_RESULT_TYPE"/> and Message
     /// </summary>
     /// <param name="t">Validation Result Type</param>
     /// <param name="m">Message</param>
@@ -41,7 +41,7 @@ public class ValidateResultModel
     #region Static Methods
 
     /// <summary>
-    /// Provides a fatal validation result with the specified message.
+    /// Provides a Fatal Validation Result with the Specified Message
     /// </summary>
     /// <param name="message">Message</param>
     /// <returns>A <see cref="ValidateResultModel"/> representing a fatal validation result.</returns>
@@ -51,7 +51,7 @@ public class ValidateResultModel
     }
 
     /// <summary>
-    /// Provides a warning validation result with the specified message.
+    /// Provides a Warning Validation Result with the Specified Message
     /// </summary>
     /// <param name="messsage">Messsage</param>
     /// <returns>A <see cref="ValidateResultModel"/> representing a warning validation result.</returns>

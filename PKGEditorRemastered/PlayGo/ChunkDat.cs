@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Helpers;
@@ -238,100 +239,100 @@ public class ChunkDat : Entry
     /// <summary>
     /// Write
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Stream</param>
+    public override void Write(Stream stream)
     {
-        long start = s.Position;
+        long start = stream.Position;
 
-        s.WriteUInt32LE(Magic);
-        s.WriteUInt16LE(VersionMajor);
-        s.WriteUInt16LE(VersionMinor);
-        s.WriteUInt16LE(ImageCount);
-        s.WriteUInt16LE(ChunkCount);
-        s.WriteUInt16LE(MChunkCount);
-        s.WriteUInt16LE(ScenarioCount);
-        s.WriteUInt32LE(FileSize);
-        s.WriteUInt16LE(DefaultScenarioID);
-        s.WriteUInt16LE(Attribute);
-        s.WriteUInt32LE(SDKVersion);
-        s.WriteUInt16LE(DiscCount);
-        s.WriteUInt16LE(LayerBitmap);
-        s.Write(Reserved, 0, 32);
-        s.Write(Encoding.ASCII.GetBytes(ContentID), 0, 36);
+        stream.WriteUnsignedInt(Magic, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(VersionMajor, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(VersionMinor, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(ImageCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(ChunkCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(MChunkCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(ScenarioCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(FileSize, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(DefaultScenarioID, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Attribute, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(SDKVersion, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(DiscCount, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(LayerBitmap, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.Write(Reserved, 0, 32);
+        stream.Write(Encoding.ASCII.GetBytes(ContentID), 0, 36);
 
-        s.Position = start + 0xC0;
+        stream.Position = start + 0xC0;
 
-        s.WriteUInt32LE(256);
-        s.WriteUInt32LE(32);
-        s.WriteUInt32LE(288);
-        s.WriteUInt32LE(2);
-        s.WriteUInt32LE(304);
-        s.WriteUInt32LE(9);
-        s.WriteUInt32LE(320);
-        s.WriteUInt32LE(16);
-        s.WriteUInt32LE(352);
-        s.WriteUInt32LE(32);
-        s.WriteUInt32LE(384);
-        s.WriteUInt32LE(2);
-        s.WriteUInt32LE(400);
-        s.WriteUInt32LE(12);
-        s.WriteUInt32LE(336);
-        s.WriteUInt32LE(16);
+        stream.WriteUnsignedInt(256u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(32u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(288u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(2u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(304u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(9u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(320u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(16u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(352u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(32u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(384u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(2u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(400u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(12u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(336u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(16u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
-        s.Position = start + 0x100;
+        stream.Position = start + 0x100;
 
         foreach (ChunkAttrModel x in ChunkAttrs)
         {
-            x.WriteTo(s);
+            x.WriteTo(stream);
         }
 
-        s.Position = start + 0x120;
+        stream.Position = start + 0x120;
 
         foreach (ushort x in ChunkMChunks)
         {
-            s.WriteUInt16LE(x);
+            stream.WriteUnsignedInt(x, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
         }
 
-        s.Position = start + 0x130;
+        stream.Position = start + 0x130;
 
         foreach (string x in ChunkLabels)
         {
-            s.Write(Encoding.ASCII.GetBytes(x), 0, x.Length);
+            stream.Write(Encoding.ASCII.GetBytes(x), 0, x.Length);
         }
 
-        s.Position = start + 0x140;
+        stream.Position = start + 0x140;
 
         foreach (MChunkAttrModel x in MChunkAttrs)
         {
-            x.WriteTo(s);
+            x.WriteTo(stream);
         }
 
-        s.Position = start + 0x150;
+        stream.Position = start + 0x150;
 
         foreach (MChunkAttrModel x in InnerMChunkAttrs)
         {
-            x.WriteTo(s);
+            x.WriteTo(stream);
         }
 
-        s.Position = start + 0x160;
+        stream.Position = start + 0x160;
 
         foreach (ScenarioAttrModel x in ScenarioAttrs)
         {
-            x.WriteTo(s);
+            x.WriteTo(stream);
         }
 
-        s.Position = start + 0x180;
+        stream.Position = start + 0x180;
 
         foreach (ushort x in ScenarioChunks)
         {
-            s.WriteUInt16LE(x);
+            stream.WriteUnsignedInt(x, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
         }
 
-        s.Position = start + 0x190;
+        stream.Position = start + 0x190;
 
         foreach (string x in ScenarioLabels)
         {
-            s.Write(Encoding.ASCII.GetBytes(x), 0, x.Length);
+            stream.Write(Encoding.ASCII.GetBytes(x), 0, x.Length);
         }
     }
 

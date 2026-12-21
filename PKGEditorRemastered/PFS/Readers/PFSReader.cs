@@ -9,7 +9,7 @@ using System.IO.MemoryMappedFiles;
 namespace PKGEditorRemastered.PFS.Readers;
 
 /// <summary>
-/// Class allowing parallel readonly access to a PFS archive
+/// Class Allowing Parallel Readonly Access to a PFS Archive
 /// </summary>
 public class PFSReader
 {
@@ -22,29 +22,29 @@ public class PFSReader
     private readonly IMemoryReader _reader;
 
     /// <summary>
-    /// Hdr
+    /// PFS Header
     /// </summary>
-    private readonly PFSHeaderModel _hdr;
+    private readonly PFSHeaderModel _header;
 
     /// <summary>
-    /// Dinodes
+    /// PFS Disk Inodes
     /// </summary>
-    private readonly PFSInodeModel[] _dinodes;
+    private readonly PFSInodeModel[] _diskInodes;
 
     /// <summary>
-    /// Root
+    /// PFS Root Directory
     /// </summary>
-    private readonly PFSReaderDir _root;
+    private readonly PFSReaderDirectory _rootDirectory;
 
     /// <summary>
-    /// Uroot
+    /// PFS URoot Directory
     /// </summary>
-    private readonly PFSReaderDir _uroot;
+    private readonly PFSReaderDirectory _urootDirectory;
 
     /// <summary>
-    /// Sector Buf
+    /// Sector Buffer
     /// </summary>
-    private readonly byte[] _sectorBuf;
+    private readonly byte[] _sectorBuffer;
 
     /// <summary>
     /// Sector Stream
@@ -53,37 +53,50 @@ public class PFSReader
 
     #endregion Fields
 
+    #region Properties
+
+    /// <summary>
+    /// Header
+    /// </summary>
+    /// <value>PFS Header Model</value>
+    public PFSHeaderModel Header
+    {
+        get => _header;
+    }
+
+    #endregion Properties
+
     #region Constructors
 
     /// <summary>
-    /// PFS Reader
+    /// PFS Reader Using a Memory Mapped View Accessor
     /// </summary>
-    /// <param name="r">R</param>
-    /// <param name="pfs_flags">PFS Flags</param>
+    /// <param name="a">Memory Mapped View Accessor</param>
+    /// <param name="pfsFlags">PFS Flags</param>
     /// <param name="ekpfs">EKPFS</param>
     /// <param name="tweak">Tweak</param>
     /// <param name="data">Data</param>
     public PFSReader(
-        MemoryMappedViewAccessor r,
-        ulong pfs_flags = 0,
+        MemoryMappedViewAccessor a,
+        ulong pfsFlags = 0,
         byte[]? ekpfs = null,
         byte[]? tweak = null,
         byte[]? data = null
-    ) : this(new MemoryMappedViewAccessorExtended(r), pfs_flags, ekpfs, tweak, data)
+    ) : this(new MemoryMappedViewAccessorExtended(a), pfsFlags, ekpfs, tweak, data)
     {
     }
 
     /// <summary>
-    /// PFS Reader
+    /// PFS Reader Using a Memory Reader
     /// </summary>
-    /// <param name="r">R</param>
-    /// <param name="pfs_flags">PFS Flags</param>
+    /// <param name="r">Memory Reader</param>
+    /// <param name="pfsFlags">PFS Flags</param>
     /// <param name="ekpfs">EKPFS</param>
     /// <param name="tweak">Tweak</param>
     /// <param name="data">Data</param>
     public PFSReader(
         IMemoryReader r,
-        ulong pfs_flags = 0,
+        ulong pfsFlags = 0,
         byte[]? ekpfs = null,
         byte[]? tweak = null,
         byte[]? data = null
@@ -97,42 +110,42 @@ public class PFSReader
 
         using (MemoryStream ms = new(buf))
         {
-            _hdr = PFSHeaderModel.ReadFromStream(ms);
+            _header = PFSHeaderModel.ReadFromStream(ms);
         }
 
-        int dinodeSize;
-        Func<Stream, PFSInodeModel> dinodeReader;
+        int diskInodeSize;
+        Func<Stream, PFSInodeModel> diskInodeReader;
 
-        if (_hdr.Mode.HasFlag(PFS_MODE.Signed))
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Signed))
         {
-            _dinodes = new Signed32BitInodeModel[_hdr.DiskInodeCount];
+            _diskInodes = new Signed32BitInodeModel[_header.DiskInodeCount];
 
-            dinodeReader = Signed32BitInodeModel.ReadFromStream;
+            diskInodeReader = Signed32BitInodeModel.ReadFromStream;
 
-            dinodeSize = 0x2C8;
+            diskInodeSize = 0x2C8;
         }
         else
         {
-            _dinodes = new Unsigned32BitInodeModel[_hdr.DiskInodeCount];
+            _diskInodes = new Unsigned32BitInodeModel[_header.DiskInodeCount];
 
-            dinodeReader = Unsigned32BitInodeModel.ReadFromStream;
+            diskInodeReader = Unsigned32BitInodeModel.ReadFromStream;
 
-            dinodeSize = 0xA8;
+            diskInodeSize = 0xA8;
         }
 
-        if (_hdr.Mode.HasFlag(PFS_MODE.Encrypted))
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
         {
-            uint xtsStartSector = _hdr.BlockSize / Constants.HEX_1000;
+            uint xtsStartSector = _header.BlockSize / Constants.HEX_1000;
 
             if (ekpfs is not null)
             {
-                byte[] seed = _hdr.Seed
+                byte[] headerSeed = _header.Seed
                     ?? throw new InvalidDataException("The encrypted PFS image is missing its seed.");
 
-                (byte[] tweakKey, byte[] dataKey) = Crypto.PFSGenEncKey(
+                (byte[] dataKey, byte[] tweakKey) = Utilities.GeneratePFSEncryptionKey(
                     ekpfs,
-                    seed,
-                    (pfs_flags & 0x2000000000000000UL) != 0
+                    headerSeed,
+                    (pfsFlags & 0x2000000000000000UL) != 0
                 );
 
                 _reader = new XTSDecryptReader(_reader, dataKey, tweakKey, xtsStartSector, Constants.HEX_1000);
@@ -149,83 +162,74 @@ public class PFSReader
 
         int total = 0;
 
-        long maxPerSector = _hdr.BlockSize / dinodeSize;
+        long maxPerSector = _header.BlockSize / diskInodeSize;
 
-        _sectorBuf = new byte[_hdr.BlockSize];
+        _sectorBuffer = new byte[_header.BlockSize];
 
-        _sectorStream = new MemoryStream(_sectorBuf);
+        _sectorStream = new MemoryStream(_sectorBuffer);
 
-        for (int i = 0; i < _hdr.DiskInodeBlockCount; i++)
+        // Load all the disk inodes into memory
+        for (int i = 0; i < _header.DiskInodeBlockCount; i++)
         {
-            long position = _hdr.BlockSize + _hdr.BlockSize * i;
+            long position = _header.BlockSize + _header.BlockSize * i;
 
-            _reader.Read(position, _sectorBuf, 0, _sectorBuf.Length);
+            _reader.Read(position, _sectorBuffer, 0, _sectorBuffer.Length);
 
             _sectorStream.Position = 0;
 
-            for (int j = 0; j < maxPerSector && total < _hdr.DiskInodeCount; j++)
+            for (int j = 0; j < maxPerSector && total < _header.DiskInodeCount; j++)
             {
-                _dinodes[total++] = dinodeReader(_sectorStream);
+                _diskInodes[total++] = diskInodeReader(_sectorStream);
             }
         }
 
-        _root = LoadDir(0, null, string.Empty);
+        _rootDirectory = LoadDir(0, null, string.Empty);
 
-        _uroot = _root.Get(Constants.DIRECTORY_UROOT) as PFSReaderDir
+        _urootDirectory = _rootDirectory.GetChildNodeByName(Constants.DIRECTORY_UROOT) as PFSReaderDirectory
             ?? throw new Exception($"Invalid PFS image (no {Constants.DIRECTORY_UROOT})");
 
-        _uroot.Name = Constants.DIRECTORY_UROOT;
+        _urootDirectory.Name = Constants.DIRECTORY_UROOT;
     }
 
     #endregion Constructors
 
-    #region Properties
-
-    /// <summary>
-    /// Header
-    /// </summary>
-    /// <value>PFS Header Model</value>
-    public PFSHeaderModel Header => _hdr;
-
-    #endregion Properties
-
     #region Public Methods
 
     /// <summary>
-    /// Get File
+    /// Retrieve a File by its Full Path From the URoot Directory
     /// </summary>
     /// <param name="fullPath">Full Path</param>
     /// <returns>PFS Reader File, or <see langword="null"/> if the path does not identify a file</returns>
     public PFSReaderFile? GetFile(string fullPath)
     {
-        return _uroot.GetPath(fullPath) as PFSReaderFile;
+        return _urootDirectory.GetChildNodeFromPath(fullPath) as PFSReaderFile;
     }
 
     /// <summary>
-    /// Get All Files
+    /// Retrieve All Files From the URoot Directory
     /// </summary>
     /// <returns>I Enumerable&lt;PFS Reader File&gt; Result</returns>
     public IEnumerable<PFSReaderFile> GetAllFiles()
     {
-        return _uroot.GetAllFiles();
+        return _urootDirectory.GetAllFiles();
     }
 
     /// <summary>
-    /// Get U Root
+    /// Retrieves the URoot Directory
     /// </summary>
     /// <returns>PFS Reader Dir Result</returns>
-    public PFSReaderDir GetURoot()
+    public PFSReaderDirectory GetURoot()
     {
-        return _uroot;
+        return _urootDirectory;
     }
 
     /// <summary>
-    /// Get Super Root
+    /// Retrieves the Super Root Directory
     /// </summary>
     /// <returns>PFS Reader Dir Result</returns>
-    public PFSReaderDir GetSuperRoot()
+    public PFSReaderDirectory GetSuperRoot()
     {
-        return _root;
+        return _rootDirectory;
     }
 
     #endregion Public Methods
@@ -233,65 +237,67 @@ public class PFSReader
     #region Private Methods
 
     /// <summary>
-    /// Load Dir
+    /// Loads a Directory and its Children Recursively
     /// </summary>
-    /// <param name="dinode">Dinode</param>
-    /// <param name="parent">Parent</param>
-    /// <param name="name">Name</param>
-    /// <returns>PFS Reader Dir Result</returns>
-    private PFSReaderDir LoadDir(
-        uint dinode,
-        PFSReaderDir? parent,
-        string name
+    /// <param name="diskInode">Disk Inode</param>
+    /// <param name="parentDirectory">Parent Directory</param>
+    /// <param name="directoryName">Directory Name</param>
+    /// <returns>PFS Directory</returns>
+    private PFSReaderDirectory LoadDir(
+        uint diskInode,
+        PFSReaderDirectory? parentDirectory,
+        string directoryName
     )
     {
         // 100M blocks is enough for a 6TB file.
         const int MAX_BLOCKS = 100_000_000;
 
-        PFSReaderDir ret = new()
+        PFSReaderDirectory retVal = new()
         {
-            Name = name,
-            Parent = parent
+            Name = directoryName,
+            Parent = parentDirectory
         };
 
-        PFSInodeModel ino = _dinodes[dinode];
-        List<Func<PFSReaderDir>> postLoad = [];
-        int blocks = (int)ino.Blocks;
+        PFSInodeModel inode = _diskInodes[diskInode];
+        List<Func<PFSReaderDirectory>> postLoad = [];
+        int blocks = (int)inode.Blocks;
 
         if (
             blocks < 1
-            || ino.StartBlock < 1
-            || ino.StartBlock > MAX_BLOCKS
+            || inode.StartBlock < 1
+            || inode.StartBlock > MAX_BLOCKS
             || blocks > MAX_BLOCKS
         )
         {
-            throw new Exception($"inode {dinode} is corrupt. ");
+            throw new Exception($"inode {diskInode} is corrupt. ");
         }
 
-        foreach (int x in Enumerable.Range(ino.StartBlock, blocks))
+        // Read each block of the directory
+        foreach (int block in Enumerable.Range(inode.StartBlock, blocks))
         {
-            long position = _hdr.BlockSize * x;
+            long position = _header.BlockSize * block;
 
-            _reader.Read(position, _sectorBuf, 0, _sectorBuf.Length);
+            _reader.Read(position, _sectorBuffer, 0, _sectorBuffer.Length);
 
             _sectorStream.Position = 0;
 
-            while (position < _hdr.BlockSize * (x + 1))
+            // Read directory entries until we reach the end of the block or encounter a directory entry with size 0
+            while (position < _header.BlockSize * (block + 1))
             {
-                PFSDirectoryEntryModel dirent = PFSDirectoryEntryModel.ReadFromStream(_sectorStream);
+                PFSDirectoryEntryModel directoryEntry = PFSDirectoryEntryModel.ReadFromStream(_sectorStream);
 
-                if (dirent.EntSize == 0)
+                if (directoryEntry.Size == 0)
                 {
                     break;
                 }
 
-                switch (dirent.Type)
+                switch (directoryEntry.Type)
                 {
                     case DIRECTORY_ENTRY_TYPE.File:
-                        ret.Children.Add(LoadFile(dirent.InodeNumber, ret, dirent.Name));
+                        retVal.Children.Add(LoadFile(directoryEntry.InodeNumber, retVal, directoryEntry.Name));
                         break;
                     case DIRECTORY_ENTRY_TYPE.Directory:
-                        postLoad.Add(() => LoadDir(dirent.InodeNumber, ret, dirent.Name));
+                        postLoad.Add(() => LoadDir(directoryEntry.InodeNumber, retVal, directoryEntry.Name));
                         break;
                     case DIRECTORY_ENTRY_TYPE.Dot:
                         break;
@@ -301,48 +307,51 @@ public class PFSReader
                         break;
                 }
 
-                position += dirent.EntSize;
+                position += directoryEntry.Size;
             }
         }
 
-        foreach (Func<PFSReaderDir> p in postLoad)
+        foreach (Func<PFSReaderDirectory> p in postLoad)
         {
-            ret.Children.Add(p());
+            retVal.Children.Add(p());
         }
 
-        return ret;
+        return retVal;
     }
 
     /// <summary>
-    /// Load File
+    /// Loads a File at a Given Disk Inode and Returns a PFSReaderFile Object
     /// </summary>
-    /// <param name="dinode">Dinode</param>
-    /// <param name="parent">Parent</param>
-    /// <param name="name">Name</param>
-    /// <returns>PFS Reader File Result</returns>
+    /// <param name="diskInode">Disk Inode</param>
+    /// <param name="parentDirectory">Parent Directory</param>
+    /// <param name="fileName">File Name</param>
+    /// <returns>PFS File</returns>
     private PFSReaderFile LoadFile(
-        uint dinode,
-        PFSReaderDir parent,
-        string name
+        uint diskInode,
+        PFSReaderDirectory parentDirectory,
+        string fileName
     )
     {
         int[]? blocks = null;
 
-        if (_dinodes[dinode].Blocks > 1 && _dinodes[dinode].DirectBlocks[1] != -1)
+        // If the file has more than one block and the second direct block number is not -1, we need to read
+        // the indirect blocks
+        if (_diskInodes[diskInode].Blocks > 1 && _diskInodes[diskInode].DirectBlockNumbers[1] != -1)
         {
-            if (!_hdr.Mode.HasFlag(PFS_MODE.Signed))
+            if (!_header.Mode.HasFlag(PFS_MODE_FLAGS.Signed))
             {
                 throw new Exception("Unsigned PFS images probably shouldn't have noncontiguous blocks");
             }
 
-            blocks = new int[_dinodes[dinode].Blocks];
+            blocks = new int[_diskInodes[diskInode].Blocks];
 
-            long remainingBlocks = _dinodes[dinode].Blocks;
-            uint sigsPerBlock = _hdr.BlockSize / 36;
+            long remainingBlocks = _diskInodes[diskInode].Blocks;
+            uint sigsPerBlock = _header.BlockSize / 36;
 
+            // Read the direct blocks first
             for (int i = 0; i < 12 && i < remainingBlocks; i++)
             {
-                blocks[i] = _dinodes[dinode].DirectBlocks[i];
+                blocks[i] = _diskInodes[diskInode].DirectBlockNumbers[i];
             }
 
             BufferedMemoryReader bufferedReader = new(_reader, Constants.HEX_10000);
@@ -351,10 +360,11 @@ public class PFSReader
 
             long blockIndexOffset = 12;
 
+            // Read the first indirect block
             for (int i = 0; i < remainingBlocks && i < sigsPerBlock; i++)
             {
                 bufferedReader.Read(
-                    _dinodes[dinode].IndirectBlocks[0] * _hdr.BlockSize + (i * 36) + 32,
+                    _diskInodes[diskInode].IndirectBlockNumbers[0] * _header.BlockSize + (i * 36) + 32,
                     out blocks[i + blockIndexOffset]
                 );
             }
@@ -363,17 +373,19 @@ public class PFSReader
 
             blockIndexOffset += sigsPerBlock;
 
+            // Read the second indirect block
             for (int j = 0; j * sigsPerBlock < remainingBlocks; j++)
             {
                 bufferedReader.Read(
-                    _dinodes[dinode].IndirectBlocks[1] * _hdr.BlockSize + (j * 36) + 32,
+                    _diskInodes[diskInode].IndirectBlockNumbers[1] * _header.BlockSize + (j * 36) + 32,
                     out int indirectBlockOffset
                 );
 
+                // Read the blocks from the indirect block
                 for (int i = 0; i < sigsPerBlock && i + (j * sigsPerBlock) < remainingBlocks; i++)
                 {
                     bufferedReader.Read(
-                        indirectBlockOffset * _hdr.BlockSize + (i * 36) + 32,
+                        indirectBlockOffset * _header.BlockSize + (i * 36) + 32,
                         out blocks[i + blockIndexOffset]
                     );
                 }
@@ -385,6 +397,7 @@ public class PFSReader
 
             _ = blocks[0] - 1;
 
+            // Check if the blocks are contiguous
             for (int i = 1; i < blocks.Length; i++)
             {
                 if (blocks[i - 1] + 1 != blocks[i])
@@ -403,12 +416,12 @@ public class PFSReader
 
         return new PFSReaderFile(_reader)
         {
-            Name = name,
-            Parent = parent,
-            Offset = _dinodes[dinode].StartBlock * _hdr.BlockSize,
-            Size = _dinodes[dinode].Size,
-            CompressedSize = _dinodes[dinode].SizeCompressed,
-            InodeNumber = dinode,
+            Name = fileName,
+            Parent = parentDirectory,
+            Offset = _diskInodes[diskInode].StartBlock * _header.BlockSize,
+            Size = _diskInodes[diskInode].Size,
+            CompressedSize = _diskInodes[diskInode].SizeCompressed,
+            InodeNumber = diskInode,
             Blocks = blocks,
         };
     }

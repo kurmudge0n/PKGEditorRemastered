@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Reads memory through an internal buffer to reduce calls to an underlying memory reader.
+/// Reads Memory Through an Internal Buffer to Reduce Calls to an Underlying Memory Reader
 /// </summary>
 /// <param name="reader">Memory Reader</param>
 /// <param name="bufferSize">Buffer Size</param>
@@ -25,7 +25,7 @@ internal partial class BufferedMemoryReader(IMemoryReader reader, int bufferSize
     ];
 
     /// <summary>
-    /// Source Offset Of The Cached Buffer, Or -1 When Invalid
+    /// Source Offset of the Cached Buffer, or -1 When Invalid
     /// </summary>
     private long _bufferStart = -1;
 
@@ -34,43 +34,48 @@ internal partial class BufferedMemoryReader(IMemoryReader reader, int bufferSize
     #region Public Methods
 
     /// <summary>
-    /// Reads data from the underlying memory reader into the provided buffer, using an internal buffer to
-    /// optimize read operations.
+    /// Reads Data At the Requested Position From the Underlying Memory Reader Into the Provided Buffer,
+    /// Using an Internal Buffer to Optimize Read Operations
     /// </summary>
-    /// <param name="pos">Position</param>
-    /// <param name="buf">Buffer</param>
-    /// <param name="offset">Offset</param>
-    /// <param name="count">Count</param>
+    /// <param name="position">Requested Position</param>
+    /// <param name="buffer">Buffer</param>
+    /// <param name="offset">Start Offset in the Buffer</param>
+    /// <param name="count">Byte Count</param>
     public void Read(
-        long pos,
-        byte[] buf,
+        long position,
+        byte[] buffer,
         int offset,
         int count
     )
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(pos);
+        ArgumentOutOfRangeException.ThrowIfNegative(position);
 
-        ArgumentNullException.ThrowIfNull(buf);
+        ArgumentNullException.ThrowIfNull(buffer);
 
-        _ = buf.AsSpan(offset, count);
+        _ = buffer.AsSpan(offset, count);
 
         while (count > 0)
         {
-            if (_bufferStart < 0 || pos < _bufferStart || pos - _bufferStart >= _buffer.Length)
+            // If the requested position is outside the current buffer, read a new chunk from the underlying reader
+            // into the internal buffer and update the buffer start position.
+            if (_bufferStart < 0 || position < _bufferStart || position - _bufferStart >= _buffer.Length)
             {
                 _bufferStart = -1;
 
-                _reader.Read(pos, _buffer, 0, _buffer.Length);
+                _reader.Read(position, _buffer, 0, _buffer.Length);
 
-                _bufferStart = pos;
+                _bufferStart = position;
             }
 
-            int offsetIntoBuffer = (int)(pos - _bufferStart);
+            // Calculate the offset into the internal buffer and the number of bytes to read from it.
+            int offsetIntoBuffer = (int)(position - _bufferStart);
             int toReadFromChunk = Math.Min(_buffer.Length - offsetIntoBuffer, count);
 
-            Buffer.BlockCopy(_buffer, offsetIntoBuffer, buf, offset, toReadFromChunk);
+            // Copy the data from the internal buffer to the provided buffer.
+            Buffer.BlockCopy(_buffer, offsetIntoBuffer, buffer, offset, toReadFromChunk);
 
-            pos = checked(pos + toReadFromChunk);
+            // Update the position, offset, and count for the next iteration.
+            position = checked(position + toReadFromChunk);
 
             offset += toReadFromChunk;
 

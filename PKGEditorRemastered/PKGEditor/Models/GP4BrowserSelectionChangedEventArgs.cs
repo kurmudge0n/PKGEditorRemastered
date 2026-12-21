@@ -1,13 +1,17 @@
 namespace PKGEditorRemastered.PKGEditor.Models;
 
-/// <summary>Reports the selected list items.</summary>
+/// <summary>
+/// Reports the Selected List Items
+/// </summary>
 /// <param name="items">Selected Items</param>
 public sealed class GP4BrowserSelectionChangedEventArgs(IReadOnlyList<GP4BrowserItem> items) : EventArgs
 {
 
     #region Properties
 
-    /// <summary>Selected items.</summary>
+    /// <summary>
+    /// Selected Items
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> Items { get; } = items;
 
     #endregion Properties

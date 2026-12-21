@@ -3,7 +3,7 @@ using PKGEditorRemastered.PFS.Models;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Represents a directory in a PlayStation file system image builder.
+/// Represents a Directory in a PlayStation File System Image Builder
 /// </summary>
 public class PFSDirectory : PFSNode
 {
@@ -11,15 +11,15 @@ public class PFSDirectory : PFSNode
     #region Properties
 
     /// <summary>
-    /// The total size in bytes of the directory entries.
+    /// The Total Size in Bytes of the Directory Entries
     /// </summary>
     public override long Size
     {
-        get => DirectoryEntries.Sum(d => d.EntSize);
+        get => DirectoryEntries.Sum(d => d.Size);
     }
 
     /// <summary>
-    /// All the directories in this directory and subdirectories.
+    /// All the Directories in This Directory and Subdirectories
     /// </summary>
     public List<PFSDirectory> AllChildrenDirs
     {
@@ -27,7 +27,7 @@ public class PFSDirectory : PFSNode
     }
 
     /// <summary>
-    /// All the files in this directory and subdirectories.
+    /// All the Files in This Directory and Subdirectories
     /// </summary>
     public List<PFSFile> AllChildrenFiles
     {
@@ -35,7 +35,7 @@ public class PFSDirectory : PFSNode
     }
 
     /// <summary>
-    /// All the directories and files in this <see cref="PFSDirectory"/> and its subdirectories.
+    /// All the Directories and Files in This <see cref="PFSDirectory"/> and Its Subdirectories
     /// </summary>
     public List<PFSNode> AllChildren
     {
@@ -43,17 +43,17 @@ public class PFSDirectory : PFSNode
     }
 
     /// <summary>
-    /// The directory entries describing the nodes in this <see cref = "PFSDirectory" />.
+    /// The Directory Entries Describing the Nodes in This <see cref = "PFSDirectory" />
     /// </summary>
     public List<PFSDirectoryEntryModel> DirectoryEntries{ get; set; } = [];
 
     /// <summary>
-    /// The files in this <see cref="PFSDirectory"/>.
+    /// The Files in This <see cref="PFSDirectory"/>
     /// </summary>
     public List<PFSFile> Files { get; set; } = [];
 
     /// <summary>
-    /// The directories in this <see cref="PFSDirectory"/>.
+    /// The Directories in This <see cref="PFSDirectory"/>
     /// </summary>
     public List<PFSDirectory> Dirs { get; set; } = [];
 
@@ -62,10 +62,12 @@ public class PFSDirectory : PFSNode
     #region Public Methods
 
     /// <summary>
-    /// Gets the file at the given path relative to this directory.
+    /// Gets the File at the Given Path Relative to This Directory
+    /// </summary>
+    /// <remarks>
     /// For example, to get a file named "b" in a directory called "a" in this directory,
     /// you'd pass in "a/b".
-    /// </summary>
+    /// </remarks>
     /// <param name="path">Relative File Path</param>
     /// <returns>The <see cref="PFSFile"/>, or <see langword="null"/> if it cannot be found.</returns>
     public PFSFile? GetPFSFile(string path)

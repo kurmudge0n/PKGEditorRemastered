@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKG.Models;
 
 /// <summary>
-/// A single RSA-encrypted key and its digest.
+/// A Single RSA-Encrypted Key and Its Digest
 /// </summary>
 public class PKGEntryKeyModel
 {
@@ -11,12 +11,12 @@ public class PKGEntryKeyModel
     /// <summary>
     /// Digest
     /// </summary>
-    public byte[] digest = new byte[32];
+    public byte[] Digest = new byte[32];
 
     /// <summary>
     /// Key
     /// </summary>
-    public byte[] key = new byte[256];
+    public byte[] Key = new byte[256];
 
     #endregion Properties
 

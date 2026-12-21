@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.Helpers.Cryptography;
 
 /// <summary>
-/// Provides operations shared by RSA keysets.
+/// Provides Operations Shared by RSA Keysets
 /// </summary>
 internal static class RSAKeysetHelper
 {
@@ -11,7 +11,7 @@ internal static class RSAKeysetHelper
     #region Internal Methods
 
     /// <summary>
-    /// Creates copies of all original RSA key parameter arrays.
+    /// Creates Copies of All Original RSA Key Parameter Arrays
     /// </summary>
     /// <param name="parameters">RSA Parameters</param>
     /// <returns>An independent copy of the parameters.</returns>

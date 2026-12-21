@@ -1,15 +1,15 @@
 namespace PKGEditorRemastered.PFS.Readers;
 
 /// <summary>
-/// Represents a directory in a PFS image.
+/// Represents a Directory in a PFS Image
 /// </summary>
-public class PFSReaderDir : PFSReaderNode
+public class PFSReaderDirectory : PFSReaderNode
 {
 
     #region Fields
 
     /// <summary>
-    /// Children
+    /// Children of this Directory
     /// </summary>
     public List<PFSReaderNode> Children = [];
 
@@ -18,29 +18,31 @@ public class PFSReaderDir : PFSReaderNode
     #region Public Methods
 
     /// <summary>
-    /// Get
+    /// Retrieves a Child Node by Name
     /// </summary>
     /// <param name="name">Name</param>
     /// <returns>PFS Reader Node, or <see langword="null"/> if the name is not present</returns>
-    public PFSReaderNode? Get(string name)
+    public PFSReaderNode? GetChildNodeByName(string name)
     {
         return Children.FirstOrDefault(child => child.Name == name);
     }
 
     /// <summary>
-    /// Get Path
+    /// Retrieves a Node from Path
     /// </summary>
-    /// <param name="name">Name</param>
-    /// <returns>PFS Reader Node, or <see langword="null"/> if the path is not present</returns>
-    public PFSReaderNode? GetPath(string name)
+    /// <param name="path">Path</param>
+    /// <returns>A node; or <see langword="null"/> if the node is not present in the path</returns>
+    public PFSReaderNode? GetChildNodeFromPath(string path)
     {
-        string[] breadcrumbs = name.Split('/');
-        PFSReaderNode? node = this;
+        PFSReaderNode? retVal = this;
+
+        string[] breadcrumbs = path.Split('/');
         int breadcrumbIndex = 0;
 
-        while (node is not null && breadcrumbIndex < breadcrumbs.Length)
+        // Traverse the breadcrumbs to find the node
+        while (retVal is not null && breadcrumbIndex < breadcrumbs.Length)
         {
-            node = (node as PFSReaderDir)?.Get(breadcrumbs[breadcrumbIndex]);
+            retVal = (retVal as PFSReaderDirectory)?.GetChildNodeByName(breadcrumbs[breadcrumbIndex]);
 
             breadcrumbIndex++;
         }
@@ -50,13 +52,13 @@ public class PFSReaderDir : PFSReaderNode
             return null;
         }
 
-        return node;
+        return retVal;
     }
 
     /// <summary>
-    /// Get All Files
+    /// Retrieves All Files in This Directory and its Subdirectories
     /// </summary>
-    /// <returns>I Enumerable&lt;PFS Reader File&gt; Result</returns>
+    /// <returns>A collection of files.</returns>
     public IEnumerable<PFSReaderFile> GetAllFiles()
     {
         foreach (PFSReaderNode n in Children)
@@ -66,7 +68,7 @@ public class PFSReaderDir : PFSReaderNode
                 yield return f;
             }
 
-            if (n is PFSReaderDir d)
+            if (n is PFSReaderDirectory d)
             {
                 foreach (PFSReaderFile x in d.GetAllFiles())
                 {

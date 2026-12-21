@@ -16,22 +16,22 @@ public class Validation(VALIDATION_TYPE t, string name, string desc, long locati
     #region Fields
 
     /// <summary>
-    /// The type of validation being checked.
+    /// The Type of Validation Being Checked
     /// </summary>
     public readonly VALIDATION_TYPE Type = t;
 
     /// <summary>
-    /// Short name of the digest
+    /// Short Name of the Digest
     /// </summary>
     public readonly string Name = name;
 
     /// <summary>
-    /// Human-readable description of this validation step.
+    /// Human-Readable Description of This Validation Step
     /// </summary>
     public readonly string Description = desc;
 
     /// <summary>
-    /// The offset of the final hash or digest in the PKG file;
+    /// The Offset of the Final Hash or Digest in the PKG File;
     /// </summary>
     public readonly long Location = location;
 
@@ -44,7 +44,9 @@ public class Validation(VALIDATION_TYPE t, string name, string desc, long locati
 
     #region Properties
 
-    /// <summary>Bytes Read From The Package Stream By This Check, Including Repeated Ranges</summary>
+    /// <summary>
+    /// Bytes Read From the Package Stream by This Check, Including Repeated Ranges
+    /// </summary>
     public long ReadBytes { get; init; }
 
     #endregion Properties
@@ -69,11 +71,13 @@ public class Validation(VALIDATION_TYPE t, string name, string desc, long locati
     /// </summary>
     /// <returns>Integer Result</returns>
     public override int GetHashCode()
-    => Crypto.CombineHashCodes(
-        Type.GetHashCode(),
-        Name.GetHashCode(),
-        Description.GetHashCode(),
-        Location.GetHashCode());
+    {
+        return Utilities.CombineHashCodes(
+            Type.GetHashCode(),
+            Name.GetHashCode(),
+            Description.GetHashCode(),
+            Location.GetHashCode());
+    }
 
     #endregion Public Methods
 

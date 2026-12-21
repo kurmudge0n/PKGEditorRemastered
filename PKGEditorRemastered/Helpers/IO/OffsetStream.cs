@@ -1,42 +1,21 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides a stream view with length and position measured relative to an offset in a source stream.
+/// Provides a Stream View with Length and Position Measured Relative to an Offset in a Source Stream
 /// </summary>
 /// <remarks>If the source stream is shorter than the specified offset, it is extended to that offset.</remarks>
 public partial class OffsetStream : Stream
 {
 
-    #region Constructors
-
-    /// <summary>
-    /// Constructor.
-    /// </summary>
-    /// <param name="s">Source Stream</param>
-    /// <param name="offset">Stream Offset</param>
-    public OffsetStream(Stream s, long offset)
-    {
-        _src = s;
-
-        if (_src.Length < offset)
-        {
-            _src.SetLength(offset);
-        }
-
-        _offset = offset;
-    }
-
-    #endregion Constructors
-
     #region Fields
 
     /// <summary>
-    /// Source stream.
+    /// Source Stream
     /// </summary>
-    private readonly Stream _src;
+    private readonly Stream _stream;
 
     /// <summary>
-    /// Offset in the source stream.
+    /// Offset in the Source Stream
     /// </summary>
     private readonly long _offset;
 
@@ -45,64 +24,85 @@ public partial class OffsetStream : Stream
     #region Properties
 
     /// <summary>
-    /// Indicates the source stream supports reading.
+    /// Indicates the Source Stream Supports Reading
     /// </summary>
     public override bool CanRead
     {
-        get => _src.CanRead;
+        get => _stream.CanRead;
     }
 
     /// <summary>
-    /// Indicates the source stream supports seeking.
+    /// Indicates the Source Stream Supports Seeking
     /// </summary>
     public override bool CanSeek
     {
-        get => _src.CanSeek;
+        get => _stream.CanSeek;
     }
 
     /// <summary>
-    /// Indicates the source stream supports writing.
+    /// Indicates the Source Stream Supports Writing
     /// </summary>
     public override bool CanWrite
     {
-        get => _src.CanWrite;
+        get => _stream.CanWrite;
     }
 
     /// <summary>
-    /// The length relative to the starting offset in bytes.
+    /// The Length Relative to the Starting Offset in Bytes
     /// </summary>
     public override long Length
     {
-        get => _src.Length - _offset;
+        get => _stream.Length - _offset;
     }
 
     /// <summary>
-    /// The position relative to the starting offset in bytes.
+    /// The Position Relative to the Starting Offset in Bytes
     /// </summary>
     public override long Position
     {
-        get => _src.Position - _offset;
-        set => _src.Position = value + _offset;
+        get => _stream.Position - _offset;
+        set => _stream.Position = value + _offset;
     }
 
     #endregion Properties
 
+    #region Constructors
+
+    /// <summary>
+    /// Constructor
+    /// </summary>
+    /// <param name="stream">Source Stream</param>
+    /// <param name="offset">Stream Offset</param>
+    public OffsetStream(Stream stream, long offset)
+    {
+        _stream = stream;
+
+        if (_stream.Length < offset)
+        {
+            _stream.SetLength(offset);
+        }
+
+        _offset = offset;
+    }
+
+    #endregion Constructors
+
     #region Override Methods
 
     /// <summary>
-    /// Clears all buffers for the underlying stream and causes any buffered data to be written to the backing store.
+    /// Clears All Buffers for the Underlying Stream and Causes Any Buffered Data to Be Written to the Backing Store
     /// </summary>
     public override void Flush()
     {
-        _src.Flush();
+        _stream.Flush();
     }
 
     /// <summary>
-    /// Reads a sequence of bytes from the underlying stream.
+    /// Reads a Sequence of Bytes From the Underlying Stream
     /// </summary>
     /// <param name="buffer">Buffer Byte Array</param>
-    /// <param name="offset">Zero-Based Starting Offset</param>
-    /// <param name="count">Number of Bytes to Read</param>
+    /// <param name="offset">Starting Offset in the Buffer</param>
+    /// <param name="count">Byte Count</param>
     /// <returns>The total number of bytes read into the buffer.</returns>
     public override int Read(
         byte[] buffer,
@@ -110,30 +110,30 @@ public partial class OffsetStream : Stream
         int count
     )
     {
-        return _src.Read(buffer, offset, count);
+        return _stream.Read(buffer, offset, count);
     }
 
     /// <summary>
-    /// Sets the current position within the stream.
+    /// Sets the Current Position Within the Stream
     /// </summary>
     /// <remarks>
     /// When the origin is <see cref="SeekOrigin.Begin" />, the offset is adjusted by the stream offset.
     /// </remarks>
-    /// <param name="where">Starting Offset</param>
+    /// <param name="offset">Starting Offset</param>
     /// <param name="origin">Seek Reference Point</param>
     /// <returns>The new position within the stream.</returns>
-    public override long Seek(long where, SeekOrigin origin)
+    public override long Seek(long offset, SeekOrigin origin)
     {
         switch (origin)
         {
             case SeekOrigin.Begin:
-                _ = _src.Seek(where + _offset, origin);
+                _ = _stream.Seek(offset + _offset, origin);
                 break;
             case SeekOrigin.Current:
-                _ = _src.Seek(where, origin);
+                _ = _stream.Seek(offset, origin);
                 break;
             case SeekOrigin.End:
-                _ = _src.Seek(where, origin);
+                _ = _stream.Seek(offset, origin);
                 break;
             default:
                 break;
@@ -143,27 +143,27 @@ public partial class OffsetStream : Stream
     }
 
     /// <summary>
-    /// Sets the length of the current stream.
+    /// Sets the Length of the Current Stream
     /// </summary>
     /// <param name="value">Length Value</param>
     public override void SetLength(long value)
     {
-        _src.SetLength(value + _offset);
+        _stream.SetLength(value + _offset);
     }
 
     /// <summary>
-    /// Writes a sequence of bytes to the underlying stream.
+    /// Writes a Sequence of Bytes to the Underlying Stream
     /// </summary>
     /// <param name="buffer">Write Buffer</param>
-    /// <param name="offset">Starting Offset</param>
-    /// <param name="count">Number of Bytes to Write</param>
+    /// <param name="offset">Starting Offset in the Buffer</param>
+    /// <param name="count">Byte Count</param>
     public override void Write(
         byte[] buffer,
         int offset,
         int count
     )
     {
-        _src.Write(buffer, offset, count);
+        _stream.Write(buffer, offset, count);
     }
 
     #endregion Stream Overrides

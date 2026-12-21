@@ -41,6 +41,18 @@ public abstract class Entry
     /// <param name="s">S</param>
     public abstract void Write(Stream s);
 
+    /// <summary>
+    /// Writes the Entry While Checking Cancellation Before and After the Write
+    /// </summary>
+    /// <param name="s">Destination Stream</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    public virtual void Write(Stream s, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Write(s);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
     #endregion Public Methods
 
     #region Fields
@@ -69,18 +81,21 @@ public abstract class Entry
     #region Public Methods
 
     /// <summary>
-    /// Writes the entry in an encrypted form to the given stream.
+    /// Writes the Entry in an Encrypted Form to the Given Stream
     /// </summary>
     public void WriteEncrypted(
         Stream s,
         string contentID,
-        string passcode
+        string passcode,
+        CancellationToken cancellationToken = default
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         byte[] ivKey = SHA256.HashData(
             [
                 .. Metadata.GetBytes(),
-                .. Crypto.ComputeKeys(contentID, passcode, Metadata.KeyIndex)
+                .. Utilities.ComputeKeys(contentID, passcode, Metadata.KeyIndex)
             ]
         );
 
@@ -88,10 +103,12 @@ public abstract class Entry
 
         using (MemoryStream ms = new(tmp))
         {
-            Write(ms);
+            Write(ms, cancellationToken);
         }
 
-        _ = Crypto.AESCBCCFB128Encrypt(tmp, tmp, tmp.Length, [.. ivKey.Skip(16).Take(16)], [.. ivKey.Take(16)]);
+        cancellationToken.ThrowIfCancellationRequested();
+        _ = Utilities.AESEncrypt(tmp, tmp, tmp.Length, [.. ivKey.Skip(16).Take(16)], [.. ivKey.Take(16)]);
+        cancellationToken.ThrowIfCancellationRequested();
         s.Write(tmp, 0, tmp.Length);
     }
 
@@ -121,7 +138,7 @@ public abstract class Entry
 
         byte[] retVal = new byte[entryBytes.Length];
 
-        _ = Crypto.AESCBCCFB128Decrypt(
+        _ = Utilities.AESDecrypt(
             retVal,
             entryBytes,
             retVal.Length,
@@ -137,7 +154,7 @@ public abstract class Entry
     #region Public Methods
 
     /// <summary>
-    /// Decrypts the given bytes using the entry encryption.
+    /// Decrypts the Given Bytes Using the Entry Encryption
     /// </summary>
     public static byte[] Decrypt(
         byte[] entryBytes,
@@ -146,13 +163,15 @@ public abstract class Entry
         MetaEntryModel meta
     )
     {
-        return Decrypt(entryBytes, Crypto.ComputeKeys(contentID, passcode, meta.KeyIndex), meta);
+        return Decrypt(entryBytes, Utilities.ComputeKeys(contentID, passcode, meta.KeyIndex), meta);
     }
 
     /// <summary>
-    /// Decrypts the given entry using the entry encryption.
-    /// Throws an exception if it can't be decrypted.
+    /// Decrypts the Given Entry Using the Entry Encryption
     /// </summary>
+    /// <remarks>
+    /// Throws an exception if it can't be decrypted.
+    /// </remarks>
     public static byte[] Decrypt(
         byte[] entryBytes,
         PKG pkg,
@@ -169,7 +188,7 @@ public abstract class Entry
 
         return Decrypt(
             entryBytes,
-            Crypto.RSA2048Decrypt(entryKeys.Keys[3].key, RSAKeysetPKGDerivedKey3.Parameters),
+            Utilities.RSA2048Decrypt(entryKeys.Keys[3].Key, RSAKeysetPKGDerivedKey3.Parameters),
             meta
         );
     }

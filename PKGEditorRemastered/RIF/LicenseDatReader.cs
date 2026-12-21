@@ -20,26 +20,26 @@ public class LicenseDatReader(Stream stream) : ReaderBase(true, stream)
     /// <returns>License DAT Result</returns>
     public LicenseDat Read()
     {
-        if (Int != 0x52494600)
+        if (NextInt != 0x52494600)
         {
             throw new Exception("License did not have expected RIF header");
         }
 
-        short version = Short;
-        short unknown = Short;
-        ulong psnAccountId = ULong;
-        long startTime = Long;
-        long endTime = Long;
+        short version = NextShort;
+        short unknown = NextShort;
+        ulong psnAccountId = NextUnsignedLong;
+        long startTime = NextLong;
+        long endTime = NextLong;
         string contentId = Encoding.ASCII.GetString(ReadBytes(48))[..36];
-        LICENSE_TYPE licenseType = (LICENSE_TYPE)Short;
-        DRM_TYPE drmType = (DRM_TYPE)Short;
-        CONTENT_TYPE contentType = (CONTENT_TYPE)Short;
-        short skuFlag = Short;
-        int flags = Int;
-        int unknown5C = Int;
-        int unknown60 = Int;
-        int unknown64 = Int;
-        int unknownFlag = Int;
+        LICENSE_TYPE licenseType = (LICENSE_TYPE)NextShort;
+        DRM_TYPE drmType = (DRM_TYPE)NextShort;
+        CONTENT_TYPE contentType = (CONTENT_TYPE)NextShort;
+        short skuFlag = NextShort;
+        int flags = NextInt;
+        int unknown5C = NextInt;
+        int unknown60 = NextInt;
+        int unknown64 = NextInt;
+        int unknownFlag = NextInt;
 
         SourceStream.Position += 468;
 

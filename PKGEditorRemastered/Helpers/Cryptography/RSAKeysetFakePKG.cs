@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.Helpers.Cryptography;
 
 /// <summary>
-/// Provides the RSA keyset used for fake package image-key operations.
+/// Provides the RSA Keyset Used for Fake PlayStation Package (PKG) Image-Key Operations
 /// </summary>
 public static class RSAKeysetFakePKG
 {
@@ -116,7 +116,7 @@ public static class RSAKeysetFakePKG
     #region Public Properties
 
     /// <summary>
-    /// A copy of the RSA parameters for the fake PKG keyset.
+    /// A Copy of the RSA Parameters for the Fake PKG Keyset
     /// </summary>
     public static RSAParameters Parameters
     {

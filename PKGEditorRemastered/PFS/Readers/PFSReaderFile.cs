@@ -5,31 +5,39 @@ using PKGEditorRemastered.PFS.Helpers;
 namespace PKGEditorRemastered.PFS.Readers;
 
 /// <summary>
-/// Represents a file in a PFS image.
+/// Represents a File in a PFS Image
 /// </summary>
+/// <param name="r">Memory Reader</param>
 public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
 {
 
     #region Fields
 
     /// <summary>
-    /// Blocks
-    /// </summary>
-    public int[]? Blocks;
-
-    /// <summary>
-    /// Reader
+    /// Memory Reader
     /// </summary>
     private readonly IMemoryReader _reader = r;
 
     #endregion Fields
 
+    #region Properties
+
+    /// <summary>
+    /// File Blocks
+    /// </summary>
+    public int[]? Blocks { get; set; }
+
+    #endregion Properties
+
     #region Public Methods
 
     /// <summary>
-    /// Get View
+    /// Retrieves a Memory Reader for the File's Data
     /// </summary>
-    /// <returns>I Memory Reader Result</returns>
+    /// <remarks>
+    /// The memory reader could either be a chunked reader if blocks are defined or a direct accessor if not.
+    /// </remarks>
+    /// <returns>A memory reader for the file's data.</returns>
     public IMemoryReader GetView()
     {
         if (Blocks is not null)
@@ -41,38 +49,45 @@ public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
     }
 
     /// <summary>
-    /// Save
+    /// Saves the File to the Specified Path
     /// </summary>
-    /// <param name="path">Path</param>
-    /// <param name="decompress">Decompress</param>
-    public void Save(string path, bool decompress = false)
+    /// <param name="path">File Path</param>
+    /// <param name="decompress">Decompression Flag</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    public void Save(
+        string path,
+        bool decompress = false,
+        CancellationToken cancellationToken = default
+    )
     {
-        byte[] buf = new byte[Constants.HEX_10000];
+        byte[] buffer = new byte[Constants.HEX_10000];
         using FileStream file = File.OpenWrite(path);
-        long sz = Size;
+        long size = Size;
 
-        file.SetLength(sz);
+        file.SetLength(size);
 
-        long pos = 0;
+        long position = 0;
         IMemoryReader reader = GetView();
 
         if (decompress && Size != CompressedSize)
         {
-            sz = CompressedSize;
-
+            size = CompressedSize;
             reader = new PFSCReader(reader);
         }
 
-        while (sz > 0)
+        // Read the file in chunks and write to the output file
+        while (size > 0)
         {
-            int toRead = (int)Math.Min(sz, buf.Length);
+            cancellationToken.ThrowIfCancellationRequested();
 
-            reader.Read(pos, buf, 0, toRead);
-            file.Write(buf, 0, toRead);
+            int toRead = (int)Math.Min(size, buffer.Length);
 
-            pos += toRead;
+            reader.Read(position, buffer, 0, toRead);
+            file.Write(buffer, 0, toRead);
 
-            sz -= toRead;
+            position += toRead;
+
+            size -= toRead;
         }
     }
 

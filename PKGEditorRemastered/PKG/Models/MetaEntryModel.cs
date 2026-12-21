@@ -1,11 +1,12 @@
 using PKGEditorRemastered.Helpers;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 
 namespace PKGEditorRemastered.PKG.Models;
 
 /// <summary>
-/// The representation of an entry in the PKG entry table.
+/// The Representation of an Entry in the PKG Entry Table
 /// </summary>
 public class MetaEntryModel
 {
@@ -52,12 +53,12 @@ public class MetaEntryModel
     /// <param name="s">S</param>
     public void Write(Stream s)
     {
-        s.WriteUInt32BE((uint)ID);
-        s.WriteUInt32BE(NameTableOffset);
-        s.WriteUInt32BE(Flags1);
-        s.WriteUInt32BE(Flags2);
-        s.WriteUInt32BE(DataOffset);
-        s.WriteUInt32BE(DataSize);
+        s.WriteUnsignedInt((uint)ID, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(NameTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(Flags1, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(Flags2, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(DataOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(DataSize, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
 
         s.Position += 8; // pad
     }
@@ -71,12 +72,12 @@ public class MetaEntryModel
     {
         MetaEntryModel ret = new()
         {
-            ID = (ENTRY_ID)s.ReadUInt32BE(),
-            NameTableOffset = s.ReadUInt32BE(),
-            Flags1 = s.ReadUInt32BE(),
-            Flags2 = s.ReadUInt32BE(),
-            DataOffset = s.ReadUInt32BE(),
-            DataSize = s.ReadUInt32BE()
+            ID = (ENTRY_ID)s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            NameTableOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            Flags1 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            Flags2 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            DataOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            DataSize = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG)
         };
 
         s.Position += 8;
@@ -87,13 +88,13 @@ public class MetaEntryModel
     #region Properties
 
     /// <summary>
-    /// Gets the entry encryption key index.
+    /// Gets the Entry Encryption Key Index
     /// </summary>
     /// <value>The key index encoded in the entry flags.</value>
     public uint KeyIndex => (Flags2 & 0xF000) >> 12;
 
     /// <summary>
-    /// Gets whether the entry is encrypted.
+    /// Gets Whether the Entry Is Encrypted
     /// </summary>
     /// <value>Whether the encryption flag is set.</value>
     public bool Encrypted => (Flags1 & Constants.HEX_80000000) != 0;

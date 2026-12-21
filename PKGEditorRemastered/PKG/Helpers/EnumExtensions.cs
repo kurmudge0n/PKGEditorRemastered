@@ -4,7 +4,7 @@ using System.Reflection;
 namespace PKGEditorRemastered.PKG.Helpers;
 
 /// <summary>
-/// Provides extension methods for working with enum values.
+/// Provides Extension Methods for Working with Enum Values
 /// </summary>
 public static class EnumExtensions
 {
@@ -12,7 +12,7 @@ public static class EnumExtensions
     #region Public Methods
 
     /// <summary>
-    /// Gets the description associated with an enum value.
+    /// Gets the Description Associated with an Enum Value
     /// </summary>
     /// <typeparam name="T">Enum Type</typeparam>
     /// <param name="enumValue">Enum Value</param>

@@ -1,53 +1,53 @@
 namespace PKGEditorRemastered.PFS.Readers;
 
 /// <summary>
-/// Represents a file or directory in a PFS image.
+/// Represents a File or Directory in a PFS Image
 /// </summary>
 public abstract class PFSReaderNode
 {
 
-    #region Fields
+    #region Properties
 
     /// <summary>
-    /// Parent
+    /// Parent Directory
     /// </summary>
-    public PFSReaderDir? Parent;
+    public PFSReaderDirectory? Parent { get; set; }
 
     /// <summary>
-    /// Name
+    /// Node Name
     /// </summary>
-    public required string Name;
+    public required string Name { get; set; }
 
     /// <summary>
-    /// Offset
+    /// Node Offset
     /// </summary>
-    public long Offset;
+    public long Offset { get; set; }
 
     /// <summary>
-    /// Size
+    /// Node Size
     /// </summary>
-    public long Size;
+    public long Size { get; set; }
 
     /// <summary>
-    /// Compressed Size
+    /// Node Compressed Size
     /// </summary>
-    public long CompressedSize;
+    public long CompressedSize { get; set; }
 
     /// <summary>
-    /// Ino
+    /// Node Inode Number
     /// </summary>
-    public uint InodeNumber;
+    public uint InodeNumber { get; set; }
 
-    #endregion Fields
+    #endregion Properties
 
     #region Properties
 
     /// <summary>
-    /// Full Name
+    /// Full Node Path
     /// </summary>
     /// <value>Full path of the node</value>
-    public string FullName => Parent is not null
-        ? Parent.FullName + "/" + Name
+    public string FullPath => Parent is not null
+        ? Parent.FullPath + "/" + Name
         : Name;
 
     #endregion Properties

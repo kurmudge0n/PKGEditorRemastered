@@ -3,7 +3,7 @@ using PKGEditorRemastered.PKG.Models;
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// Read-only package entry cells with numeric values for sorting.
+/// Read-Only Package Entry Cells with Numeric Values for Sorting
 /// </summary>
 /// <param name="entry">Package Entry</param>
 public sealed class PKGEntryRowModel(
@@ -14,37 +14,37 @@ public sealed class PKGEntryRowModel(
     #region Properties
 
     /// <summary>
-    /// Original Package Entry For Preview And Extraction
+    /// Original Package Entry for Preview and Extraction
     /// </summary>
     public MetaEntryModel Entry { get; } = entry;
 
     /// <summary>
-    /// Entry identifier text.
+    /// Entry Identifier Text
     /// </summary>
     public string ID { get; } = entry.ID.ToString();
 
     /// <summary>
-    /// Numeric identifier.
+    /// Numeric Identifier
     /// </summary>
     public uint IDValue { get; } = (uint)entry.ID;
 
     /// <summary>
-    /// Entry size in bytes.
+    /// Entry Size in Bytes
     /// </summary>
     public uint Size { get; } = entry.DataSize;
 
     /// <summary>
-    /// Package byte offset.
+    /// Package Byte Offset
     /// </summary>
     public uint Offset { get; } = entry.DataOffset;
 
     /// <summary>
-    /// Whether the entry is encrypted.
+    /// Whether the Entry Is Encrypted
     /// </summary>
     public bool Encrypted { get; } = entry.Encrypted;
 
     /// <summary>
-    /// Encryption key index.
+    /// Encryption Key Index
     /// </summary>
     public uint Key { get; } = entry.KeyIndex;
 

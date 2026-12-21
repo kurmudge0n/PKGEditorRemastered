@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides a read-only stream view over memory accessed through an <see cref="IMemoryReader"/>.
+/// Provides a Read-Only Stream View Over Memory Accessed Through An <see cref="IMemoryReader"/>
 /// </summary>
 /// <param name="reader">Memory Reader</param>
 /// <param name="size">Stream Length In Bytes</param>
@@ -58,7 +58,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     }
 
     /// <summary>
-    /// Stream Length In Bytes
+    /// Stream Length in Bytes
     /// </summary>
     public override long Length { get; } = size;
 
@@ -76,7 +76,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     #region Public Methods
 
     /// <summary>
-    /// Reads the requested number of bytes from the stream.
+    /// Reads the Requested Number of Bytes From the Stream
     /// </summary>
     /// <param name="buffer">Read Byte Buffer Array</param>
     /// <param name="offset">Zero-Based Byte Offset</param>
@@ -96,7 +96,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     }
 
     /// <summary>
-    /// Sets the position within the stream.
+    /// Sets the Position Within the Stream
     /// </summary>
     /// <param name="offset">Byte Offset</param>
     /// <param name="origin">Seek Origin</param>
@@ -126,7 +126,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     #region Not Supported
 
     /// <summary>
-    /// Clears all buffers for the stream and causes any buffered data to be written to the underlying device.
+    /// Clears All Buffers for the Stream and Causes Any Buffered Data to Be Written to the Underlying Device
     /// </summary>
     /// <exception cref="NotImplementedException">The method is not implemented.</exception>
     public override void Flush()
@@ -135,7 +135,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     }
 
     /// <summary>
-    /// Sets the length of the current stream.
+    /// Sets the Length of the Current Stream
     /// </summary>
     /// <param name="value">Stream Length In Bytes</param>
     /// <exception cref="NotImplementedException">The method is not implemented.</exception>
@@ -145,7 +145,7 @@ public partial class StreamWrapper(IMemoryReader reader, long size) : Stream
     }
 
     /// <summary>
-    /// Writes a sequence of bytes to the current stream.
+    /// Writes a Sequence of Bytes to the Current Stream
     /// </summary>
     /// <param name="buffer">Write Byte Buffer Array</param>
     /// <param name="offset">Zero-Based Byte Offset</param>

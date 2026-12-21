@@ -5,7 +5,7 @@ using System.Text;
 namespace PKGEditorRemastered.PKGEditor.Views.SFOEditor;
 
 /// <summary>
-/// Stages, validates, and applies the original guided SFO fields and flags.
+/// Stages, Validates, and Applies the Original Guided SFO Fields and Flags
 /// </summary>
 public partial class SFOGuidedEditorView : ContentView
 {
@@ -13,87 +13,87 @@ public partial class SFOGuidedEditorView : ContentView
     #region Fields
 
     /// <summary>
-    /// UTF-8 encoder that rejects invalid Unicode.
+    /// UTF-8 Encoder That Rejects Invalid Unicode
     /// </summary>
     private static readonly UTF8Encoding s_strictUtf8 = new(false, true);
 
     /// <summary>
-    /// Checkboxes for ATTRIBUTE bit positions.
+    /// Checkboxes for ATTRIBUTE Bit Positions
     /// </summary>
     private readonly CheckBox[] _attributeChecks = new CheckBox[32];
 
     /// <summary>
-    /// Checkboxes for ATTRIBUTE2 bit positions.
+    /// Checkboxes for ATTRIBUTE2 Bit Positions
     /// </summary>
     private readonly CheckBox[] _attribute2Checks = new CheckBox[32];
 
     /// <summary>
-    /// The caller-owned SFO.
+    /// The Caller-Owned SFO
     /// </summary>
     private ParamSFO? _sfo;
 
     /// <summary>
-    /// Suppresses input handlers while controls are initialized.
+    /// Suppresses Input Handlers While Controls Are Initialized
     /// </summary>
     private bool _changing = true;
 
     /// <summary>
-    /// Prevents guided changes to a signed or otherwise protected SFO.
+    /// Prevents Guided Changes to a Signed or Otherwise Protected SFO
     /// </summary>
     private bool _isReadOnly;
 
     /// <summary>
-    /// The selected supported category at the last load or successful apply.
+    /// The Selected Supported Category at the Last Load or Successful Apply
     /// </summary>
     private string? _initialCategory;
 
     /// <summary>
-    /// The stored category code, including unsupported codes.
+    /// The Stored Category Code, Including Unsupported Codes
     /// </summary>
     private string? _loadedCategory;
 
     /// <summary>
-    /// The content ID at the last load or successful apply.
+    /// The Content ID at the Last Load or Successful Apply
     /// </summary>
     private string _initialContentId = string.Empty;
 
     /// <summary>
-    /// The title at the last load or successful apply.
+    /// The Title at the Last Load or Successful Apply
     /// </summary>
     private string _initialTitle = string.Empty;
 
     /// <summary>
-    /// The application version at the last load or successful apply.
+    /// The Application Version at the Last Load or Successful Apply
     /// </summary>
     private string _initialAppVersion = string.Empty;
 
     /// <summary>
-    /// The package version at the last load or successful apply.
+    /// The Package Version at the Last Load or Successful Apply
     /// </summary>
     private string _initialVersion = string.Empty;
 
     /// <summary>
-    /// The app type selection at the last load or successful apply.
+    /// The App Type Selection at the Last Load or Successful Apply
     /// </summary>
     private int _initialAppTypeIndex;
 
     /// <summary>
-    /// The download size selection at the last load or successful apply.
+    /// The Download Size Selection at the Last Load or Successful Apply
     /// </summary>
     private int _initialDownloadSizeIndex;
 
     /// <summary>
-    /// The ATTRIBUTE flags at the last load or successful apply.
+    /// The ATTRIBUTE Flags at the Last Load or Successful Apply
     /// </summary>
     private int _initialAttributeFlags;
 
     /// <summary>
-    /// The ATTRIBUTE2 flags at the last load or successful apply.
+    /// The ATTRIBUTE2 Flags at the Last Load or Successful Apply
     /// </summary>
     private int _initialAttribute2Flags;
 
     /// <summary>
-    /// Whether ATTRIBUTE2 existed at the last load or successful apply.
+    /// Whether ATTRIBUTE2 Existed at the Last Load or Successful Apply
     /// </summary>
     private bool _initialAttribute2Enabled;
 
@@ -102,17 +102,17 @@ public partial class SFOGuidedEditorView : ContentView
     #region Events
 
     /// <summary>
-    /// Raised when the user requests to apply staged guided changes.
+    /// Raised When the User Requests to Apply Staged Guided Changes
     /// </summary>
     public event EventHandler? ApplyRequested;
 
     /// <summary>
-    /// Raised when guided fields change their pending state.
+    /// Raised When Guided Fields Change Their Pending State
     /// </summary>
     public event EventHandler? PendingChanged;
 
     /// <summary>
-    /// Raised after a successful apply changes the supplied SFO.
+    /// Raised After a Successful Apply Changes the Supplied SFO
     /// </summary>
     public event EventHandler? Changed;
 
@@ -121,7 +121,7 @@ public partial class SFOGuidedEditorView : ContentView
     #region Properties
 
     /// <summary>
-    /// Gets whether guided controls contain unapplied edits.
+    /// Gets Whether Guided Controls Contain Unapplied Edits
     /// </summary>
     /// <value>True when the current controls differ from their loaded values.</value>
     public bool HasPendingEdits
@@ -152,7 +152,7 @@ public partial class SFOGuidedEditorView : ContentView
     #region Constructors
 
     /// <summary>
-    /// Creates the guided SFO editor.
+    /// Creates the Guided SFO Editor
     /// </summary>
     public SFOGuidedEditorView()
     {
@@ -174,7 +174,7 @@ public partial class SFOGuidedEditorView : ContentView
     #region Public Methods
 
     /// <summary>
-    /// Loads an SFO and discards any previously staged guided edits.
+    /// Loads an SFO and Discards Any Previously Staged Guided Edits
     /// </summary>
     /// <param name="sfo">Caller-Owned SFO To Edit</param>
     /// <param name="isReadOnly">Whether The SFO Must Not Be Changed</param>
@@ -237,7 +237,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Applies all changed guided fields after validating the complete draft.
+    /// Applies All Changed Guided Fields After Validating the Complete Draft
     /// </summary>
     /// <exception cref="InvalidOperationException">The SFO is missing, read-only, or the draft is invalid.</exception>
     public void ApplyChanges()
@@ -287,7 +287,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Displays a validation or coordination message in the guided editor.
+    /// Displays a Validation or Coordination Message in the Guided Editor
     /// </summary>
     /// <param name="message">Status Message</param>
     public void SetStatus(string message)
@@ -300,7 +300,7 @@ public partial class SFOGuidedEditorView : ContentView
     #region Private Methods
 
     /// <summary>
-    /// Creates the 32 labeled checkboxes for one attribute bit field.
+    /// Creates the 32 Labeled Checkboxes for One Attribute Bit Field
     /// </summary>
     /// <param name="names">Bit Labels</param>
     /// <param name="checks">Checkbox Storage</param>
@@ -343,7 +343,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Captures the current control values as the clean baseline.
+    /// Captures the Current Control Values as the Clean Baseline
     /// </summary>
     private void CaptureBaseline()
     {
@@ -369,7 +369,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Enables or disables guided controls according to category and read-only state.
+    /// Enables or Disables Guided Controls According to Category and Read-Only State
     /// </summary>
     private void SetControlEditability()
     {
@@ -407,7 +407,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Returns the selected category code when it is a supported option.
+    /// Returns the Selected Category Code When It Is a Supported Option
     /// </summary>
     /// <returns>Selected Category Code, Or Null</returns>
     private string? GetSelectedCategory()
@@ -416,7 +416,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Returns whether a category uses the game-specific guided fields.
+    /// Returns Whether a Category Uses the Game-Specific Guided Fields
     /// </summary>
     /// <param name="category">Category Code</param>
     /// <returns>Whether The Category Starts With A Game Code</returns>
@@ -426,7 +426,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Reads an integer SFO field without interpreting non-integer values as flags.
+    /// Reads an Integer SFO Field Without Interpreting Non-Integer Values as Flags
     /// </summary>
     /// <param name="value">SFO Value</param>
     /// <returns>Integer Value, Or Zero</returns>
@@ -436,7 +436,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Combines the checked bit positions into a signed 32-bit flag value.
+    /// Combines the Checked Bit Positions Into a Signed 32-Bit Flag Value
     /// </summary>
     /// <param name="checks">Bit Checkboxes</param>
     /// <returns>Combined 32-Bit Flags</returns>
@@ -456,7 +456,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Displays the set bits in a signed 32-bit flag value.
+    /// Displays the Set Bits in a Signed 32-Bit Flag Value
     /// </summary>
     /// <param name="checks">Bit Checkboxes</param>
     /// <param name="flags">Combined 32-Bit Flags</param>
@@ -469,7 +469,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Resolves a supported download size to its picker position.
+    /// Resolves a Supported Download Size to Its Picker Position
     /// </summary>
     /// <param name="size">Download Size In Bytes</param>
     /// <returns>Picker Position, Or Minus One For An Unsupported Value</returns>
@@ -493,7 +493,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Creates all pending SFO replacements after validating each changed field.
+    /// Creates All Pending SFO Replacements After Validating Each Changed Field
     /// </summary>
     /// <param name="changes">Validated Key Replacements</param>
     /// <param name="error">Validation Error, If Any</param>
@@ -682,7 +682,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Checks the original SFO content ID shape and supported ASCII characters.
+    /// Checks the Original SFO Content ID Shape and Supported ASCII Characters
     /// </summary>
     /// <param name="contentId">Entered Content ID</param>
     /// <returns>Whether The Content ID Is Valid</returns>
@@ -725,7 +725,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Validates a text value against its UTF-8 storage capacity.
+    /// Validates a Text Value Against Its UTF-8 Storage Capacity
     /// </summary>
     /// <param name="value">Entered Text</param>
     /// <param name="maxLength">Maximum Storage Length In Bytes</param>
@@ -772,7 +772,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Compares an existing value with a proposed replacement.
+    /// Compares an Existing Value with a Proposed Replacement
     /// </summary>
     /// <param name="current">Current SFO Value</param>
     /// <param name="replacement">Proposed SFO Value</param>
@@ -791,7 +791,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the pending indicator and apply-button state.
+    /// Updates the Pending Indicator and Apply-Button State
     /// </summary>
     private void UpdatePendingIndicator()
     {
@@ -814,7 +814,7 @@ public partial class SFOGuidedEditorView : ContentView
     #region Event Handlers
 
     /// <summary>
-    /// Refreshes the pending state after a text field changes.
+    /// Refreshes the Pending State After a Text Field Changes
     /// </summary>
     /// <param name="sender">Changed Text Field</param>
     /// <param name="e">Text Change Arguments</param>
@@ -824,7 +824,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Refreshes the pending state after a picker changes.
+    /// Refreshes the Pending State After a Picker Changes
     /// </summary>
     /// <param name="sender">Changed Picker</param>
     /// <param name="e">Selection Change Arguments</param>
@@ -834,7 +834,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Refreshes the pending state after a flag checkbox changes.
+    /// Refreshes the Pending State After a Flag Checkbox Changes
     /// </summary>
     /// <param name="sender">Changed Checkbox</param>
     /// <param name="e">Checkbox Change Arguments</param>
@@ -844,7 +844,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates ATTRIBUTE2 control availability and pending state.
+    /// Updates ATTRIBUTE2 Control Availability and Pending State
     /// </summary>
     /// <param name="sender">Enable Checkbox</param>
     /// <param name="e">Checkbox Change Arguments</param>
@@ -866,7 +866,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Refreshes the pending state and clears stale validation text.
+    /// Refreshes the Pending State and Clears Stale Validation Text
     /// </summary>
     private void OnInputChanged()
     {
@@ -882,7 +882,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Enables game-specific fields when the selected category is a game category.
+    /// Enables Game-Specific Fields When the Selected Category Is a Game Category
     /// </summary>
     private void UpdateCategoryControls()
     {
@@ -896,7 +896,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Requests the parent editor to validate and apply guided changes.
+    /// Requests the Parent Editor to Validate and Apply Guided Changes
     /// </summary>
     /// <param name="sender">Apply Button</param>
     /// <param name="e">Click Arguments</param>
@@ -909,7 +909,7 @@ public partial class SFOGuidedEditorView : ContentView
     }
 
     /// <summary>
-    /// Discards staged values and restores the current SFO fields.
+    /// Discards Staged Values and Restores the Current SFO Fields
     /// </summary>
     /// <param name="sender">Discard Button</param>
     /// <param name="e">Click Arguments</param>

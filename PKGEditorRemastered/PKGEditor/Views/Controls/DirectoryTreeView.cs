@@ -5,7 +5,7 @@ using PKGEditorRemastered.PKGEditor.Models;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Native Windows folder tree with expandable image roots and directories.
+/// Native Windows Folder Tree with Expandable Image Roots and Directories
 /// </summary>
 public sealed partial class DirectoryTreeView : View
 {
@@ -13,17 +13,17 @@ public sealed partial class DirectoryTreeView : View
     #region Fields
 
     /// <summary>
-    /// Detached image roots.
+    /// Detached Image Roots
     /// </summary>
     private IReadOnlyList<PFSBrowserDirectoryModel> _roots = [];
 
     /// <summary>
-    /// Native nodes mapped to detached directories.
+    /// Native Nodes Mapped to Detached Directories
     /// </summary>
     private readonly Dictionary<TreeViewNode, PFSBrowserDirectoryModel> _nodes = [];
 
     /// <summary>
-    /// Directory nodes used for programmatic selection.
+    /// Directory Nodes Used for Programmatic Selection
     /// </summary>
     private readonly Dictionary<PFSBrowserDirectoryModel, TreeViewNode> _directoryNodes = [];
 
@@ -37,12 +37,12 @@ public sealed partial class DirectoryTreeView : View
     #region Properties
 
     /// <summary>
-    /// Selected directory.
+    /// Selected Directory
     /// </summary>
     internal PFSBrowserDirectoryModel? SelectedDirectory { get; private set; }
 
     /// <summary>
-    /// Tree selection notification.
+    /// Tree Selection Notification
     /// </summary>
     public event EventHandler? SelectionChanged;
 
@@ -51,7 +51,7 @@ public sealed partial class DirectoryTreeView : View
     #region Internal Methods
 
     /// <summary>
-    /// Rebuilds the tree for a new snapshot.
+    /// Rebuilds the Tree for a New Snapshot
     /// </summary>
     /// <param name="roots">Image Roots</param>
     /// <param name="isPackage">Whether Roots Are Package Images</param>
@@ -65,7 +65,7 @@ public sealed partial class DirectoryTreeView : View
     }
 
     /// <summary>
-    /// Selects a directory and expands its ancestors.
+    /// Selects a Directory and Expands Its Ancestors
     /// </summary>
     /// <param name="directory">Directory To Select</param>
     internal void SelectDirectory(PFSBrowserDirectoryModel directory)
@@ -93,7 +93,7 @@ public sealed partial class DirectoryTreeView : View
     #region Protected Methods
 
     /// <summary>
-    /// Populates the native control after handler creation.
+    /// Populates the Native Control After Handler Creation
     /// </summary>
     protected override void OnHandlerChanged()
     {
@@ -106,7 +106,7 @@ public sealed partial class DirectoryTreeView : View
     #region Private Methods
 
     /// <summary>
-    /// Builds native image and directory tree nodes.
+    /// Builds Native Image and Directory Tree Nodes
     /// </summary>
     private void Populate()
     {
@@ -148,7 +148,7 @@ public sealed partial class DirectoryTreeView : View
     }
 
     /// <summary>
-    /// Builds one directory subtree.
+    /// Builds One Directory Subtree
     /// </summary>
     /// <param name="directory">Directory Snapshot</param>
     /// <param name="displayName">Optional Display Name</param>
@@ -169,7 +169,7 @@ public sealed partial class DirectoryTreeView : View
     }
 
     /// <summary>
-    /// Updates the detached selection and notifies the browser.
+    /// Updates the Detached Selection and Notifies the Browser
     /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="e">Selection Arguments</param>

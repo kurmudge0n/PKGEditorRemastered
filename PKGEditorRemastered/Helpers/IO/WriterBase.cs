@@ -3,7 +3,7 @@ using PKGEditorRemastered.Helpers.Structures;
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides methods for writing numeric values and byte arrays to a stream with configurable byte order.
+/// Provides Methods for Writing Numeric Values and Byte Arrays to a Stream with Configurable Byte Order
 /// </summary>
 /// <param name="flipEndian">Reverse Multi-Byte Order Write Flag</param>
 /// <param name="stream">Stream</param>
@@ -13,7 +13,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     #region Fields
 
     /// <summary>
-    /// The buffer used for writing values to the stream.
+    /// The Buffer Used for Writing Values to the Stream
     /// </summary>
     private StorageStruct _buffer;
 
@@ -22,7 +22,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     #region Protected Properties
 
     /// <summary>
-    /// Gets the stream used by this writer.
+    /// Gets the Stream Used by This Writer
     /// </summary>
     protected Stream SourceStream { get; } = stream;
 
@@ -31,7 +31,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     #region Protected Methods
 
     /// <summary>
-    /// Writes a byte to the underlying stream.
+    /// Writes a Byte to the Underlying Stream
     /// </summary>
     /// <param name="b">Byte Value</param>
     protected void Write(byte b)
@@ -40,7 +40,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a signed byte.
+    /// Writes a Signed Byte
     /// </summary>
     /// <param name="sb">Signed Byte Value</param>
     protected void Write(sbyte sb)
@@ -49,7 +49,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 16-bit unsigned integer using the configured byte order.
+    /// Writes a 16-Bit Unsigned Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">16-bit Unsigned Integer Value</param>
     protected void Write(ushort u)
@@ -60,7 +60,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 16-bit signed integer using the configured byte order.
+    /// Writes a 16-Bit Signed Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">16-bit Signed Integer Value </param>
     protected void Write(short u)
@@ -71,7 +71,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 32-bit unsigned integer using the configured byte order.
+    /// Writes a 32-Bit Unsigned Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">32-bit Unsigned Integer Value</param>
     protected void Write(uint u)
@@ -82,7 +82,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 32-bit signed integer using the configured byte order.
+    /// Writes a 32-Bit Signed Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">32-bit Signed Integer Value</param>
     protected void Write(int u)
@@ -93,7 +93,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 64-bit unsigned integer using the configured byte order.
+    /// Writes a 64-Bit Unsigned Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">64-bit Unsigned Integer Value</param>
     protected void Write(ulong u)
@@ -104,7 +104,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a 64-bit signed integer using the configured byte order.
+    /// Writes a 64-Bit Signed Integer Using the Configured Byte Order
     /// </summary>
     /// <param name="u">64-bit Signed Integer Value</param>
     protected void Write(long u)
@@ -115,7 +115,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     }
 
     /// <summary>
-    /// Writes a byte array to the underlying stream.
+    /// Writes a Byte Array to the Underlying Stream
     /// </summary>
     /// <param name="b">Byte Array Value</param>
     protected void Write(byte[] b)
@@ -133,7 +133,7 @@ public class WriterBase(bool flipEndian, Stream stream)
     #region Private Methods
 
     /// <summary>
-    /// Writes the specified number of bytes from the buffer to the stream in the configured byte order.
+    /// Writes the Specified Number of Bytes From the Buffer to the Stream in the Configured Byte Order
     /// </summary>
     /// <param name="count">Bytes to Write</param>
     private void WriteEndian(int count)

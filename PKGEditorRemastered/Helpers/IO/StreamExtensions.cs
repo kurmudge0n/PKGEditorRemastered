@@ -1,687 +1,607 @@
+using PKGEditorRemastered.Helpers.Enums;
 using System.Text;
 
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides extension methods for reading and writing numeric values, strings, and binary data in streams.
+/// Provides Extension Methods for Reading and Writing Numeric Values, Strings, and Binary Data in Streams
 /// </summary>
 internal static class StreamExtensions
 {
 
     #region Numeric Stream Operations
 
-    #region Read Operations
+    #region Generic Read Operations
 
     /// <summary>
-    /// Reads a signed 8-bit integer from the stream.
+    /// Reads a Unsigned Integer of the Bit Depth Requested From the Stream of Type <typeparamref name="T"/>
     /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The signed 8-bit integer read from the stream.</returns>
-    public static sbyte ReadInt8(this Stream s)
+    /// <typeparam name="T">Requested Type</typeparam>
+    /// <param name="stream">Stream</param>
+    /// <param name="bitDepth">Bit Depth of the Integer</param>
+    /// <param name="endian">Endianness to Use When Reading the Integer</param>
+    /// <returns>The unsigned integer read from the stream.</returns>
+    /// <remarks>A 24-bit little-endian value can also be returned as an <see cref="int"/>.</remarks>
+    public static T ReadUnsignedInt<T>(
+        this Stream stream,
+        BIT_DEPTH bitDepth = BIT_DEPTH.EIGHT_BIT,
+        ENDIAN_TYPE endian = ENDIAN_TYPE.NONE
+    )
     {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes and converting them to a signed type.
-        return unchecked((sbyte)s.ReadUInt8());
-    }
-
-    /// <summary>
-    /// Reads one byte from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The byte read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">
-    /// Thrown if the stream ends before a byte can be read.
-    /// </exception>
-    public static byte ReadUInt8(this Stream s)
-    {
-        byte ret;
-        byte[] tmp = new byte[1];
-
-        s.ReadExactly(tmp);
-
-        ret = tmp[0];
-
-        return ret;
-    }
-
-    /// <summary>
-    /// Reads a 16-bit unsigned integer in little-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 16-bit unsigned integer read from the stream.</returns>
-    public static ushort ReadUInt16LE(this Stream s)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes and converting them to an unsigned type.
-        return unchecked((ushort)s.ReadInt16LE());
-    }
-
-    /// <summary>
-    /// Reads a 16-bit signed integer in little-endian byte order.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 16-bit signed integer read from the stream.</returns>
-    public static short ReadInt16LE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[2];
-
-        s.ReadExactly(tmp);
-
-        // The first and second bytes are masked with 0x00FF and shifted left by 8 bits to 0xFF00 respectively to
-        // ensure that only the relevant bits are used, preventing any potential sign extension issues when
-        // converting to a signed short.
-        ret = tmp[0] & 0x00FF;
-        ret |= (tmp[1] << 8) & 0xFF00;
-
-        return (short)ret;
-    }
-
-    /// <summary>
-    /// Reads a 16-bit unsigned integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 16-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static ushort ReadUInt16BE(this Stream s)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes and converting them to an unsigned type.
-        return unchecked((ushort)s.ReadInt16BE());
-    }
-
-    /// <summary>
-    /// Reads a 16-bit signed integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 16-bit signed integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static short ReadInt16BE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[2];
-
-        s.ReadExactly(tmp);
-
-        // The first and second bytes are masked with 0xFF00 and shifted left by 8 bits to 0x00FF respectively to
-        // ensure that only the relevant bits are used, preventing any potential sign extension issues when
-        // converting to a signed short.
-        ret = (tmp[0] << 8) & 0xFF00;
-        ret |= tmp[1] & 0x00FF;
-
-        return (short)ret;
-    }
-
-    /// <summary>
-    /// Reads a 24-bit unsigned integer in little-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 24-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static int ReadUInt24LE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[3];
-
-        s.ReadExactly(tmp);
-
-        // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00, and
-        // shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[0] & 0x0000FF;
-        ret |= (tmp[1] << 8) & 0x00FF00;
-        ret |= (tmp[2] << 16) & 0xFF0000;
-
-        return ret;
-    }
-
-    /// <summary>
-    /// Reads a 24-bit signed integer in little-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The sign-extended 24-bit integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static int ReadInt24LE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[3];
-
-        s.ReadExactly(tmp);
-
-        // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00, and
-        // shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[0] & 0x0000FF;
-        ret |= (tmp[1] << 8) & 0x00FF00;
-        ret |= (tmp[2] << 16) & 0xFF0000;
-
-        // If the most significant bit of the third byte is set, sign-extend the value to 32 bits, shift the result
-        // left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
-        if ((tmp[2] & 0x80) == 0x80)
+        if (typeof(T) == typeof(byte) && bitDepth == BIT_DEPTH.EIGHT_BIT)
         {
-            ret |= 0xFF << 24;
+            byte[] buffer = new byte[1];
+
+            stream.ReadExactly(buffer);
+
+            return (T)(object)buffer[0];
         }
-
-        return ret;
-    }
-
-    /// <summary>
-    /// Reads a 24-bit unsigned integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 24-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static uint ReadUInt24BE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[3];
-
-        s.ReadExactly(tmp);
-
-        // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00, and
-        // shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[2] & 0x0000FF;
-        ret |= (tmp[1] << 8) & 0x00FF00;
-        ret |= (tmp[0] << 16) & 0xFF0000;
-
-        return (uint)ret;
-    }
-
-    /// <summary>
-    /// Reads a 24-bit signed integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The sign-extended 24-bit integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static int ReadInt24BE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[3];
-
-        s.ReadExactly(tmp);
-
-        // The first, second, and third bytes are masked with 0xFF0000, shifted left by 8 bits to 0x00FF00, and
-        // shifted left by 16 bits to 0x0000FF respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[2] & 0x0000FF;
-        ret |= (tmp[1] << 8) & 0x00FF00;
-        ret |= (tmp[0] << 16) & 0xFF0000;
-
-        // If the most significant bit of the first byte is set, sign-extend the value to 32 bits, shift the result
-        // left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
-        if ((tmp[0] & 0x80) == 0x80)
+        else if (typeof(T) == typeof(ushort) && bitDepth == BIT_DEPTH.SIXTEEN_BIT)
         {
-            ret |= 0xFF << 24;
+            return (T)(object)unchecked((ushort)stream.ReadSignedInt<short>(bitDepth, endian));
         }
+        else if (typeof(T) == typeof(int) && bitDepth == BIT_DEPTH.TWENTY_FOUR_BIT)
+        {
+            if (endian == ENDIAN_TYPE.LITTLE)
+            {
+                return (T)(object)(int)stream.ReadUnsignedInt<uint>(bitDepth, endian);
+            }
+            else
+            {
+                throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+        }
+        else if (typeof(T) == typeof(uint) && bitDepth == BIT_DEPTH.TWENTY_FOUR_BIT)
+        {
+            int retVal;
+            byte[] buffer = new byte[3];
 
-        return ret;
+            stream.ReadExactly(buffer);
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00,
+                    // and shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are
+                    // used, preventing any potential sign extension issues when converting to a signed integer.
+                    retVal = buffer[0] & 0x0000FF;
+                    retVal |= (buffer[1] << 8) & 0x00FF00;
+                    retVal |= (buffer[2] << 16) & 0xFF0000;
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // The first, second, and third bytes are masked with 0xFF0000, shifted left by 8 bits to 0x00FF00,
+                    // and shifted left by 16 bits to 0x0000FF respectively to ensure that only the relevant bits are
+                    // used, preventing any potential sign extension issues when converting to a signed integer.
+                    retVal = buffer[2] & 0x0000FF;
+                    retVal |= (buffer[1] << 8) & 0x00FF00;
+                    retVal |= (buffer[0] << 16) & 0xFF0000;
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            return (T)(object)(uint)retVal;
+        }
+        else if (typeof(T) == typeof(uint) && bitDepth == BIT_DEPTH.THIRTY_TWO_BIT)
+        {
+            return (T)(object)unchecked((uint)stream.ReadSignedInt<int>(bitDepth, endian));
+        }
+        else if (typeof(T) == typeof(ulong) && bitDepth == BIT_DEPTH.SIXTY_FOUR_BIT)
+        {
+            return (T)(object)unchecked((ulong)stream.ReadSignedInt<long>(bitDepth, endian));
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Type {typeof(T)}, with bit depth {bitDepth} and endianness {endian} is not supported for"
+                    + " reading unsigned integers."
+            );
+        }
     }
 
     /// <summary>
-    /// Reads a 32-bit unsigned integer in little-endian byte order from the stream.
+    /// Reads a Signed Integer of the Bit Depth Requested From the Stream of Type <typeparamref name="T"/>
     /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 32-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static uint ReadUInt32LE(this Stream s)
+    /// <typeparam name="T">Requested Type</typeparam>
+    /// <param name="stream">Stream</param>
+    /// <param name="bitDepth">Bit Depth of the Integer</param>
+    /// <param name="endian">Endianness to Use When Reading the Integer</param>
+    /// <returns>The signed integer read from the stream.</returns>
+    public static T ReadSignedInt<T>(
+        this Stream stream,
+        BIT_DEPTH bitDepth = BIT_DEPTH.EIGHT_BIT,
+        ENDIAN_TYPE endian = ENDIAN_TYPE.NONE
+    )
     {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes.
-        return unchecked((uint)s.ReadInt32LE());
+        if (typeof(T) == typeof(sbyte) && bitDepth == BIT_DEPTH.EIGHT_BIT)
+        {
+            return (T)(object)unchecked((sbyte)stream.ReadUnsignedInt<byte>(bitDepth, endian));
+        }
+        else if (typeof(T) == typeof(short) && bitDepth == BIT_DEPTH.SIXTEEN_BIT)
+        {
+            int retVal;
+            byte[] buffer = new byte[2];
+
+            stream.ReadExactly(buffer);
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // The first and second bytes are masked with 0x00FF and shifted left by 8 bits to 0xFF00
+                    // respectively to ensure that only the relevant bits are used, preventing any potential sign
+                    // extension issues when converting to a signed short.
+                    retVal = buffer[0] & 0x00FF;
+                    retVal |= (buffer[1] << 8) & 0xFF00;
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // The first and second bytes are masked with 0xFF00 and shifted left by 8 bits to 0x00FF
+                    // respectively to ensure that only the relevant bits are used, preventing any potential sign
+                    // extension issues when converting to a signed short.
+                    retVal = (buffer[0] << 8) & 0xFF00;
+                    retVal |= buffer[1] & 0x00FF;
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            return (T)(object)unchecked((short)retVal);
+        }
+        else if (typeof(T) == typeof(int) && bitDepth == BIT_DEPTH.TWENTY_FOUR_BIT)
+        {
+            int retVal;
+            byte[] buffer = new byte[3];
+
+            stream.ReadExactly(buffer);
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00,
+                    // and shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are
+                    // used, preventing any potential sign extension issues when converting to a signed integer.
+                    retVal = buffer[0] & 0x0000FF;
+                    retVal |= (buffer[1] << 8) & 0x00FF00;
+                    retVal |= (buffer[2] << 16) & 0xFF0000;
+
+                    // If the most significant bit of the third byte is set, sign-extend the value to 32 bits, shift
+                    // the result left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
+                    if ((buffer[2] & 0x80) == 0x80)
+                    {
+                        retVal |= 0xFF << 24;
+                    }
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // The first, second, and third bytes are masked with 0xFF0000, shifted left by 8 bits to 0x00FF00,
+                    // and shifted left by 16 bits to 0x0000FF respectively to ensure that only the relevant bits are
+                    // used, preventing any potential sign extension issues when converting to a signed integer.
+                    retVal = buffer[2] & 0x0000FF;
+                    retVal |= (buffer[1] << 8) & 0x00FF00;
+                    retVal |= (buffer[0] << 16) & 0xFF0000;
+
+                    // If the most significant bit of the first byte is set, sign-extend the value to 32 bits, shift
+                    // the result left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
+                    if ((buffer[0] & 0x80) == 0x80)
+                    {
+                        retVal |= 0xFF << 24;
+                    }
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            return (T)(object)retVal;
+        }
+        else if (typeof(T) == typeof(int) && bitDepth == BIT_DEPTH.THIRTY_TWO_BIT)
+        {
+            int retVal;
+            byte[] buffer = new byte[4];
+
+            stream.ReadExactly(buffer);
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // The first, second and third bytes are masked with 0x000000FF, shifted left by 8 bits to
+                    // 0x0000FF00, and shifted left by 16 bits to 0x00FF0000 respectively to ensure that only the
+                    // relevant bits are used, preventing any potential sign extension issues when converting to
+                    // a signed integer.
+                    retVal = buffer[0] & 0x000000FF;
+                    retVal |= (buffer[1] << 8) & 0x0000FF00;
+                    retVal |= (buffer[2] << 16) & 0x00FF0000;
+
+                    // The fourth byte is simply shifted left by 24 bits and combined with the previous result to
+                    // form the final 32-bit integer.
+                    retVal |= buffer[3] << 24;
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // The first, second and third bytes are masked with 0xFF000000, shifted left by 8 bits to
+                    // 0x00FF0000, and shifted left by 16 bits to 0x0000FF00 respectively to ensure that only the
+                    // relevant bits are used, preventing any potential sign extension issues when converting to
+                    // a signed integer.
+                    retVal = buffer[0] << 24;
+                    retVal |= (buffer[1] << 16) & 0x00FF0000;
+                    retVal |= (buffer[2] << 8) & 0x0000FF00;
+
+                    // The fourth byte is simply masked with 0x000000FF and combined with the previous result to
+                    // form the final 32-bit integer.
+                    retVal |= buffer[3] & 0x000000FF;
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            return (T)(object)retVal;
+        }
+        else if (typeof(T) == typeof(long) && bitDepth == BIT_DEPTH.SIXTY_FOUR_BIT)
+        {
+            long retVal;
+            byte[] buffer = new byte[8];
+
+            stream.ReadExactly(buffer);
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // The first four bytes are masked with 0x000000FF, shifted left by 8 bits to 0x0000FF00, shifted
+                    // left by 16 bits to 0x00FF0000, and shifted left by 24 bits to 0xFF000000 respectively to ensure
+                    // that only the relevant bits are used, preventing any potential sign extension issues when
+                    // converting to a signed long.
+                    retVal = buffer[4] & 0x000000FFL;
+                    retVal |= (buffer[5] << 8) & 0x0000FF00L;
+                    retVal |= (buffer[6] << 16) & 0x00FF0000L;
+                    retVal |= (buffer[7] << 24) & 0xFF000000L;
+
+                    // The next four bytes are masked and shifted in the same manner, but the result is shifted left
+                    // by 32 bits to occupy the upper half of the 64-bit long.
+                    retVal <<= 32;
+
+                    // The last four bytes are masked and shifted in the same manner, but the result is combined
+                    // with the previous result to form the final 64-bit long.
+                    retVal |= buffer[0] & 0x000000FFL;
+                    retVal |= (buffer[1] << 8) & 0x0000FF00L;
+                    retVal |= (buffer[2] << 16) & 0x00FF0000L;
+                    retVal |= (buffer[3] << 24) & 0xFF000000L;
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // The first four bytes are masked with 0xFF000000, shifted left by 8 bits to 0x00FF0000, shifted
+                    // left by 16 bits to 0x0000FF00, and shifted left by 24 bits to 0x000000FF respectively to ensure
+                    // that only the relevant bits are used, preventing any potential sign extension issues when
+                    // converting to a signed long.
+                    retVal = buffer[3] & 0x000000FFL;
+                    retVal |= (buffer[2] << 8) & 0x0000FF00L;
+                    retVal |= (buffer[1] << 16) & 0x00FF0000L;
+                    retVal |= (buffer[0] << 24) & 0xFF000000L;
+
+                    // The next four bytes are masked and shifted in the same manner, but the result is shifted left
+                    // by 32 bits to occupy the upper half of the 64-bit long.
+                    retVal <<= 32;
+
+                    // The last four bytes are masked and shifted in the same manner, but the result is combined with
+                    // the previous result to form the final 64-bit long.
+                    retVal |= buffer[7] & 0x000000FFL;
+                    retVal |= (buffer[6] << 8) & 0x0000FF00L;
+                    retVal |= (buffer[5] << 16) & 0x00FF0000L;
+                    retVal |= (buffer[4] << 24) & 0xFF000000L;
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            return (T)(object)retVal;
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Type {typeof(T)} with bit depth {bitDepth} and endianness {endian} is not"
+                    + " supported for reading signed integers."
+            );
+        }
+    }
+
+    #endregion Generic Read Operations
+
+    #region Generic Write Operations
+
+    /// <summary>
+    /// Writes an Unsigned Integer of the Bit Depth Requested to the Stream of Type <typeparamref name="T"/>
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="stream"></param>
+    /// <param name="intValue"></param>
+    /// <param name="bitDepth"></param>
+    /// <param name="endian"></param>
+    public static void WriteUnsignedInt<T>(
+        this Stream stream,
+        T intValue,
+        BIT_DEPTH bitDepth = BIT_DEPTH.EIGHT_BIT,
+        ENDIAN_TYPE endian = ENDIAN_TYPE.NONE
+    )
+    {
+        if (intValue is ushort shortValue && bitDepth == BIT_DEPTH.SIXTEEN_BIT)
+        {
+            ushort i = shortValue;
+
+            // The byte array will hold the two bytes of the integer in the specified endianness.
+            byte[] buffer = endian switch {
+
+                // Build a temporary byte array to hold the two bytes of the integer in little-endian order.
+                // Populate with the least significant byte first, followed by the most significant byte.
+                // This ensures that the integer is represented in little-endian format.
+                ENDIAN_TYPE.LITTLE => [
+                    (byte)(i & 0xFF),
+                    (byte)((i >> 8) & 0xFF)
+                ],
+
+                // Build a temporary byte array to hold the two bytes of the integer in big-endian order.
+                // Populate with the most significant byte first, followed by the least significant byte.
+                // This ensures that the integer is represented in big-endian format.
+                ENDIAN_TYPE.BIG => [
+                    (byte)((i >> 8) & 0xFF),
+                    (byte)(i & 0xFF)
+                ],
+
+                _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
+            };
+
+            // Write the two bytes to the stream.
+            stream.Write(buffer, 0, 2);
+        }
+        else if (intValue is uint uintValue && bitDepth == BIT_DEPTH.THIRTY_TWO_BIT)
+        {
+            uint i = uintValue;
+
+            // The byte array will hold the four bytes of the integer in the specified endianness.
+            byte[] buffer = endian switch {
+
+                // Build a temporary byte array to hold the four bytes of the integer in little-endian order.
+                // Populate the array with the least significant byte first, followed by the next three bytes in
+                // order of increasing significance.
+                // This ensures that the integer is represented in little-endian format.
+                ENDIAN_TYPE.LITTLE => [
+                    (byte)(i & 0xFF),
+                    (byte)((i >> 8) & 0xFF),
+                    (byte)((i >> 16) & 0xFF),
+                    (byte)((i >> 24) & 0xFF)
+                ],
+
+                // Build a temporary byte array to hold the four bytes of the integer in big-endian order.
+                // Populate the array with the most significant byte first, followed by the next three bytes in
+                // order of decreasing significance.
+                // This ensures that the integer is represented in big-endian format.
+                ENDIAN_TYPE.BIG => [
+                    (byte)((i >> 24) & 0xFF),
+                    (byte)((i >> 16) & 0xFF),
+                    (byte)((i >> 8) & 0xFF),
+                    (byte)(i & 0xFF)
+                ],
+
+                _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
+            };
+
+            // Write the four bytes to the stream.
+            stream.Write(buffer, 0, 4);
+        }
+        else if (intValue is ulong ulongValue && bitDepth == BIT_DEPTH.SIXTY_FOUR_BIT)
+        {
+            ulong i = ulongValue;
+
+            // The byte array will hold the eight bytes of the integer in the specified endianness.
+            byte[] tmp = new byte[8];
+
+            switch (endian)
+            {
+                case ENDIAN_TYPE.LITTLE:
+
+                    // Populate the temporary byte array with the least significant byte first, followed by the next
+                    // three bytes in order of increasing significance. This ensures that the integer is represented
+                    // in little-endian format.
+                    tmp[0] = (byte)(i & 0xFF);
+                    tmp[1] = (byte)((i >> 8) & 0xFF);
+                    tmp[2] = (byte)((i >> 16) & 0xFF);
+                    tmp[3] = (byte)((i >> 24) & 0xFF);
+
+                    // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
+                    i >>= 32;
+
+                    // Populate the temporary byte array with the next four bytes in order of increasing significance.
+                    // This ensures that the integer is represented in little-endian format.
+                    tmp[4] = (byte)(i & 0xFF);
+                    tmp[5] = (byte)((i >> 8) & 0xFF);
+                    tmp[6] = (byte)((i >> 16) & 0xFF);
+                    tmp[7] = (byte)((i >> 24) & 0xFF);
+
+                    break;
+
+                case ENDIAN_TYPE.BIG:
+
+                    // Populate the temporary byte array with the most significant byte first, followed by the next
+                    // three bytes in order of decreasing significance. This ensures that the integer is represented
+                    // in big-endian format.
+                    tmp[7] = (byte)(i & 0xFF);
+                    tmp[6] = (byte)((i >> 8) & 0xFF);
+                    tmp[5] = (byte)((i >> 16) & 0xFF);
+                    tmp[4] = (byte)((i >> 24) & 0xFF);
+
+                    // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
+                    i >>= 32;
+
+                    // Populate the temporary byte array with the next four bytes in order of decreasing significance.
+                    // This ensures that the integer is represented in big-endian format.
+                    tmp[3] = (byte)(i & 0xFF);
+                    tmp[2] = (byte)((i >> 8) & 0xFF);
+                    tmp[1] = (byte)((i >> 16) & 0xFF);
+                    tmp[0] = (byte)((i >> 24) & 0xFF);
+
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.");
+            }
+
+            // Write the eight bytes of the long integer to the stream.
+            stream.Write(tmp, 0, 8);
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Type {typeof(T)} with bit depth {bitDepth} and endianness {endian} is not"
+                    + " supported for writing signed integers."
+            );
+        }
     }
 
     /// <summary>
-    /// Reads a 32-bit signed integer in little-endian byte order from the stream.
+    /// Writes a Signed Integer of the Bit Depth Requested to the Stream of Type <typeparamref name="T"/>
     /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 32-bit signed integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static int ReadInt32LE(this Stream s)
+    /// <typeparam name="T"></typeparam>
+    /// <param name="stream"></param>
+    /// <param name="intValue"></param>
+    /// <param name="bitDepth"></param>
+    /// <param name="endian"></param>
+    public static void WriteSignedInt<T>(
+        this Stream stream,
+        T intValue,
+        BIT_DEPTH bitDepth = BIT_DEPTH.EIGHT_BIT,
+        ENDIAN_TYPE endian = ENDIAN_TYPE.NONE
+    )
     {
-        int ret;
-        byte[] tmp = new byte[4];
+        if (intValue is sbyte signedByte && bitDepth == BIT_DEPTH.EIGHT_BIT)
+        {
+            stream.WriteByte(unchecked((byte)signedByte));
+        }
+        else if (intValue is short signedShort && bitDepth == BIT_DEPTH.SIXTEEN_BIT)
+        {
+            stream.WriteUnsignedInt(unchecked((ushort)signedShort), bitDepth, endian);
+        }
+        else if (intValue is int signedInt && bitDepth == BIT_DEPTH.TWENTY_FOUR_BIT)
+        {
+            uint value = unchecked((uint)signedInt) & 0xFFFFFF;
 
-        s.ReadExactly(tmp);
+            byte[] buffer = endian switch
+            {
+                ENDIAN_TYPE.LITTLE => [(byte)value, (byte)(value >> 8), (byte)(value >> 16)],
+                ENDIAN_TYPE.BIG => [(byte)(value >> 16), (byte)(value >> 8), (byte)value],
+                _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
+            };
 
-        // The first, second and third bytes are masked with 0x000000FF, shifted left by 8 bits to 0x0000FF00, and
-        // shifted left by 16 bits to 0x00FF0000 respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[0] & 0x000000FF;
-        ret |= (tmp[1] << 8) & 0x0000FF00;
-        ret |= (tmp[2] << 16) & 0x00FF0000;
-
-        // The fourth byte is simply shifted left by 24 bits and combined with the previous result to form the
-        // final 32-bit integer.
-        ret |= tmp[3] << 24;
-
-        return ret;
+            stream.Write(buffer);
+        }
+        else if (intValue is int signedInt32 && bitDepth == BIT_DEPTH.THIRTY_TWO_BIT)
+        {
+            stream.WriteUnsignedInt(unchecked((uint)signedInt32), bitDepth, endian);
+        }
+        else if (intValue is long signedLong && bitDepth == BIT_DEPTH.SIXTY_FOUR_BIT)
+        {
+            stream.WriteUnsignedInt(unchecked((ulong)signedLong), bitDepth, endian);
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Type {typeof(T)} with bit depth {bitDepth} and endianness {endian} is not"
+                    + " supported for writing unsigned integers."
+            );
+        }
     }
 
-    /// <summary>
-    /// Reads a 32-bit unsigned integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 32-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static uint ReadUInt32BE(this Stream s)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes.
-        return unchecked((uint)s.ReadInt32BE());
-    }
-
-    /// <summary>
-    /// Reads a 32-bit signed integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 32-bit signed integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static int ReadInt32BE(this Stream s)
-    {
-        int ret;
-        byte[] tmp = new byte[4];
-
-        s.ReadExactly(tmp);
-
-        // The first, second and third bytes are masked with 0xFF000000, shifted left by 8 bits to 0x00FF0000, and
-        // shifted left by 16 bits to 0x0000FF00 respectively to ensure that only the relevant bits are used,
-        // preventing any potential sign extension issues when converting to a signed integer.
-        ret = tmp[0] << 24;
-        ret |= (tmp[1] << 16) & 0x00FF0000;
-        ret |= (tmp[2] << 8) & 0x0000FF00;
-
-        // The fourth byte is simply masked with 0x000000FF and combined with the previous result to form the final
-        // 32-bit integer.
-        ret |= tmp[3] & 0x000000FF;
-
-        return ret;
-    }
-
-    /// <summary>
-    /// Reads a 64-bit unsigned integer in little-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 64-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static ulong ReadUInt64LE(this Stream s)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes.
-        return unchecked((ulong)s.ReadInt64LE());
-    }
-
-    /// <summary>
-    /// Reads a 64-bit signed integer in little-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 64-bit signed integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static long ReadInt64LE(this Stream s)
-    {
-        long ret;
-        byte[] tmp = new byte[8];
-
-        s.ReadExactly(tmp);
-
-        // The first four bytes are masked with 0x000000FF, shifted left by 8 bits to 0x0000FF00, shifted left by 16 bits
-        // to 0x00FF0000, and shifted left by 24 bits to 0xFF000000 respectively to ensure that only the relevant
-        // bits are used, preventing any potential sign extension issues when converting to a signed long.
-        ret = tmp[4] & 0x000000FFL;
-        ret |= (tmp[5] << 8) & 0x0000FF00L;
-        ret |= (tmp[6] << 16) & 0x00FF0000L;
-        ret |= (tmp[7] << 24) & 0xFF000000L;
-
-        // The next four bytes are masked and shifted in the same manner, but the result is shifted left by 32 bits to
-        // occupy the upper half of the 64-bit long.
-        ret <<= 32;
-
-        // The last four bytes are masked and shifted in the same manner, but the result is combined with the previous
-        // result to form the final 64-bit long.
-        ret |= tmp[0] & 0x000000FFL;
-        ret |= (tmp[1] << 8) & 0x0000FF00L;
-        ret |= (tmp[2] << 16) & 0x00FF0000L;
-        ret |= (tmp[3] << 24) & 0xFF000000L;
-
-        return ret;
-    }
-
-    /// <summary>
-    /// Reads a 64-bit unsigned integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 64-bit unsigned integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static ulong ReadUInt64BE(this Stream s)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're reading raw bytes.
-        return unchecked((ulong)s.ReadInt64BE());
-    }
-
-    /// <summary>
-    /// Reads a 64-bit signed integer in big-endian byte order from the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <returns>The 64-bit signed integer read from the stream.</returns>
-    /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static long ReadInt64BE(this Stream s)
-    {
-        long ret;
-        byte[] tmp = new byte[8];
-
-        s.ReadExactly(tmp);
-
-        // The first four bytes are masked with 0xFF000000, shifted left by 8 bits to 0x00FF0000, shifted left
-        // by 16 bits to 0x0000FF00, and shifted left by 24 bits to 0x000000FF respectively to ensure that only the
-        // relevant bits are used, preventing any potential sign extension issues when converting to a signed long.
-        ret = tmp[3] & 0x000000FFL;
-        ret |= (tmp[2] << 8) & 0x0000FF00L;
-        ret |= (tmp[1] << 16) & 0x00FF0000L;
-        ret |= (tmp[0] << 24) & 0xFF000000L;
-
-        // The next four bytes are masked and shifted in the same manner, but the result is shifted left by 32 bits to
-        // occupy the upper half of the 64-bit long.
-        ret <<= 32;
-
-        // The last four bytes are masked and shifted in the same manner, but the result is combined with the previous
-        // result to form the final 64-bit long.
-        ret |= tmp[7] & 0x000000FFL;
-        ret |= (tmp[6] << 8) & 0x0000FF00L;
-        ret |= (tmp[5] << 16) & 0x00FF0000L;
-        ret |= (tmp[4] << 24) & 0xFF000000L;
-
-        return ret;
-    }
-
-    #endregion Read Operations
-
-    #region Write Operations
-
-    /// <summary>
-    /// Writes a 16-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt16LE(this Stream s, short i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt16LE(unchecked((ushort)i));
-    }
-
-    /// <summary>
-    /// Writes a 16-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt16LE(this Stream s, ushort i)
-    {
-        // The first byte is the least significant byte of the integer, and the second byte is the most
-        // significant byte.
-        byte[] tmp = [(byte)(i & 0xFF), (byte)((i >> 8) & 0xFF)];
-
-        // Write the two bytes to the stream.
-        s.Write(tmp, 0, 2);
-    }
-
-    /// <summary>
-    /// Writes a 16-bit signed integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt16BE(this Stream s, short i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt16BE(unchecked((ushort)i));
-    }
-
-    /// <summary>
-    /// Writes a 16-bit unsigned integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt16BE(this Stream s, ushort i)
-    {
-        // The first byte is the most significant byte of the integer, and the second byte is the least
-        // significant byte.
-        byte[] tmp = [(byte)((i >> 8) & 0xFF), (byte)(i & 0xFF)];
-
-        // Write the two bytes to the stream.
-        s.Write(tmp, 0, 2);
-    }
-
-    /// <summary>
-    /// Writes a 32-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt32LE(this Stream s, int i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt32LE(unchecked((uint)i));
-    }
-
-    /// <summary>
-    /// Writes a 32-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt32LE(this Stream s, uint i)
-    {
-        // Build a temporary byte array to hold the four bytes of the integer in little-endian order.
-        // The first byte is the least significant byte of the integer, and the fourth byte is the most
-        // significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        byte[] tmp =
-        [
-            (byte)(i & 0xFF),
-            (byte)((i >> 8) & 0xFF),
-            (byte)((i >> 16) & 0xFF),
-            (byte)((i >> 24) & 0xFF),
-        ];
-
-        // Write the four bytes to the stream.
-        s.Write(tmp, 0, 4);
-    }
-
-    /// <summary>
-    /// Writes a 32-bit signed integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt32BE(this Stream s, int i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt32BE(unchecked((uint)i));
-    }
-
-    /// <summary>
-    /// Writes a 32-bit unsigned integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt32BE(this Stream s, uint i)
-    {
-        byte[] tmp = new byte[4];
-
-        // Build a temporary byte array to hold the four bytes of the integer in big-endian order.
-        // The first byte is the most significant byte of the integer, and the fourth byte is the least
-        // significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        tmp[3] = (byte)(i & 0xFF);
-        tmp[2] = (byte)((i >> 8) & 0xFF);
-        tmp[1] = (byte)((i >> 16) & 0xFF);
-        tmp[0] = (byte)((i >> 24) & 0xFF);
-
-        // Write the four bytes to the stream.
-        s.Write(tmp, 0, 4);
-    }
-
-    /// <summary>
-    /// Writes a 64-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt64LE(this Stream s, long i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt64LE(unchecked((ulong)i));
-    }
-
-    /// <summary>
-    /// Writes a 64-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt64LE(this Stream s, ulong i)
-    {
-        byte[] tmp = new byte[8];
-
-        // Build a temporary byte array to hold the eight bytes of the integer in little-endian order.
-        // The first byte is the least significant byte of the integer, and the eighth byte is the most
-        // significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        tmp[0] = (byte)(i & 0xFF);
-        tmp[1] = (byte)((i >> 8) & 0xFF);
-        tmp[2] = (byte)((i >> 16) & 0xFF);
-        tmp[3] = (byte)((i >> 24) & 0xFF);
-
-        // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
-        i >>= 32;
-
-        // Build the next four bytes of the integer in little-endian order.
-        // The first byte is the least significant byte of the upper half of the integer, and the fourth byte is the
-        // most significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        tmp[4] = (byte)(i & 0xFF);
-        tmp[5] = (byte)((i >> 8) & 0xFF);
-        tmp[6] = (byte)((i >> 16) & 0xFF);
-        tmp[7] = (byte)((i >> 24) & 0xFF);
-
-        // Write the eight bytes to the stream.
-        s.Write(tmp, 0, 8);
-    }
-
-    /// <summary>
-    /// Writes a 64-bit signed integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteInt64BE(this Stream s, long i)
-    {
-        // The unchecked context allows for overflow without throwing an exception, which is appropriate here since
-        // we're writing raw bytes and converting them to an unsigned type.
-        s.WriteUInt64BE(unchecked((ulong)i));
-    }
-
-    /// <summary>
-    /// Writes a 64-bit unsigned integer in big-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteUInt64BE(this Stream s, ulong i)
-    {
-        byte[] tmp = new byte[8];
-
-        // Build a temporary byte array to hold the eight bytes of the integer in big-endian order.
-        // The first byte is the most significant byte of the integer, and the eighth byte is the least
-        // significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        tmp[7] = (byte)(i & 0xFF);
-        tmp[6] = (byte)((i >> 8) & 0xFF);
-        tmp[5] = (byte)((i >> 16) & 0xFF);
-        tmp[4] = (byte)((i >> 24) & 0xFF);
-
-        // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
-        i >>= 32;
-
-        // Build the next four bytes of the integer in big-endian order.
-        // The first byte is the most significant byte of the upper half of the integer, and the fourth byte is the
-        // least significant byte. The bitwise AND operation with 0xFF ensures that only the least significant byte is
-        // taken, and the right shift operations move the next byte into the least significant position for extraction.
-        tmp[3] = (byte)(i & 0xFF);
-        tmp[2] = (byte)((i >> 8) & 0xFF);
-        tmp[1] = (byte)((i >> 16) & 0xFF);
-        tmp[0] = (byte)((i >> 24) & 0xFF);
-
-        // Write the eight bytes to the stream.
-        s.Write(tmp, 0, 8);
-    }
-
-    #endregion Write Operations
+    #endregion Generic Write Operations
 
     #endregion Numeric Stream Operations
 
     #region Specialized Read Operations
 
     /// <summary>
-    /// Reads up to eight bytes as a big-endian integer from the stream.
+    /// Reads a Variable-Length Big-Endian Integer of Up to Eight Bytes From the Stream
     /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="bytes">Numer of Bytes To Read</param>
+    /// <param name="stream">Stream</param>
+    /// <param name="count">Byte Count</param>
     /// <returns>The resulting value, or zero without reading if the byte count exceeds eight.</returns>
     /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static long ReadMultibyteBE(this Stream s, byte bytes)
+    public static long ReadVarLengthBigEndianInt64(this Stream stream, byte count)
     {
         // If the requested byte count exceeds eight, return zero without reading any bytes from the stream
         // because a 64-bit integer cannot represent values larger than eight bytes.
-        if (bytes > 8)
+        if (count > 8)
         {
             return 0;
         }
 
         long ret = 0;
-        byte[] b = new byte[bytes];
+        byte[] buffer = new byte[count];
 
-        s.ReadExactly(b);
+        stream.ReadExactly(buffer);
 
         // Iterate through the byte array, shifting the accumulated result left by eight bits for each byte and
         // combining it with the current byte using a bitwise OR operation. This effectively constructs the integer
         // in big-endian order, where the most significant byte is processed first.
-        for (uint i = 0; i < b.Length; i++)
+        for (uint i = 0; i < buffer.Length; i++)
         {
             ret <<= 8;
 
-            ret |= b[i];
+            ret |= buffer[i];
         }
 
         return ret;
     }
 
     /// <summary>
-    /// Reads a single-precision floating-point value in the system's byte order from the stream.
+    /// Reads a Single-Precision Floating-Point Value in the System's Byte Order From the Stream
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <returns>The floating-point value read from the stream.</returns>
     /// <exception cref="EndOfStreamException">The stream ends before the value is complete.</exception>
-    public static float ReadFloat(this Stream s)
+    public static float ReadFloat(this Stream stream)
     {
         byte[] tmp = new byte[4];
 
-        s.ReadExactly(tmp);
+        stream.ReadExactly(tmp);
 
         return BitConverter.ToSingle(tmp, 0);
     }
 
     /// <summary>
-    /// Reads an ASCII string until a null byte, the end of the stream, or the character limit.
+    /// Reads an ASCII String Until a Null Byte, the End of the Stream, or the Character Limit
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <param name="limit">Maximum Character Count, Or -1 For No Limit</param>
     /// <returns>The decoded string.</returns>
-    public static string ReadASCIINullTerminated(this Stream s, int limit = -1)
+    public static string ReadASCIINullTerminated(this Stream stream, int limit = -1)
     {
         StringBuilder sb = new(255);
         int cur;
 
         // Read bytes from the stream one at a time, appending them to the StringBuilder until a null byte (0) is
         // encountered, the end of the stream is reached, or the character limit is reached (if specified).
-        while ((limit == -1 || sb.Length < limit) && (cur = s.ReadByte()) > 0)
+        while ((limit == -1 || sb.Length < limit) && (cur = stream.ReadByte()) > 0)
         {
             _ = sb.Append((char)cur);
         }
@@ -690,45 +610,45 @@ internal static class StreamExtensions
     }
 
     /// <summary>
-    /// Reads a string prefixed by a 32-bit little-endian byte count from the stream.
+    /// Reads a String Prefixed by a 32-Bit Little-Endian Byte Count From the Stream
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <param name="e">String Encoding</param>
     /// <returns>The decoded string.</returns>
     /// <exception cref="EndOfStreamException">The stream ends before the prefix or string is complete.</exception>
-    public static string ReadLengthPrefixedString(this Stream s, Encoding e)
+    public static string ReadFixedLengthLittleEndianString(this Stream stream, Encoding e)
     {
-        int length = s.ReadInt32LE();
+        int length = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         byte[] chars = new byte[length];
 
-        s.ReadExactly(chars);
+        stream.ReadExactly(chars);
 
         return e.GetString(chars);
     }
 
     /// <summary>
-    /// Reads a UTF-8 string prefixed by a 32-bit little-endian byte count from the stream.
+    /// Reads a UTF-8 Encoded String Prefixed by a 32-Bit Little-Endian Byte Count From the Stream
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <returns>The decoded string.</returns>
     /// <exception cref="EndOfStreamException">The stream ends before the prefix or string is complete.</exception>
-    public static string ReadLengthUTF8(this Stream s)
+    public static string ReadFixedLengthLittleEndianUTF8String(this Stream stream)
     {
-        return s.ReadLengthPrefixedString(Encoding.UTF8);
+        return stream.ReadFixedLengthLittleEndianString(Encoding.UTF8);
     }
 
     /// <summary>
-    /// Reads up to the requested number of bytes from the stream into a new array.
+    /// Reads up to the Requested Number of Bytes From the Stream Into a New Byte Array
     /// </summary>
-    /// <param name="s">Seekable Stream</param>
-    /// <param name="count">Maximum Numer of Bytes To Read</param>
+    /// <param name="stream">Stream</param>
+    /// <param name="count">Byte Count</param>
     /// <returns>An array containing the bytes actually read.</returns>
-    public static byte[] ReadBytes(this Stream s, int count)
+    public static byte[] ReadBytes(this Stream stream, int count)
     {
         // Calculate the actual number of bytes to read, ensuring that we do not exceed the stream's length.
         int realCount = (int)(
-            s.Position + count > s.Length
-                ? s.Length - s.Position
+            stream.Position + count > stream.Length
+                ? stream.Length - stream.Position
                 : count
         );
 
@@ -739,7 +659,7 @@ internal static class StreamExtensions
         // the end of the stream.
         while (bytesRead < realCount)
         {
-            int read = s.Read(ret, bytesRead, realCount - bytesRead);
+            int read = stream.Read(ret, bytesRead, realCount - bytesRead);
 
             if (read == 0)
             {
@@ -759,15 +679,15 @@ internal static class StreamExtensions
     }
 
     /// <summary>
-    /// Reads a MIDI variable-length integer of up to four bytes from the stream.
+    /// Reads a MIDI Variable-Length Integer of up to Four Bytes From the Stream
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <returns>The decoded integer.</returns>
-    /// <exception cref="InvalidDataException">The value continues beyond four bytes.</exception>
-    public static int ReadMIDIMultiByte(this Stream s)
+    /// <exception cref="InvalidDataException">The value is truncated or continues beyond four bytes.</exception>
+    public static int ReadMIDIMultiByte(this Stream stream)
     {
         int ret = 0;
-        byte b = (byte)s.ReadByte();
+        byte b = ReadMIDIByte(stream);
 
         // The first byte is masked with 0x7F to extract the lower seven bits, which are part of the MIDI
         // variable-length integer. The upper bit (0x80) indicates whether there are more bytes to read.
@@ -783,7 +703,7 @@ internal static class StreamExtensions
             // second byte.
             ret <<= 7;
 
-            b = (byte)s.ReadByte();
+            b = ReadMIDIByte(stream);
 
             // The second byte is masked with 0x7F to extract the lower seven bits, which are combined with the
             // accumulated result to form the final value.
@@ -795,7 +715,7 @@ internal static class StreamExtensions
             {
                 ret <<= 7;
 
-                b = (byte)s.ReadByte();
+                b = ReadMIDIByte(stream);
 
                 ret += b & 0x7f;
 
@@ -803,7 +723,7 @@ internal static class StreamExtensions
                 {
                     ret <<= 7;
 
-                    b = (byte)s.ReadByte();
+                    b = ReadMIDIByte(stream);
 
                     ret += b & 0x7f;
 
@@ -821,70 +741,24 @@ internal static class StreamExtensions
         return ret;
     }
 
+    /// <summary>
+    /// Reads a MIDI Byte and Preserves the Truncated-Value Exception
+    /// </summary>
+    /// <param name="stream">Stream</param>
+    /// <returns>The byte read from the stream.</returns>
+    /// <exception cref="InvalidDataException">The stream ends before the value is complete.</exception>
+    private static byte ReadMIDIByte(Stream stream)
+    {
+        try
+        {
+            return stream.ReadUnsignedInt<byte>();
+        }
+        catch (EndOfStreamException exception)
+        {
+            throw new InvalidDataException("Variable-length MIDI number > 4 bytes", exception);
+        }
+    }
+
     #endregion Specialized Read Operations
-
-    #region Write Helpers
-
-    /// <summary>
-    /// Writes a 16-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, ushort i)
-    {
-        s.WriteUInt16LE(i);
-    }
-
-    /// <summary>
-    /// Writes a 32-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, uint i)
-    {
-        s.WriteUInt32LE(i);
-    }
-
-    /// <summary>
-    /// Writes a 64-bit unsigned integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, ulong i)
-    {
-        s.WriteUInt64LE(i);
-    }
-
-    /// <summary>
-    /// Writes a 16-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, short i)
-    {
-        s.WriteInt16LE(i);
-    }
-
-    /// <summary>
-    /// Writes a 32-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, int i)
-    {
-        s.WriteInt32LE(i);
-    }
-
-    /// <summary>
-    /// Writes a 64-bit signed integer in little-endian byte order to the stream.
-    /// </summary>
-    /// <param name="s">Stream</param>
-    /// <param name="i">Integer To Write</param>
-    public static void WriteLE(this Stream s, long i)
-    {
-        s.WriteInt64LE(i);
-    }
-
-    #endregion Write Helpers
 
 }

@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// Represents the package information within a volume.
+/// Represents the Package Information Within a Volume
 /// </summary>
 /// <remarks>
 /// This is the &lt;package&gt; element within the &lt;volume&gt; element.
@@ -15,43 +15,43 @@ public class PackageInfoModel
     #region Properties
 
     /// <summary>
-    /// The content ID of the package.
+    /// The Content ID of the Package
     /// </summary>
     [XmlAttribute("content_id")]
     public string? ContentID;
 
     /// <summary>
-    /// The passcode for the package.
+    /// The Passcode for the Package
     /// </summary>
     [XmlAttribute("passcode")]
     public string? Passcode;
 
     /// <summary>
-    /// The entitlement key for the package.
+    /// The Entitlement Key for the Package
     /// </summary>
     [XmlAttribute("entitlement_key")]
     public string? EntitlementKey;
 
     /// <summary>
-    /// The storage type of the package.
+    /// The Storage Type of the Package
     /// </summary>
     [XmlAttribute("storage_type")]
     public string? StorageType;
 
     /// <summary>
-    /// The application type of the package.
+    /// The Application Type of the Package
     /// </summary>
     [XmlAttribute("app_type")]
     public string? ApplicationType;
 
     /// <summary>
-    /// The creation date of the package.
+    /// The Creation Date of the Package
     /// </summary>
     [XmlAttribute("c_date")]
     public string? CreationDate;
 
     /// <summary>
-    /// The creation timestamp of the package as a <see cref="DateTime"/> object.
+    /// The Creation Timestamp of the Package as a <see cref="DateTime"/> Object
     /// </summary>
     [XmlIgnore]
     public DateTime CreationTimeStamp

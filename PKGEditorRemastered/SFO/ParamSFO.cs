@@ -1,4 +1,5 @@
 using PKGEditorRemastered.Helpers;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.SFO.Enums;
 using PKGEditorRemastered.SFO.Models;
@@ -15,11 +16,13 @@ public class ParamSFO
     #region Properties
 
     /// <summary>
-    /// Array index access to the SFO file.
+    /// Array Index Access to the SFO File
+    /// </summary>
+    /// <remarks>
     /// Setting a value to null removes it from the SFO.
     /// When getting a value, if a value with the given key doesn't exist, null is returned.
     /// If the name of the value doesn't match the name given to the indexer, the value's name is updated.
-    /// </summary>
+    /// </remarks>
     /// <param name="name">The key of the entry to get/set</param>
     /// <value>The value, or null if it does not exist.</value>
     public ValueModel? this[string name]
@@ -50,7 +53,7 @@ public class ParamSFO
     #region Public Methods
 
     /// <summary>
-    /// Sets or updates an entry with the given key name.
+    /// Sets or Updates an Entry with the Given Key Name
     /// </summary>
     public ValueModel? SetValue(
         string key,
@@ -92,7 +95,7 @@ public class ParamSFO
     #region Public Methods
 
     /// <summary>
-    /// Get Value By Name
+    /// Get Value by Name
     /// </summary>
     /// <param name="name">Name</param>
     /// <returns>Value Model Result, or null if absent</returns>
@@ -124,7 +127,7 @@ public class ParamSFO
             throw new InvalidDataException("The SFO signature is missing or truncated.");
         }
 
-        if (s.ReadUInt32BE() == 0x53434543)
+        if (s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG) == 0x53434543)
         {
             start += 0x800;
         }
@@ -136,16 +139,16 @@ public class ParamSFO
 
         s.Position = start;
 
-        if (s.ReadUInt32BE() != 0x00505346)
+        if (s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG) != 0x00505346)
         {
             throw new InvalidDataException("File is missing SFO magic");
         }
 
         s.Position = start + 8;
 
-        int keyTableStart = s.ReadInt32LE();
-        int dataTableStart = s.ReadInt32LE();
-        int numValues = s.ReadInt32LE();
+        int keyTableStart = s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        int dataTableStart = s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        int numValues = s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
         long length = s.Length - start;
 
@@ -163,11 +166,11 @@ public class ParamSFO
         {
             s.Position = (value * 0x10L) + 0x14 + start;
 
-            ushort keyOffset = s.ReadUInt16LE();
-            SFO_ENTRY_TYPE format = (SFO_ENTRY_TYPE)s.ReadUInt16LE();
-            int len = s.ReadInt32LE();
-            int maxLen = s.ReadInt32LE();
-            uint dataOffset = s.ReadUInt32LE();
+            ushort keyOffset = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+            SFO_ENTRY_TYPE format = (SFO_ENTRY_TYPE)s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+            int len = s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+            int maxLen = s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+            uint dataOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
             long dataStart = (long)dataTableStart + dataOffset;
 
@@ -199,7 +202,10 @@ public class ParamSFO
             switch (format)
             {
                 case SFO_ENTRY_TYPE.Integer:
-                    ret.Values.Add(new IntegerValueModel(name, s.ReadInt32LE()));
+                    ret.Values.Add(
+                        new IntegerValueModel(name, s.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE))
+                    );
+
                     break;
                 case SFO_ENTRY_TYPE.UTF8:
                     ret.Values.Add(
@@ -233,13 +239,13 @@ public class ParamSFO
     #region Properties
 
     /// <summary>
-    /// Gets the key table offset.
+    /// Gets the Key Table Offset
     /// </summary>
     /// <value>The offset in bytes.</value>
     private int KeyTableOffset => 0x14 + (Values.Count * Constants.HEX_10);
 
     /// <summary>
-    /// Gets the serialized file size.
+    /// Gets the Serialized File Size
     /// </summary>
     /// <value>The size in bytes.</value>
     public int FileSize => CalcSize().Item2;
@@ -249,7 +255,7 @@ public class ParamSFO
     #region Private Methods
 
     /// <summary>
-    /// Calculates the sorted key-table and data-table offsets and the total file size.
+    /// Calculates the Sorted Key-Table and Data-Table Offsets and the Total File Size
     /// </summary>
     /// <returns>Key Table Offset And Total File Size</returns>
     private Tuple<int, int> CalcSize()
@@ -283,43 +289,43 @@ public class ParamSFO
     /// <summary>
     /// Write
     /// </summary>
-    /// <param name="s">S</param>
-    public void Write(Stream s)
+    /// <param name="stream">Stream</param>
+    public void Write(Stream stream)
     {
         Tuple<int, int> size = CalcSize();
         int dataTableOffset = size.Item1;
         int fileSize = size.Item2;
 
-        s.SetLength(0);
-        s.SetLength(fileSize);
-        s.WriteInt32BE(0x00505346); // " PSF" magic
-        s.WriteInt32LE(0x101); // Version?
-        s.WriteInt32LE(KeyTableOffset);
-        s.WriteInt32LE(dataTableOffset);
-        s.WriteInt32LE(Values.Count);
+        stream.SetLength(0);
+        stream.SetLength(fileSize);
+        stream.WriteSignedInt(0x00505346, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG); // " PSF" magic
+        stream.WriteSignedInt(0x101, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE); // Version?
+        stream.WriteSignedInt(KeyTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(dataTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Values.Count, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
         int keyOffset = 0, dataOffset = 0, index = 0;
 
         foreach (ValueModel v in Values)
         {
-            s.Position = 0x14 + Constants.HEX_10 * index++;
+            stream.Position = 0x14 + Constants.HEX_10 * index++;
 
-            s.WriteUInt16LE((ushort)keyOffset);
-            s.WriteUInt16LE((ushort)v.Type);
-            s.WriteInt32LE(v.Length);
-            s.WriteInt32LE(v.MaxLength);
-            s.WriteInt32LE(dataOffset);
+            stream.WriteUnsignedInt((ushort)keyOffset, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+            stream.WriteUnsignedInt((ushort)v.Type, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+            stream.WriteSignedInt(v.Length, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+            stream.WriteSignedInt(v.MaxLength, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+            stream.WriteSignedInt(dataOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
-            s.Position = KeyTableOffset + keyOffset;
+            stream.Position = KeyTableOffset + keyOffset;
 
-            s.Write(Encoding.ASCII.GetBytes(v.Name), 0, v.Name.Length);
-            s.WriteByte(0);
+            stream.Write(Encoding.ASCII.GetBytes(v.Name), 0, v.Name.Length);
+            stream.WriteByte(0);
 
-            s.Position = dataTableOffset + dataOffset;
+            stream.Position = dataTableOffset + dataOffset;
 
             byte[] val = v.ToByteArray();
 
-            s.Write(val, 0, val.Length);
+            stream.Write(val, 0, val.Length);
 
             keyOffset += v.Name.Length + 1;
 

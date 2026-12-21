@@ -17,7 +17,7 @@ public partial class App : Application
     private MainPage? _mainPage;
 
     /// <summary>
-    /// Window Close Confirmation In Progress
+    /// Window Close Confirmation in Progress
     /// </summary>
     private bool _closeConfirmationOpen;
 
@@ -31,7 +31,7 @@ public partial class App : Application
     #region Constructors
 
     /// <summary>
-    /// Initializes the application.
+    /// Initializes the Application
     /// </summary>
     public App()
     {
@@ -54,7 +54,7 @@ public partial class App : Application
     #region Protected Methods
 
     /// <summary>
-    /// Creates the application's main window.
+    /// Creates the Application's Main Window
     /// </summary>
     /// <param name="activationState">Activation State</param>
     /// <returns>The main application window.</returns>
@@ -100,7 +100,7 @@ public partial class App : Application
     #region Private Methods
 
     /// <summary>
-    /// Switches Between Light And Dark Application Themes
+    /// Switches Between Light and Dark Application Themes
     /// </summary>
     /// <param name="sender">Theme Button</param>
     /// <param name="e">Click Event</param>
@@ -114,7 +114,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Synchronizes Native Controls And The Toggle With The Effective Theme
+    /// Synchronizes Native Controls and the Toggle with the Effective Theme
     /// </summary>
     /// <param name="sender">Application</param>
     /// <param name="e">Theme Change</param>
@@ -132,7 +132,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Applies The Theme To Native Controls Hosted By The Window
+    /// Applies the Theme to Native Controls Hosted by the Window
     /// </summary>
     /// <param name="nativeWindow">Native Window</param>
     private void ApplyNativeTheme(Microsoft.UI.Xaml.Window nativeWindow)
@@ -149,7 +149,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Describes The Theme Applied By The Next Toggle
+    /// Describes the Theme Applied by the Next Toggle
     /// </summary>
     private void UpdateThemeButton()
     {
@@ -166,7 +166,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Register The Windows Close Handler
+    /// Register the Windows Close Handler
     /// </summary>
     /// <param name="sender">Window</param>
     /// <param name="e">Event Arguments</param>
@@ -195,7 +195,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Sets The Native Title And Original Application Icon
+    /// Sets the Native Title and Original Application Icon
     /// </summary>
     /// <param name="nativeWindow">Native Window</param>
     private static void ConfigureTitleBar(Microsoft.UI.Xaml.Window nativeWindow)
@@ -208,7 +208,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Confirm Closing Before Discarding Changes Or Interrupting Work
+    /// Confirm Closing Before Discarding Changes or Interrupting Work
     /// </summary>
     /// <param name="sender">Native Window</param>
     /// <param name="args">Closing Arguments</param>

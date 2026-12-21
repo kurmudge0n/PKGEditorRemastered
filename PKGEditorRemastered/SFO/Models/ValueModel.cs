@@ -24,13 +24,13 @@ public abstract class ValueModel(string name, SFO_ENTRY_TYPE type)
     public string Name = name;
 
     /// <summary>
-    /// Gets the value length.
+    /// Gets the Value Length
     /// </summary>
     /// <value>The length reported by the value implementation.</value>
     public abstract int Length { get; }
 
     /// <summary>
-    /// Gets the maximum value length.
+    /// Gets the Maximum Value Length
     /// </summary>
     /// <value>The maximum length recorded for the value.</value>
     public abstract int MaxLength { get; }

@@ -2,13 +2,17 @@ using PKGEditorRemastered.GP4.Models;
 
 namespace PKGEditorRemastered.PKGEditor.Models;
 
-/// <summary>Wraps a caller-owned GP4 file or directory.</summary>
+/// <summary>
+/// Wraps a Caller-Owned GP4 File or Directory
+/// </summary>
 public sealed class GP4BrowserItem
 {
 
     #region Constructors
 
-    /// <summary>Creates a file or directory wrapper.</summary>
+    /// <summary>
+    /// Creates a File or Directory Wrapper
+    /// </summary>
     /// <param name="model">Underlying Model</param>
     private GP4BrowserItem(object model)
     {
@@ -19,16 +23,24 @@ public sealed class GP4BrowserItem
 
     #region Properties
 
-    /// <summary>Underlying file or directory.</summary>
+    /// <summary>
+    /// Underlying File or Directory
+    /// </summary>
     public object Model { get; }
 
-    /// <summary>Directory, if this is a directory item.</summary>
+    /// <summary>
+    /// Directory, If This Is a Directory Item
+    /// </summary>
     public DirectoryModel? Directory => Model as DirectoryModel;
 
-    /// <summary>File, if this is a file item.</summary>
+    /// <summary>
+    /// File, If This Is a File Item
+    /// </summary>
     public GP4FileModel? File => Model as GP4FileModel;
 
-    /// <summary>Target basename.</summary>
+    /// <summary>
+    /// Target Basename
+    /// </summary>
     public string Name => Model switch
     {
         DirectoryModel directory => directory.TargetName,
@@ -38,14 +50,18 @@ public sealed class GP4BrowserItem
         _ => throw new InvalidOperationException("Unsupported GP4 item.")
     };
 
-    /// <summary>Source path for a file; otherwise empty.</summary>
+    /// <summary>
+    /// Source Path for a File; Otherwise Empty
+    /// </summary>
     public string Source => File?.SourcePath ?? string.Empty;
 
     #endregion Properties
 
     #region Public Methods
 
-    /// <summary>Creates a directory item.</summary>
+    /// <summary>
+    /// Creates a Directory Item
+    /// </summary>
     /// <param name="directory">Directory Model</param>
     /// <returns>Directory Item</returns>
     public static GP4BrowserItem ForDirectory(DirectoryModel directory)
@@ -55,7 +71,9 @@ public sealed class GP4BrowserItem
         return new(directory);
     }
 
-    /// <summary>Creates a file item.</summary>
+    /// <summary>
+    /// Creates a File Item
+    /// </summary>
     /// <param name="file">File Model</param>
     /// <returns>File Item</returns>
     public static GP4BrowserItem ForFile(GP4FileModel file)

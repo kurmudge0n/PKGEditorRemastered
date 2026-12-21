@@ -1,40 +1,59 @@
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Views.Documents;
 using PKGEditorRemastered.PKGEditor.Views.Tools;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Main;
 
-/// <summary>Hosts independent open documents and their File menu.</summary>
+/// <summary>
+/// Hosts Independent Open Documents and Their File Menu
+/// </summary>
 public partial class MainPage : ContentPage
 {
 
     #region Fields
 
-    /// <summary>Open Documents</summary>
+    /// <summary>
+    /// Open Documents
+    /// </summary>
     private readonly List<DocumentView> _documents = [];
 
-    /// <summary>Document Tab Buttons</summary>
+    /// <summary>
+    /// Document Tab Buttons
+    /// </summary>
     private readonly Dictionary<DocumentView, Button> _tabs = [];
 
-    /// <summary>Active Document</summary>
+    /// <summary>
+    /// Active Document
+    /// </summary>
     private DocumentView? _activeDocument;
 
-    /// <summary>Whether A Shell Or Crypto Operation Is Active</summary>
+    /// <summary>
+    /// Whether a Shell or Crypto Operation Is Active
+    /// </summary>
     private bool _interactionBusy;
 
-    /// <summary>Most Recently Opened Crypto Tool</summary>
+    /// <summary>
+    /// Most Recently Opened Crypto Tool
+    /// </summary>
     private CryptoDebugView? _cryptoDebugger;
 
-    /// <summary>Currently Open Merge Tool</summary>
+    /// <summary>
+    /// Currently Open Merge Tool
+    /// </summary>
     private MergePKGPartsView? _mergeView;
 
-    /// <summary>Whether The Merge Tool Is Open</summary>
+    /// <summary>
+    /// Whether the Merge Tool Is Open
+    /// </summary>
     private bool _mergeOpen;
 
     #endregion Fields
 
     #region Constructors
 
-    /// <summary>Creates The Document Shell And Original Menu Commands</summary>
+    /// <summary>
+    /// Creates the Document Shell and Original Menu Commands
+    /// </summary>
     public MainPage()
     {
         InitializeComponent();
@@ -44,18 +63,24 @@ public partial class MainPage : ContentPage
 
     #region Properties
 
-    /// <summary>Whether The Window Can Close Without Interrupting Work Or Discarding Edits</summary>
+    /// <summary>
+    /// Whether the Window Can Close Without Interrupting Work or Discarding Edits
+    /// </summary>
     public bool CanCloseImmediately => (!_interactionBusy || _mergeOpen && _mergeView is { IsBusy: false })
         && _documents.All(document => document.CanCloseImmediately);
 
-    /// <summary>The Visible Page That Owns Application Dialogs</summary>
+    /// <summary>
+    /// The Visible Page That Owns Application Dialogs
+    /// </summary>
     internal Page CurrentDialogPage => Navigation.NavigationStack.Count > 0 ? Navigation.NavigationStack[^1] : this;
 
     #endregion Properties
 
     #region Public Methods
 
-    /// <summary>Confirms Discarding Unsaved Changes Before Closing The Window</summary>
+    /// <summary>
+    /// Confirms Discarding Unsaved Changes Before Closing the Window
+    /// </summary>
     /// <returns>Whether Every Document Has Approved Closing</returns>
     public async Task<bool> ConfirmWindowCloseAsync()
     {
@@ -105,7 +130,9 @@ public partial class MainPage : ContentPage
 
     #region Private Methods
 
-    /// <summary>Chooses And Opens A Supported Document</summary>
+    /// <summary>
+    /// Chooses and Opens a Supported Document
+    /// </summary>
     /// <param name="sender">Open Command</param>
     /// <param name="e">Click Event</param>
     private async void OnOpenFileClicked(object? sender, EventArgs e)
@@ -115,26 +142,21 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        FileResult? file;
+        string? file;
 
         SetInteractionBusy(true);
 
         try
         {
-            FilePickerFileType fileTypes = new(
-                new Dictionary<DevicePlatform, IEnumerable<string>>
-                {
-                    [DevicePlatform.WinUI] = s_supportedDocumentExtensions
-                }
+            List<string> selected = await PackagePartsPicker.PickFilesAsync(
+                GetToolsWindowHandle(),
+                "Supported files\0*.pkg;*.gp4;*.sfo;*.pfs;*.dat\0\0",
+                "Open a supported file",
+                LastUsedPathKeys.DOCUMENT_OPEN,
+                false
             );
 
-            file = await FilePicker.Default.PickAsync(
-                new PickOptions
-                {
-                    PickerTitle = "Open a supported file",
-                    FileTypes = fileTypes
-                }
-            );
+            file = selected.FirstOrDefault();
         }
         catch (Exception ex)
         {
@@ -152,10 +174,12 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        await OpenDocumentPathAsync(file.FullPath);
+        await OpenDocumentPathAsync(file);
     }
 
-    /// <summary>Saves The Current Editable Document</summary>
+    /// <summary>
+    /// Saves the Current Editable Document
+    /// </summary>
     /// <param name="sender">Save Command</param>
     /// <param name="e">Click Event</param>
     private async void OnSaveSFOClicked(object? sender, EventArgs e)
@@ -166,7 +190,9 @@ public partial class MainPage : ContentPage
         }
     }
 
-    /// <summary>Closes The Active Document After Confirming Unsaved Changes</summary>
+    /// <summary>
+    /// Closes the Active Document After Confirming Unsaved Changes
+    /// </summary>
     /// <param name="sender">Close Command</param>
     /// <param name="e">Click Event</param>
     private async void OnCloseFileClicked(object? sender, EventArgs e)
@@ -193,7 +219,9 @@ public partial class MainPage : ContentPage
         }
     }
 
-    /// <summary>Removes a document and selects a remaining tab when necessary.</summary>
+    /// <summary>
+    /// Removes a Document and Selects a Remaining Tab When Necessary
+    /// </summary>
     /// <param name="document">Document To Remove</param>
     private void RemoveDocument(DocumentView document)
     {
@@ -219,7 +247,9 @@ public partial class MainPage : ContentPage
         }
     }
 
-    /// <summary>Refreshes Tabs And Menu State After A Document Change</summary>
+    /// <summary>
+    /// Refreshes Tabs and Menu State After a Document Change
+    /// </summary>
     /// <param name="sender">Document</param>
     /// <param name="e">State Change</param>
     private void OnDocumentStateChanged(object? sender, EventArgs e)
@@ -227,7 +257,9 @@ public partial class MainPage : ContentPage
         RefreshShell();
     }
 
-    /// <summary>Selects A Document And Refreshes Its Tab Styling</summary>
+    /// <summary>
+    /// Selects a Document and Refreshes Its Tab Styling
+    /// </summary>
     /// <param name="document">Document Or Null To Clear The Selection</param>
     private void SelectDocument(DocumentView? document)
     {
@@ -252,7 +284,9 @@ public partial class MainPage : ContentPage
         RefreshShell();
     }
 
-    /// <summary>Guards Shell Interaction During Pickers And Tool Operations</summary>
+    /// <summary>
+    /// Guards Shell Interaction During Pickers and Tool Operations
+    /// </summary>
     /// <param name="busy">Whether An Operation Is Active</param>
     private void SetInteractionBusy(bool busy)
     {
@@ -265,7 +299,9 @@ public partial class MainPage : ContentPage
         RefreshShell();
     }
 
-    /// <summary>Updates Menu Availability And Document Tab Appearance</summary>
+    /// <summary>
+    /// Updates Menu Availability and Document Tab Appearance
+    /// </summary>
     private void RefreshShell()
     {
         OpenMenuItem.IsEnabled = !_interactionBusy;

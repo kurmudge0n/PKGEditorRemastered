@@ -96,13 +96,13 @@ public static class EntryNames
     #region Properties
 
     /// <summary>
-    /// Name To ID
+    /// Name to ID
     /// </summary>
     /// <value>Entry IDs indexed by name</value>
     public static Dictionary<string, ENTRY_ID> NameToID { get; set; }
 
     /// <summary>
-    /// ID To Name
+    /// ID to Name
     /// </summary>
     /// <value>Entry names indexed by ID</value>
     public static Dictionary<ENTRY_ID, string> IDToName { get; set; }

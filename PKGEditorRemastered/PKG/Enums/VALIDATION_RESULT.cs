@@ -7,17 +7,17 @@ public enum VALIDATION_RESULT
 {
 
     /// <summary>
-    /// The hash or signature was successfully validated
+    /// The Hash or Signature Was Successfully Validated
     /// </summary>
     Ok,
 
     /// <summary>
-    /// The hash or signature was invalid
+    /// The Hash or Signature Was Invalid
     /// </summary>
     Fail,
 
     /// <summary>
-    /// The hash or signature could not be verified due to lack of keys
+    /// The Hash or Signature Could Not Be Verified Due to Lack of Keys
     /// </summary>
     NoKey
 

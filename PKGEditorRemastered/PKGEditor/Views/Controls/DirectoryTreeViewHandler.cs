@@ -5,7 +5,7 @@ using PKGEditorRemastered.PKGEditor.Helpers;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Hosts the Windows tree control in the MAUI layout.
+/// Hosts the Windows Tree Control in the MAUI Layout
 /// </summary>
 public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, TreeView>
 {
@@ -13,7 +13,7 @@ public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, Tr
     #region Constructors
 
     /// <summary>
-    /// Creates the native tree handler.
+    /// Creates the Native Tree Handler
     /// </summary>
     public DirectoryTreeViewHandler() : base(ViewMapper)
     {
@@ -24,7 +24,7 @@ public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, Tr
     #region Protected Methods
 
     /// <summary>
-    /// Creates the expandable native tree.
+    /// Creates the Expandable Native Tree
     /// </summary>
     /// <returns>Native Tree</returns>
     protected override TreeView CreatePlatformView()
@@ -33,7 +33,7 @@ public sealed class DirectoryTreeViewHandler : ViewHandler<DirectoryTreeView, Tr
     }
 
     /// <summary>
-    /// Enables Keyboard And Context-Menu Copying For Directory Nodes
+    /// Enables Keyboard and Context-Menu Copying for Directory Nodes
     /// </summary>
     /// <param name="platformView">Native Directory Tree</param>
     protected override void ConnectHandler(TreeView platformView)

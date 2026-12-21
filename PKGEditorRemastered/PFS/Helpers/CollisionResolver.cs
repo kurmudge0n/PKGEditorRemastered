@@ -12,7 +12,7 @@ public class CollisionResolver
     #region Fields
 
     /// <summary>
-    /// Stores directory entries grouped into lists.
+    /// Stores Directory Entries Grouped Into Lists
     /// </summary>
     private readonly List<List<PFSDirectoryEntryModel>> _directoryEntries;
 
@@ -21,8 +21,8 @@ public class CollisionResolver
     #region Properties
 
     /// <summary>
-    /// The size of the collision resolver in bytes, calculated based on the sizes of the directory entries
-    /// and additional padding.
+    /// The Size of the Collision Resolver in Bytes, Calculated Based on the Sizes of the Directory Entries
+    /// and Additional Padding
     /// </summary>
     public int Size { get; }
 
@@ -31,7 +31,7 @@ public class CollisionResolver
     #region Constructors
 
     /// <summary>
-    /// Constructor.
+    /// Constructor
     /// </summary>
     /// <param name="directoryEntries">A list of lists containing PFSDirectoryEntryModel objects.</param>
     public CollisionResolver(List<List<PFSDirectoryEntryModel>> directoryEntries)
@@ -45,7 +45,7 @@ public class CollisionResolver
         {
             foreach (PFSDirectoryEntryModel dirEntry in dirEntries)
             {
-                size += dirEntry.EntSize;
+                size += dirEntry.Size;
             }
 
             size += Constants.HEX_18;
@@ -59,7 +59,7 @@ public class CollisionResolver
     #region Public Methods
 
     /// <summary>
-    /// Writes all directory entries and their associated padding to the specified stream.
+    /// Writes All Directory Entries and Their Associated Padding to the Specified Stream
     /// </summary>
     /// <param name="stream">Stream</param>
     public void WriteToStream(Stream stream)

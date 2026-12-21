@@ -15,7 +15,7 @@ public sealed partial class GridCellFormatConverter(
     #region Public Methods
 
     /// <summary>
-    /// Formats A Read-Only Grid Cell
+    /// Formats a Read-Only Grid Cell
     /// </summary>
     /// <param name="value">Cell Value</param>
     /// <param name="targetType">Target Type</param>
@@ -35,7 +35,7 @@ public sealed partial class GridCellFormatConverter(
     }
 
     /// <summary>
-    /// Rejects Edits To Read-Only Grid Cells
+    /// Rejects Edits to Read-Only Grid Cells
     /// </summary>
     /// <param name="value">Cell Value</param>
     /// <param name="targetType">Target Type</param>

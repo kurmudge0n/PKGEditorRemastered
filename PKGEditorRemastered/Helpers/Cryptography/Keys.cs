@@ -9,20 +9,19 @@ public static class Keys
     #region Properties
 
     /// <summary>
-    /// RIF Debug Key
+    /// Rights Information File (RIF) Debug Key
     /// </summary>
-    /// <value>RIF Debug Key</value>
     public static byte[] RIFDebugKey { get; set; } =
     [
         0x96, 0xC2, 0x26, 0x8D, 0x69, 0x26, 0x1C, 0x8B, 0x1E, 0x3B, 0x6B, 0xFF, 0x2F, 0xE0, 0x4E, 0x12
     ];
 
-    // The marker pattern identifies the fake key later.
-
     /// <summary>
     /// Fake Key Seed
     /// </summary>
-    /// <value>Fake Key Seed</value>
+    /// <remarks>
+    /// The marker pattern identifies the fake key later.
+    /// </remarks>
     public static byte[] FakeKeySeed { get; set; } =
     [
         0x46, 0x41, 0x4B, 0x45, 0x46, 0x41, 0x4B, 0x45, 0x46, 0x41, 0x4B, 0x45, 0x46, 0x41, 0x4B, 0x45,
@@ -31,16 +30,17 @@ public static class Keys
     /// <summary>
     /// Unknown AES Key
     /// </summary>
-    /// <value>Unknown AES Key</value>
     public static byte[] UnknownAESKey { get; set; } =
     [
         0x02, 0xCC, 0xD3, 0x46, 0xB4, 0x59, 0xCB, 0x83, 0x50, 0x5E, 0x8E, 0x76, 0x0A, 0x44, 0xD4, 0x57
     ];
 
     /// <summary>
-    /// Keystone HMAC Key
+    /// Keystone Hash-based Message Authentication Code (HMAC) Key
     /// </summary>
-    /// <value>Key Used For The First Keystone HMAC-SHA256</value>
+    /// <remarks>
+    /// Key Used For The First Keystone HMAC-SHA256
+    /// </remarks>
     public static byte[] KeystoneHMACKey { get; set; } =
     [
         0xC7, 0x44, 0x05, 0xF6, 0x74, 0x24, 0xBA, 0x34, 0x2B, 0xC1, 0x27, 0x62, 0x51, 0xBB, 0xC2, 0xF5,
@@ -48,19 +48,23 @@ public static class Keys
     ];
 
     /// <summary>
-    /// Keystone MAC Data
+    /// Keystone Hash-based Message Authentication Code (HMAC) Data
     /// </summary>
-    /// <value>Data Used For The Second Keystone HMAC-SHA256</value>
-    public static byte[] KeystoneMacData { get; set; } =
+    /// <remarks>
+    /// Data Used For The Second Keystone HMAC-SHA256
+    /// </remarks>
+    public static byte[] KeystoneHMACData { get; set; } =
     [
         0x78, 0x3D, 0x6F, 0x3A, 0xE9, 0x1C, 0x0E, 0x07, 0x12, 0xFC, 0xAA, 0xB7, 0x95, 0x0B, 0xDE, 0x06,
         0x85, 0x5C, 0xF7, 0xA2, 0x2D, 0xCD, 0xBD, 0xE1, 0x27, 0xE9, 0xBF, 0xCB, 0xAD, 0x0F, 0xF0, 0xFE
     ];
 
     /// <summary>
-    /// PKG Public Keys
+    /// PlayStation Package Public Keys
     /// </summary>
-    /// <value>Keys Used To Encrypt The Passcode, Derived Keys, And Package Digest</value>
+    /// <remarks>
+    /// Keys Used To Encrypt The Passcode, Derived Keys, And Package Digest
+    /// </remarks>
     public static byte[][] PKGPublicKeys { get; set; } =
     [
 
@@ -198,9 +202,8 @@ public static class Keys
     ];
 
     /// <summary>
-    /// PKG Sign Key
+    /// PlayStation Package (PKG) Sign Key
     /// </summary>
-    /// <value>PKG Sign Key</value>
     public static byte[] PKGSignKey => PKGPublicKeys[3];
 
     #endregion Properties

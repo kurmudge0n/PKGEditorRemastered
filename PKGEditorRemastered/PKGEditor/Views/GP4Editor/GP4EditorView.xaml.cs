@@ -7,8 +7,11 @@ using System.Globalization;
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
 /// <summary>
-/// Edits a caller-owned GP4 project. The caller owns persistence and save prompts.
+/// Edits a Caller-Owned GP4 Project
 /// </summary>
+/// <remarks>
+/// The caller owns persistence and save prompts.
+/// </remarks>
 public partial class GP4EditorView : ContentView
 {
 
@@ -20,17 +23,17 @@ public partial class GP4EditorView : ContentView
     private GP4Project? _project;
 
     /// <summary>
-    /// Directory Used To Resolve Relative Source Paths
+    /// Directory Used to Resolve Relative Source Paths
     /// </summary>
     private string _projectDirectory = string.Empty;
 
     /// <summary>
-    /// Available Directory Choices Including The Root
+    /// Available Directory Choices Including the Root
     /// </summary>
     private readonly List<DirectoryModel?> _directories = [];
 
     /// <summary>
-    /// Selected Directory Or Root
+    /// Selected Directory or Root
     /// </summary>
     private DirectoryModel? _directory;
 
@@ -45,17 +48,17 @@ public partial class GP4EditorView : ContentView
     private bool _changing = true;
 
     /// <summary>
-    /// Generation Of The Loaded Project
+    /// Generation of the Loaded Project
     /// </summary>
     private int _loadVersion;
 
     /// <summary>
-    /// Whether Source Enumeration Is In Progress
+    /// Whether Source Enumeration Is in Progress
     /// </summary>
     private bool _importBusy;
 
     /// <summary>
-    /// Whether A Browser Selection Is Being Validated
+    /// Whether a Browser Selection Is Being Validated
     /// </summary>
     private bool _browserChanging;
 
@@ -95,7 +98,7 @@ public partial class GP4EditorView : ContentView
     private string _creation = string.Empty;
 
     /// <summary>
-    /// Whether An Action Dialog Is Open
+    /// Whether an Action Dialog Is Open
     /// </summary>
     private bool _dialogBusy;
 
@@ -104,12 +107,12 @@ public partial class GP4EditorView : ContentView
     #region Events
 
     /// <summary>
-    /// Raised for draft edits and committed project changes, but not when loading or changing selection.
+    /// Raised for Draft Edits and Committed Project Changes, but Not When Loading or Changing Selection
     /// </summary>
     public event EventHandler? Changed;
 
     /// <summary>
-    /// Notifies The Document When Source Import Starts Or Finishes
+    /// Notifies the Document When Source Import Starts or Finishes
     /// </summary>
     public event EventHandler? BusyChanged;
 
@@ -118,18 +121,22 @@ public partial class GP4EditorView : ContentView
     #region Properties
 
     /// <summary>
-    /// Whether A Source Import Is Processing
+    /// Whether a Source Import Is Processing
     /// </summary>
     public bool IsBusy => _importBusy || _dialogBusy;
 
-    /// <summary>Number Of Project Directories, Excluding The Synthetic Root</summary>
+    /// <summary>
+    /// Number of Project Directories, Excluding the Synthetic Root
+    /// </summary>
     public int DirectoryCount => _project is null ? 0 : CountDirectories(_project.RootDirectory);
 
-    /// <summary>Number Of Project Files</summary>
+    /// <summary>
+    /// Number of Project Files
+    /// </summary>
     public int FileCount => _project?.Files.Files.Count ?? 0;
 
     /// <summary>
-    /// Gets whether controls contain edits not yet applied to the project.
+    /// Gets Whether Controls Contain Edits Not yet Applied to the Project
     /// </summary>
     /// <value>Whether Staged Changes Exist</value>
     public bool HasPendingChanges
@@ -151,8 +158,11 @@ public partial class GP4EditorView : ContentView
     #region Constructors
 
     /// <summary>
-    /// Initializes a GP4 editor. Call <see cref="Load"/> before editing.
+    /// Initializes a GP4 Editor
     /// </summary>
+    /// <remarks>
+    /// Call <see cref="Load"/> before editing.
+    /// </remarks>
     public GP4EditorView()
     {
         InitializeComponent();
@@ -189,7 +199,7 @@ public partial class GP4EditorView : ContentView
     #region Public Methods
 
     /// <summary>
-    /// Loads a project without modifying it or raising <see cref="Changed"/>.
+    /// Loads a Project Without Modifying It or Raising <see cref="Changed"/>
     /// </summary>
     /// <param name="project">Caller-Owned Project</param>
     /// <param name="projectPath">GP4 Project Path</param>
@@ -255,7 +265,7 @@ public partial class GP4EditorView : ContentView
     }
 
     /// <summary>
-    /// Validates and atomically applies staged metadata and selected-file edits.
+    /// Validates and Atomically Applies Staged Metadata and Selected-File Edits
     /// </summary>
     /// <exception cref="InvalidOperationException">A Staged Value Is Invalid</exception>
     public void ApplyChanges()
@@ -424,7 +434,9 @@ public partial class GP4EditorView : ContentView
 
     #region Private Methods
 
-    /// <summary>Returns entry text without null values.</summary>
+    /// <summary>
+    /// Returns Entry Text Without Null Values
+    /// </summary>
     /// <param name="entry">Entry Control</param>
     /// <returns>Entry Text</returns>
     private static string Text(Entry entry)
@@ -432,7 +444,9 @@ public partial class GP4EditorView : ContentView
         return entry.Text ?? string.Empty;
     }
 
-    /// <summary>Checks an invariant UTC date representation.</summary>
+    /// <summary>
+    /// Checks an Invariant UTC Date Representation
+    /// </summary>
     /// <param name="text">Date Text</param>
     /// <param name="format">Required Format</param>
     /// <returns>Whether The Date Is Valid</returns>
@@ -441,7 +455,9 @@ public partial class GP4EditorView : ContentView
         return DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
     }
 
-    /// <summary>Reports a validation error to both the user and the caller.</summary>
+    /// <summary>
+    /// Reports a Validation Error to Both the User and the Caller
+    /// </summary>
     /// <param name="message">Error Message</param>
     /// <returns>Validation Exception</returns>
     private InvalidOperationException Error(string message)
@@ -451,7 +467,9 @@ public partial class GP4EditorView : ContentView
         return new InvalidOperationException(message);
     }
 
-    /// <summary>Captures the current applied metadata values.</summary>
+    /// <summary>
+    /// Captures the Current Applied Metadata Values
+    /// </summary>
     private void CaptureMetadata()
     {
         _typeIndex = TypePicker.SelectedIndex;
@@ -469,7 +487,9 @@ public partial class GP4EditorView : ContentView
         _creation = Text(CreationEntry);
     }
 
-    /// <summary>Enables controls appropriate to the selected metadata and file.</summary>
+    /// <summary>
+    /// Enables Controls Appropriate to the Selected Metadata and File
+    /// </summary>
     private void UpdateControls()
     {
         EntitlementEntry.IsEnabled = TypePicker.SelectedIndex > 0;
@@ -479,7 +499,9 @@ public partial class GP4EditorView : ContentView
         CreationDateDisabledOverlay.IsVisible = !CreationEntry.IsEnabled;
     }
 
-    /// <summary>Updates the directory tree width from the footer slider.</summary>
+    /// <summary>
+    /// Updates the Directory Tree Width From the Footer Slider
+    /// </summary>
     /// <param name="sender">Width Slider</param>
     /// <param name="e">Value Change</param>
     private void OnTreeWidthChanged(object? sender, ValueChangedEventArgs e)
@@ -487,7 +509,9 @@ public partial class GP4EditorView : ContentView
         ProjectBrowser.SetTreeWidth(e.NewValue);
     }
 
-    /// <summary>Notifies the caller when a draft changes.</summary>
+    /// <summary>
+    /// Notifies the Caller When a Draft Changes
+    /// </summary>
     /// <param name="sender">Event Source</param>
     /// <param name="e">Event Arguments</param>
     private void OnDraftChanged(object? sender, EventArgs e)
@@ -504,7 +528,9 @@ public partial class GP4EditorView : ContentView
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Applies drafts from an editor button.</summary>
+    /// <summary>
+    /// Applies Drafts From an Editor Button
+    /// </summary>
     /// <param name="sender">Event Source</param>
     /// <param name="e">Event Arguments</param>
     private void OnApplyClicked(object? sender, EventArgs e)
@@ -512,7 +538,9 @@ public partial class GP4EditorView : ContentView
         _ = TryApply();
     }
 
-    /// <summary>Attempts to apply drafts without dismissing errors.</summary>
+    /// <summary>
+    /// Attempts to Apply Drafts Without Dismissing Errors
+    /// </summary>
     /// <returns>Whether The Draft Was Applied</returns>
     private bool TryApply()
     {
@@ -528,7 +556,9 @@ public partial class GP4EditorView : ContentView
         }
     }
 
-    /// <summary>Rebuilds the directory tree without mutating the model.</summary>
+    /// <summary>
+    /// Rebuilds the Directory Tree Without Mutating the Model
+    /// </summary>
     private void RefreshDirectories(DirectoryModel? selected)
     {
         if (_project is null)
@@ -545,13 +575,17 @@ public partial class GP4EditorView : ContentView
         RefreshFiles(null);
     }
 
-    /// <summary>Counts directories from the live project tree.</summary>
+    /// <summary>
+    /// Counts Directories From the Live Project Tree
+    /// </summary>
     private static int CountDirectories(IEnumerable<DirectoryModel> directories)
     {
         return directories.Sum(directory => 1 + CountDirectories(directory.Children));
     }
 
-    /// <summary>Collects directories recursively.</summary>
+    /// <summary>
+    /// Collects Directories Recursively
+    /// </summary>
     private void AddDirectoryChoices(List<DirectoryModel> directories)
     {
         foreach (DirectoryModel directory in directories)
@@ -561,7 +595,9 @@ public partial class GP4EditorView : ContentView
         }
     }
 
-    /// <summary>Rebuilds the current directory's immediate file list.</summary>
+    /// <summary>
+    /// Rebuilds the Current Directory's Immediate File List
+    /// </summary>
     private void RefreshFiles(GP4FileModel? selected)
     {
         if (_project is null)
@@ -584,14 +620,18 @@ public partial class GP4EditorView : ContentView
         UpdateControls();
     }
 
-    /// <summary>Restores selected file models after a programmatic browser refresh.</summary>
+    /// <summary>
+    /// Restores Selected File Models After a Programmatic Browser Refresh
+    /// </summary>
     private void RestoreFileSelection(IReadOnlyCollection<GP4FileModel> selected)
     {
         ProjectBrowser.SetSelection(ProjectBrowser.Items.Where(item => item.File is not null && selected.Contains(item.File)));
         _file = ProjectBrowser.SelectedItems.Count == 1 ? ProjectBrowser.SelectedItems[0].File : null;
     }
 
-    /// <summary>Checks a single image path segment.</summary>
+    /// <summary>
+    /// Checks a Single Image Path Segment
+    /// </summary>
     /// <param name="name">Target Name</param>
     /// <returns>Whether The Name Is Valid</returns>
     private static bool ValidName(string name)
@@ -600,7 +640,9 @@ public partial class GP4EditorView : ContentView
             && name.IndexOfAny(['/', '\\', ':', '\0']) < 0 && !name.Any(char.IsControl);
     }
 
-    /// <summary>Checks a file target for valid components, directory existence, and collisions.</summary>
+    /// <summary>
+    /// Checks a File Target for Valid Components, Directory Existence, and Collisions
+    /// </summary>
     /// <param name="target">Target Path</param>
     /// <param name="except">Existing File To Ignore</param>
     private void ValidateTarget(string target, GP4FileModel? except)
@@ -633,7 +675,9 @@ public partial class GP4EditorView : ContentView
         }
     }
 
-    /// <summary>Enumerates and validates all sources before modifying the project.</summary>
+    /// <summary>
+    /// Enumerates and Validates All Sources Before Modifying the Project
+    /// </summary>
     /// <param name="sources">Source File And Directory Paths</param>
     /// <returns>Import Operation</returns>
     private async Task ImportPathsAsync(List<string> sources)
@@ -745,7 +789,9 @@ public partial class GP4EditorView : ContentView
         }
     }
 
-    /// <summary>Validates Import Targets And Prepares Detached Models Without Modifying The Project</summary>
+    /// <summary>
+    /// Validates Import Targets and Prepares Detached Models Without Modifying the Project
+    /// </summary>
     /// <param name="parent">Selected Parent Directory</param>
     /// <param name="projectDirectory">Project Source Base Directory</param>
     /// <param name="existingDirectories">Existing Directory Paths</param>
@@ -820,7 +866,9 @@ public partial class GP4EditorView : ContentView
         return (roots, files);
     }
 
-    /// <summary>Collects source entries in parent-first order without following reparse points.</summary>
+    /// <summary>
+    /// Collects Source Entries in Parent-First Order Without Following Reparse Points
+    /// </summary>
     /// <param name="sources">Source File And Directory Paths</param>
     /// <returns>Source Paths And Image-Relative Paths</returns>
     private static List<(string Source, string Relative, bool IsDirectory)> EnumerateSources(
@@ -864,7 +912,9 @@ public partial class GP4EditorView : ContentView
         return entries;
     }
 
-    /// <summary>Enumerates a tree in parent-first order, rejecting reparse points.</summary>
+    /// <summary>
+    /// Enumerates a Tree in Parent-First Order, Rejecting Reparse Points
+    /// </summary>
     /// <param name="root">Source Directory</param>
     /// <returns>Source Paths</returns>
     private static List<(string Path, bool IsDirectory)> EnumerateTree(string root)

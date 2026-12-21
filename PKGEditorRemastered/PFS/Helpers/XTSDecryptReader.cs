@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Decrypts sectors from an underlying memory reader using AES-XTS.
+/// Decrypts Sectors From an Underlying Memory Reader Using AES-XTS
 /// </summary>
 /// <param name="reader">Underlying Memory Reader</param>
 /// <param name="dataKey">16-Byte AES Data Key</param>
@@ -25,32 +25,32 @@ public partial class XTSDecryptReader(
     #region Fields
 
     /// <summary>
-    /// The data key used for XTS decryption.
+    /// The Data Key Used for XTS Decryption
     /// </summary>
     private readonly byte[] _dataKey = dataKey;
 
     /// <summary>
-    /// The tweak key used for cryptographic operations.
+    /// The Tweak Key Used for Cryptographic Operations
     /// </summary>
     private readonly byte[] _tweakKey = tweakKey;
 
     /// <summary>
-    /// The size, in bytes, of a sector.
+    /// The Size, in Bytes, of a Sector
     /// </summary>
     private readonly uint _sectorSize = sectorSize;
 
     /// <summary>
-    /// The starting sector used for XTS decryption.
+    /// The Starting Sector Used for XTS Decryption
     /// </summary>
     private readonly uint _cryptStartSector = startSector;
 
     /// <summary>
-    /// The memory reader used for data operations.
+    /// The Memory Reader Used for Data Operations
     /// </summary>
     private readonly IMemoryReader _reader = reader;
 
     /// <summary>
-    /// A 16-byte array containing zeros.
+    /// A 16-Byte Array Containing Zeros
     /// </summary>
     private static readonly byte[] s_zeroes = new byte[16];
 
@@ -59,7 +59,7 @@ public partial class XTSDecryptReader(
     #region Public Methods
 
     /// <summary>
-    /// Decrypts a sector of data using AES-XTS.
+    /// Decrypts a Sector of Data Using AES-XTS
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="sector">Sector</param>
@@ -70,16 +70,16 @@ public partial class XTSDecryptReader(
         ulong sectorNum
     )
     {
-        byte[] tweak = context.tweak;
-        byte[] encryptedTweak = context.encryptedTweak;
-        byte[] xor = context.xor;
+        byte[] tweak = context.Tweak;
+        byte[] encryptedTweak = context.EncryptedTweak;
+        byte[] xor = context.XOR;
 
         // Reset tweak to sector number
         Buffer.BlockCopy(BitConverter.GetBytes(sectorNum), 0, tweak, 0, 8);
         Buffer.BlockCopy(s_zeroes, 0, tweak, 8, 8);
 
-        using ICryptoTransform tweakEncryptor = context.tweakCipher.CreateEncryptor();
-        using ICryptoTransform decryptor = context.cipher.CreateDecryptor();
+        using ICryptoTransform tweakEncryptor = context.TweakCipher.CreateEncryptor();
+        using ICryptoTransform decryptor = context.Cipher.CreateDecryptor();
 
         // Transform the tweak using the tweak key
         _ = tweakEncryptor.TransformBlock(tweak, 0, 16, encryptedTweak, 0);
@@ -136,7 +136,7 @@ public partial class XTSDecryptReader(
     }
 
     /// <summary>
-    /// Reads decrypted data from the underlying memory reader into the provided buffer.
+    /// Reads Decrypted Data From the Underlying Memory Reader Into the Provided Buffer
     /// </summary>
     /// <param name="sourceOffset">Source Starting Offset</param>
     /// <param name="targetBuffer">Target Buffer</param>
@@ -195,7 +195,7 @@ public partial class XTSDecryptReader(
     #region Private Methods
 
     /// <summary>
-    /// Reads a sector from the underlying memory reader into the sector buffer and decrypts it if necessary.
+    /// Reads a Sector From the Underlying Memory Reader Into the Sector Buffer and Decrypts It If Necessary
     /// </summary>
     /// <remarks>
     ///     Notes:<list type="bullet">
@@ -226,8 +226,8 @@ public partial class XTSDecryptReader(
     }
 
     /// <summary>
-    /// Creates and initializes a new <see cref="XTSDecryptReaderContextModel"/> with the necessary
-    /// cryptographic components.
+    /// Creates and Initializes a New <see cref="XTSDecryptReaderContextModel"/> with the Necessary
+    /// Cryptographic Components
     /// </summary>
     /// <returns>A XTS Decrypt Reader Context</returns>
     private XTSDecryptReaderContextModel MakeDecryptReaderContext()
@@ -250,11 +250,11 @@ public partial class XTSDecryptReader(
 
         return new XTSDecryptReaderContextModel
         {
-            cipher = cipher,
-            tweakCipher = tweakCipher,
-            xor = new byte[16],
-            encryptedTweak = new byte[16],
-            tweak = new byte[16]
+            Cipher = cipher,
+            TweakCipher = tweakCipher,
+            XOR = new byte[16],
+            EncryptedTweak = new byte[16],
+            Tweak = new byte[16]
         };
     }
 

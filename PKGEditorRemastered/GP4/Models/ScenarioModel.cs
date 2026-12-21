@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// A class representing a scenario model with properties for ID, type, initial chunk count, label, and chunks.
+/// A Class Representing a Scenario Model with Properties for ID, Type, Initial Chunk Count, Label, and Chunks
 /// </summary>
 [XmlType(TypeName = "Scenario")]
 public class ScenarioModel
@@ -12,31 +12,31 @@ public class ScenarioModel
     #region Properties
 
     /// <summary>
-    /// The ID of the scenario.
+    /// The ID of the Scenario
     /// </summary>
     [XmlAttribute(AttributeName = "id")]
     public int ID;
 
     /// <summary>
-    /// The type of the scenario.
+    /// The Type of the Scenario
     /// </summary>
     [XmlAttribute(AttributeName = "type")]
     public string? Type;
 
     /// <summary>
-    /// The initial chunk count of the scenario.
+    /// The Initial Chunk Count of the Scenario
     /// </summary>
     [XmlAttribute(AttributeName = "initial_chunk_count")]
     public int InitialChunkCount;
 
     /// <summary>
-    /// The label of the scenario.
+    /// The Label of the Scenario
     /// </summary>
     [XmlAttribute(AttributeName = "label")]
     public string? Label;
 
     /// <summary>
-    /// The chunks of the scenario, represented as a string.
+    /// The Chunks of the Scenario, Represented as a String
     /// </summary>
     [XmlText]
     public string? Chunks;

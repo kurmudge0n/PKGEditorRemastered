@@ -1,12 +1,13 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 
 namespace PKGEditorRemastered.PKGEditor.Views.PFSBrowser;
 
 /// <summary>
-/// Stored-Byte And Recursive Directory Export Actions
+/// Stored-Byte and Recursive Directory Extract Actions
 /// </summary>
 public partial class PFSBrowserView
 {
@@ -14,26 +15,26 @@ public partial class PFSBrowserView
     #region Private Methods
 
     /// <summary>
-    /// Exports File Bytes Without Decoding Compressed Files
+    /// Extracts File Bytes Without Decoding Compressed Files
     /// </summary>
-    /// <param name="sender">Export Button</param>
+    /// <param name="sender">Extract Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnExportRawClicked(object? sender, EventArgs e)
+    private async void OnExtractRawClicked(object? sender, EventArgs e)
     {
         List<PFSBrowserEntryModel> entries = [.. EntriesList.SelectedItems
             .OfType<PFSBrowserEntryModel>()
             .Where(entry => entry.Directory is null)
         ];
 
-        await ExportFileEntriesAsync(entries, false);
+        await ExtractFileEntriesAsync(entries, false);
     }
 
     /// <summary>
-    /// Exports The Selected Directory And Its Descendants With Their Real Relative Paths
+    /// Extracts the Selected Directory and Its Descendants with Their Real Relative Paths
     /// </summary>
-    /// <param name="sender">Export Directory Button</param>
+    /// <param name="sender">Extract Directory Button</param>
     /// <param name="e">Click Event</param>
-    private async void OnExportDirectoryClicked(object? sender, EventArgs e)
+    private async void OnExtractDirectoryClicked(object? sender, EventArgs e)
     {
         if (
             _busy
@@ -61,11 +62,11 @@ public partial class PFSBrowserView
 
         try
         {
-            string? folder = await ChooseExportFolderAsync();
+            string? folder = await ChooseExtractFolderAsync();
 
             if (folder is null)
             {
-                StatusLabel.Text = "Directory export cancelled";
+                StatusLabel.Text = "Directory extract cancelled";
 
                 return;
             }
@@ -97,7 +98,7 @@ public partial class PFSBrowserView
             foreach (PFSBrowserEntryModel file in files)
             {
                 string relative = file.RelativePath[prefix.Length..];
-                string target = ResolveDirectoryExportPath(folder, relative);
+                string target = ResolveDirectoryExtractPath(folder, relative);
 
                 if (!unique.Add(target))
                 {
@@ -119,20 +120,26 @@ public partial class PFSBrowserView
                 )
             )
             {
-                StatusLabel.Text = "Directory export cancelled";
+                StatusLabel.Text = "Directory extract cancelled";
 
                 return;
             }
 
             PFSSourceModel identity = new(Path.GetFullPath(source.Path), source.Length, source.LastWriteTimeUtc);
 
-            PFSFileExporter.EnsureSourceUnchanged(identity);
+            await using OperationProgressDialog dialog = new(page, "Extracting directory");
+
+            PFSFileExtractor.EnsureSourceUnchanged(identity);
+
+            dialog.Report($"Preparing to extract {files.Count} file(s)", 0);
 
             foreach (PFSBrowserDirectoryModel directory in directories)
             {
-                string target = ResolveDirectoryExportPath(folder, directory.RelativePath[prefix.Length..]);
+                dialog.Token.ThrowIfCancellationRequested();
 
-                RejectExportLinks(target);
+                string target = ResolveDirectoryExtractPath(folder, directory.RelativePath[prefix.Length..]);
+
+                RejectExtractLinks(target);
                 _ = Directory.CreateDirectory(target);
             }
 
@@ -140,24 +147,36 @@ public partial class PFSBrowserView
             {
                 PFSBrowserEntryModel file = files[index];
 
-                StatusLabel.Text = $"Exporting directory: {completed} of {files.Count} files";
+                dialog.Token.ThrowIfCancellationRequested();
+                dialog.Report(
+                    $"Extracting file {index + 1} of {files.Count}: {file.RelativePath}",
+                    (double)index / files.Count
+                );
 
-                string? fileWarning = await PFSFileExporter.ExportAsync(source.Path, source.IsPackage, source.EKPFS,
+                string? fileWarning = await PFSFileExtractor.ExtractAsync(source.Path, source.IsPackage, source.EKPFS,
                     source.DataKey, source.TweakKey, source.Passcode, file.IsInnerImage, file.RelativePath,
-                    targets[index].Path, true, targets[index].Overwrite, identity);
+                    targets[index].Path, true, targets[index].Overwrite, identity, dialog.Token);
 
                 warning = fileWarning ?? warning;
 
                 completed++;
+                dialog.Report(
+                    $"Extracted file {completed} of {files.Count}: {file.RelativePath}",
+                    (double)completed / files.Count
+                );
             }
 
             StatusLabel.Text = string.IsNullOrWhiteSpace(warning)
-                ? $"Exported directory: {completed} file(s)"
-                : $"Exported directory: {completed} file(s). {warning.TrimEnd('.', '?', '!')}";
+                ? $"Extracted directory: {completed} file(s)"
+                : $"Extracted directory: {completed} file(s). {warning.TrimEnd('.', '?', '!')}";
+        }
+        catch (OperationCanceledException)
+        {
+            StatusLabel.Text = $"Directory extract cancelled after {completed} file(s)";
         }
         catch (Exception ex)
         {
-            StatusLabel.Text = $"Directory export failed after {completed} file(s): {ex.Message}";
+            StatusLabel.Text = $"Directory extract failed after {completed} file(s): {ex.Message}";
         }
         finally
         {
@@ -168,12 +187,12 @@ public partial class PFSBrowserView
     }
 
     /// <summary>
-    /// Maps A Real Image Relative Path Into The Chosen Folder Without Escaping It
+    /// Maps a Real Image Relative Path Into the Chosen Folder Without Escaping It
     /// </summary>
     /// <param name="folder">Chosen Folder</param>
     /// <param name="relative">Image Relative Path</param>
     /// <returns>Validated Windows Destination</returns>
-    private static string ResolveDirectoryExportPath(string folder, string relative)
+    private static string ResolveDirectoryExtractPath(string folder, string relative)
     {
         string[] parts = relative.TrimEnd('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 
@@ -199,10 +218,10 @@ public partial class PFSBrowserView
                 StringComparison.OrdinalIgnoreCase)
         )
         {
-            throw new IOException("The export path must remain within the chosen folder.");
+            throw new IOException("The extract path must remain within the chosen folder.");
         }
 
-        RejectExportLinks(target);
+        RejectExtractLinks(target);
 
         return target;
     }
@@ -211,7 +230,7 @@ public partial class PFSBrowserView
     /// Rejects Linked Destination Components Before Directory Creation
     /// </summary>
     /// <param name="path">Destination Path</param>
-    private static void RejectExportLinks(string path)
+    private static void RejectExtractLinks(string path)
     {
         string? current = path;
 
@@ -219,7 +238,7 @@ public partial class PFSBrowserView
         {
             if (Path.Exists(current) && File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
             {
-                throw new IOException("Directory export cannot traverse symbolic links or junctions.");
+                throw new IOException("Directory extract cannot traverse symbolic links or junctions.");
             }
 
             current = Path.GetDirectoryName(current);

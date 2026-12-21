@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.Helpers.Cryptography;
 
 /// <summary>
-/// Provides the RSA keyset used for PKG derived key 3 operations.
+/// Provides the RSA Keyset Used for PlayStation Package (PKG) Derived Key 3 Operations
 /// </summary>
 public static class RSAKeysetPKGDerivedKey3
 {
@@ -116,7 +116,7 @@ public static class RSAKeysetPKGDerivedKey3
     #region Public Properties
 
     /// <summary>
-    /// A copy of the RSA parameters for the PKG Derived Key 3 keyset.
+    /// A Copy of the RSA Parameters for the PKG Derived Key 3 Keyset
     /// </summary>
     public static RSAParameters Parameters
     {

@@ -9,13 +9,17 @@ using Visibility = Microsoft.UI.Xaml.Visibility;
 
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
-/// <summary>Native controls for one GP4 browser item.</summary>
+/// <summary>
+/// Native Controls for One GP4 Browser Item
+/// </summary>
 internal sealed class GP4BrowserRow
 {
 
     #region Constructors
 
-    /// <summary>Creates a row for an item.</summary>
+    /// <summary>
+    /// Creates a Row for an Item
+    /// </summary>
     /// <param name="item">GP4 Item</param>
     public GP4BrowserRow(GP4BrowserItem item)
     {
@@ -61,16 +65,24 @@ internal sealed class GP4BrowserRow
 
     #region Properties
 
-    /// <summary>Caller-owned item.</summary>
+    /// <summary>
+    /// Caller-Owned Item
+    /// </summary>
     public GP4BrowserItem Item { get; }
 
-    /// <summary>Selectable native container.</summary>
+    /// <summary>
+    /// Selectable Native Container
+    /// </summary>
     public ListViewItem Container { get; }
 
-    /// <summary>Displayed target name.</summary>
+    /// <summary>
+    /// Displayed Target Name
+    /// </summary>
     public TextBlock Name { get; }
 
-    /// <summary>Inline target-name editor.</summary>
+    /// <summary>
+    /// Inline Target-Name Editor
+    /// </summary>
     public TextBox Editor { get; }
 
     #endregion Properties

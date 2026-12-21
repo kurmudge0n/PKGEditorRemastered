@@ -19,144 +19,144 @@ public struct HeaderModel
     /// <summary>
     /// Flags
     /// </summary>
-    public PKG_FLAGS flags;
+    public PKG_FLAGS Flags;
 
     /// <summary>
     /// Unk 0x08
     /// </summary>
-    public uint unk_0x08;
+    public uint Unk0x08;
 
     /// <summary>
     /// Unk 0x0 C
     /// </summary>
-    public uint unk_0x0C; /* 0xF */
+    public uint Unk0x0C; /* 0xF */
 
     /// <summary>
     /// Entry Count
     /// </summary>
-    public uint entry_count;
+    public uint EntryCount;
 
     /// <summary>
     /// Sc Entry Count
     /// </summary>
-    public ushort sc_entry_count;
+    public ushort SCEntryCount;
 
     /// <summary>
     /// Entry Count 2
     /// </summary>
-    public ushort entry_count_2; /* same as entry_count */
+    public ushort EntryCount2; /* same as entry_count */
 
     /// <summary>
     /// Entry Table Offset
     /// </summary>
-    public uint entry_table_offset;
+    public uint EntryTableOffset;
 
     /// <summary>
     /// Main Ent Data Size
     /// </summary>
-    public uint main_ent_data_size;
+    public uint MainEntDataSize;
 
     /// <summary>
     /// Body Offset
     /// </summary>
-    public ulong body_offset;
+    public ulong BodyOffset;
 
     /// <summary>
     /// Body Size
     /// </summary>
-    public ulong body_size;
+    public ulong BodySize;
 
     /// <summary>
     /// Content ID
     /// </summary>
-    public string content_id; // Length = PKG_CONTENT_ID_SIZE
+    public string ContentID; // Length = PKG_CONTENT_ID_SIZE
 
     /// <summary>
     /// DRM Type
     /// </summary>
-    public DRM_TYPE drm_type;
+    public DRM_TYPE DRMType;
 
     /// <summary>
     /// Content Type
     /// </summary>
-    public CONTENT_TYPE content_type;
+    public CONTENT_TYPE ContentType;
 
     /// <summary>
     /// Content Flags
     /// </summary>
-    public CONTENT_FLAGS content_flags;
+    public CONTENT_FLAGS ContentFlags;
 
     /// <summary>
     /// Promote Size
     /// </summary>
-    public uint promote_size;
+    public uint PromoteSize;
 
     /// <summary>
     /// Version Date
     /// </summary>
-    public uint version_date;
+    public uint VersionDate;
 
     /// <summary>
     /// Version Hash
     /// </summary>
-    public uint version_hash;
+    public uint VersionHash;
 
     /// <summary>
     /// Unk 0x88
     /// </summary>
-    public uint unk_0x88; /* for delta patches only? */
+    public uint Unk0x88; /* for delta patches only? */
 
     /// <summary>
     /// Unk 0x8 C
     /// </summary>
-    public uint unk_0x8C; /* for delta patches only? */
+    public uint Unk0x8C; /* for delta patches only? */
 
     /// <summary>
     /// Unk 0x90
     /// </summary>
-    public uint unk_0x90; /* for delta patches only? */
+    public uint Unk0x90; /* for delta patches only? */
 
     /// <summary>
     /// Unk 0x94
     /// </summary>
-    public uint unk_0x94; /* for delta patches only? */
+    public uint Unk0x94; /* for delta patches only? */
 
     /// <summary>
     /// IRO Tag
     /// </summary>
-    public IRO_TAG iro_tag;
+    public IRO_TAG IROTag;
 
     /// <summary>
     /// Ekc Version
     /// </summary>
-    public uint ekc_version; /* drm type version */
+    public uint EKCVersion; /* drm type version */
 
     /// <summary>
     /// Sc Entries1 Hash
     /// </summary>
-    public byte[] sc_entries1_hash;
+    public byte[] SCEntries1Hash;
 
     /// <summary>
     /// Sc Entries2 Hash
     /// </summary>
-    public byte[] sc_entries2_hash;
+    public byte[] SCEntries2Hash;
 
     /// <summary>
     /// Digest Table Hash
     /// </summary>
-    public byte[] digest_table_hash;
+    public byte[] DigestTableHash;
 
     /// <summary>
     /// Body Digest
     /// </summary>
-    public byte[] body_digest;
+    public byte[] BodyDigest;
 
     // TODO: i think these fields are actually members of element of container array
 
     /// <summary>
-    /// Unknown field at offset <see cref="Constants.HEX_400"/>.
+    /// Unknown Field at Offset <see cref="Constants.HEX_400"/>
     /// </summary>
-    public uint unk_0x400;
+    public uint Unk0x400;
 
     /// <summary>
     /// PFS Image Count
@@ -181,17 +181,17 @@ public struct HeaderModel
     /// <summary>
     /// Mount Image Offset
     /// </summary>
-    public ulong mount_image_offset;
+    public ulong MountImageOffset;
 
     /// <summary>
     /// Mount Image Size
     /// </summary>
-    public ulong mount_image_size;
+    public ulong MountImageSize;
 
     /// <summary>
     /// Package Size
     /// </summary>
-    public ulong package_size;
+    public ulong PackageSize;
 
     /// <summary>
     /// PFS Signed Size

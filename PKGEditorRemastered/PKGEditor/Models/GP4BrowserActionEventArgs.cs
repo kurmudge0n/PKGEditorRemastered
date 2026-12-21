@@ -3,7 +3,9 @@ using PKGEditorRemastered.PKGEditor.Enums;
 
 namespace PKGEditorRemastered.PKGEditor.Models;
 
-/// <summary>Reports an action and its captured target selection.</summary>
+/// <summary>
+/// Reports an Action and Its Captured Target Selection
+/// </summary>
 /// <param name="action">Requested Action</param>
 /// <param name="directory">Target Directory Or Root</param>
 /// <param name="selection">Selected Items</param>
@@ -16,13 +18,19 @@ public sealed class GP4BrowserActionEventArgs(
 
     #region Properties
 
-    /// <summary>Requested action.</summary>
+    /// <summary>
+    /// Requested Action
+    /// </summary>
     public GP4_BROWSER_ACTION Action { get; } = action;
 
-    /// <summary>Target directory, or null for Image0.</summary>
+    /// <summary>
+    /// Target Directory, or Null for Image0
+    /// </summary>
     public DirectoryModel? Directory { get; } = directory;
 
-    /// <summary>Selected items when requested.</summary>
+    /// <summary>
+    /// Selected Items When Requested
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> Selection { get; } = selection;
 
     #endregion Properties

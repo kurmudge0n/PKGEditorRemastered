@@ -11,29 +11,29 @@ public class XTSDecryptReaderContextModel
     #region Properties
 
     /// <summary>
-    /// Cipher
+    /// The cipher used for decryption
     /// </summary>
-    public required SymmetricAlgorithm cipher;
+    public required SymmetricAlgorithm Cipher;
 
     /// <summary>
-    /// Tweak Cipher
+    /// The tweak cipher used for decryption
     /// </summary>
-    public required SymmetricAlgorithm tweakCipher;
+    public required SymmetricAlgorithm TweakCipher;
 
     /// <summary>
-    /// Tweak
+    /// The tweak value used for decryption
     /// </summary>
-    public required byte[] tweak;
+    public required byte[] Tweak;
 
     /// <summary>
-    /// Xor
+    /// The XOR value used for decryption
     /// </summary>
-    public required byte[] xor;
+    public required byte[] XOR;
 
     /// <summary>
-    /// Encrypted Tweak
+    /// The encrypted tweak value used for decryption
     /// </summary>
-    public required byte[] encryptedTweak;
+    public required byte[] EncryptedTweak;
 
     #endregion Properties
 

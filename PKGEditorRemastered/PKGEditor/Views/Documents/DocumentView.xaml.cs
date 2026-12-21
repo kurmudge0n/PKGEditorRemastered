@@ -19,14 +19,16 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// A single document and its independent section and operation state.
+/// A Single Document and Its Independent Section and Operation State
 /// </summary>
 public partial class DocumentView : ContentView
 {
 
     #region Fields
 
-    /// <summary>Owning Document Shell</summary>
+    /// <summary>
+    /// Owning Document Shell
+    /// </summary>
     private readonly MainPage _owner;
 
     /// <summary>
@@ -70,12 +72,12 @@ public partial class DocumentView : ContentView
     private string _browserKeyMethod = "Automatic";
 
     /// <summary>
-    /// Whether The File Browser Key Fields Are Displayed
+    /// Whether the File Browser Key Fields Are Displayed
     /// </summary>
     private bool _editingBrowserKeys;
 
     /// <summary>
-    /// Key Inputs And Method Before Editing The Current Snapshot
+    /// Key Inputs and Method Before Editing the Current Snapshot
     /// </summary>
     private (string? Passcode, string? EKPFS, string? Data, string? Tweak, string Method)? _previousBrowserKeys;
 
@@ -88,7 +90,9 @@ public partial class DocumentView : ContentView
 
     #region Constructors
 
-    /// <summary>Creates An Independent Document View</summary>
+    /// <summary>
+    /// Creates an Independent Document View
+    /// </summary>
     /// <param name="owner">Document Shell</param>
     /// <param name="path">Document Path</param>
     public DocumentView(MainPage owner, string path)
@@ -140,42 +144,56 @@ public partial class DocumentView : ContentView
 
         SelectedFileLabel.Text = path;
 
-        OutputPathEntry.Text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        OutputPathEntry.Text = LastUsedPathPreference.GetFolder(LastUsedPathKeys.PFS_OUTPUT);
     }
 
     #endregion Constructors
 
     #region Events
 
-    /// <summary>Notifies The Shell When Document State Changes</summary>
+    /// <summary>
+    /// Notifies the Shell When Document State Changes
+    /// </summary>
     public event EventHandler? StateChanged;
 
     #endregion Events
 
     #region Properties
 
-    /// <summary>Current Document Path</summary>
+    /// <summary>
+    /// Current Document Path
+    /// </summary>
     public string FilePath => _selectedFilePath;
 
-    /// <summary>Whether Document Or Browser Processing Is Active</summary>
+    /// <summary>
+    /// Whether Document or Browser Processing Is Active
+    /// </summary>
     public bool IsBusy => _isBusy || PFSBrowser.IsBusy || GP4Editor.IsBusy;
 
-    /// <summary>Whether An Editable Document Can Be Saved</summary>
+    /// <summary>
+    /// Whether an Editable Document Can Be Saved
+    /// </summary>
     public bool CanSave => !IsBusy && (_loadedSfo is not null || _loadedGp4 is not null);
 
-    /// <summary>Whether Closing Will Neither Interrupt Work Nor Discard Changes</summary>
+    /// <summary>
+    /// Whether Closing Will Neither Interrupt Work nor Discard Changes
+    /// </summary>
     public bool CanCloseImmediately => !IsBusy && !IsModified
         && (_loadedSfo is null || !SFOEditor.HasPendingEdits)
         && (_loadedGp4 is null || !GP4Editor.HasPendingChanges);
 
-    /// <summary>Whether Applied Document Changes Have Not Been Saved</summary>
+    /// <summary>
+    /// Whether Applied Document Changes Have Not Been Saved
+    /// </summary>
     public bool IsModified => _sfoModified || _gp4Modified;
 
     #endregion Properties
 
     #region Public Methods
 
-    /// <summary>Confirms Discarding Applied Changes And Unapplied Inputs</summary>
+    /// <summary>
+    /// Confirms Discarding Applied Changes and Unapplied Inputs
+    /// </summary>
     /// <returns>Whether Discarding Has Been Approved</returns>
     public Task<bool> ConfirmDiscardChangesAsync()
     {
@@ -187,7 +205,9 @@ public partial class DocumentView : ContentView
                 "Discard", "Cancel");
     }
 
-    /// <summary>Reads The Source Off The UI Thread And Displays Its Document</summary>
+    /// <summary>
+    /// Reads the Source Off the UI Thread and Displays Its Document
+    /// </summary>
     /// <returns>Whether The Document Loaded Successfully</returns>
     public async Task<bool> OpenAsync()
     {
@@ -218,16 +238,14 @@ public partial class DocumentView : ContentView
             PFSBrowser.Clear();
             ShowDocument(summary);
 
-            if (
-                (
-                    _loadedPkg is not null
-                    || _loadedPfsPath is not null
-                )
-                && Directory.Exists(OutputPathEntry.Text)
-            )
+            if (_loadedGp4 is not null)
             {
-                OutputPathEntry.Text = Path.Combine(OutputPathEntry.Text,
-                    Path.GetFileNameWithoutExtension(path) + "_extracted");
+                OutputPathEntry.Text = LastUsedPathPreference.GetGP4OutputPath();
+            }
+
+            if (_loadedPfsPath is not null)
+            {
+                OutputPathEntry.Text = LastUsedPathPreference.GetFolder(LastUsedPathKeys.PFS_OUTPUT);
             }
         }, showLoadFailure: true);
     }
@@ -237,7 +255,7 @@ public partial class DocumentView : ContentView
     #region Event Handlers
 
     /// <summary>
-    /// Synchronize Browser Operations With Document Controls
+    /// Synchronize Browser Operations with Document Controls
     /// </summary>
     /// <param name="sender">Browser</param>
     /// <param name="e">Event Arguments</param>
@@ -252,7 +270,24 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Choose The Output Folder
+    /// Remembers the Completed Output Path After Editing
+    /// </summary>
+    /// <param name="sender">Output Path Entry</param>
+    /// <param name="e">Focus Change</param>
+    private void OnOutputPathUnfocused(object? sender, FocusEventArgs e)
+    {
+        if (_loadedGp4 is not null)
+        {
+            LastUsedPathPreference.RememberGP4OutputPath(OutputPathEntry.Text);
+        }
+        else if (_loadedPfsPath is not null && Directory.Exists(OutputPathEntry.Text))
+        {
+            LastUsedPathPreference.Remember(LastUsedPathKeys.PFS_OUTPUT, OutputPathEntry.Text);
+        }
+    }
+
+    /// <summary>
+    /// Choose the Output Folder
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -280,20 +315,27 @@ public partial class DocumentView : ContentView
                 throw new InvalidOperationException("The application window is not available.");
             }
 
-            Windows.Storage.Pickers.FolderPicker picker = new();
+            string initialFolder = _loadedGp4 is not null
+                ? LastUsedPathPreference.GetGP4OutputFolder()
+                : LastUsedPathPreference.GetFolder(LastUsedPathKeys.PFS_OUTPUT);
 
-            picker.FileTypeFilter.Add("*");
-
-            WinRT.Interop.InitializeWithWindow.Initialize(
-                picker,
-                WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow)
+            string? folder = await NativePathPicker.PickFolderAsync(
+                WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+                initialFolder
             );
-
-            Windows.Storage.StorageFolder? folder = await picker.PickSingleFolderAsync();
 
             if (folder is not null)
             {
-                OutputPathEntry.Text = folder.Path;
+                if (_loadedGp4 is not null)
+                {
+                    LastUsedPathPreference.RememberGP4OutputPath(folder);
+                }
+                else
+                {
+                    LastUsedPathPreference.Remember(LastUsedPathKeys.PFS_OUTPUT, folder);
+                }
+
+                OutputPathEntry.Text = folder;
             }
         }
         catch (Exception ex)
@@ -310,7 +352,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Save The Current SFO
+    /// Save the Current SFO
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -359,7 +401,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Mark The SFO As Modified
+    /// Mark the SFO as Modified
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -416,7 +458,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Displays The Key Fields Instead Of The File Browser
+    /// Displays the Key Fields Instead of the File Browser
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -432,7 +474,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Returns To The Previously Loaded File Browser
+    /// Returns to the Previously Loaded File Browser
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -462,7 +504,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Reload The Selected Image's File Browser
+    /// Reload the Selected Image's File Browser
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -472,7 +514,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Open The File Browser With The Entered Passcode
+    /// Open the File Browser with the Entered Passcode
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -484,7 +526,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Open The File Browser With The Entered EKPFS
+    /// Open the File Browser with the Entered EKPFS
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -496,7 +538,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Open The File Browser With The Entered XTS Keys
+    /// Open the File Browser with the Entered XTS Keys
     /// </summary>
     /// <param name="sender">Sender</param>
     /// <param name="e">Event Arguments</param>
@@ -542,27 +584,6 @@ public partial class DocumentView : ContentView
         PKGData pkg = _loadedPkg;
         string path = _selectedFilePath;
 
-        IProgress<(double Fraction, string Message)> progress =
-            new Progress<(double Fraction, string Message)>(
-                value =>
-                {
-                    if (!_isBusy)
-                    {
-                        return;
-                    }
-
-                    WorkActivityIndicator.IsRunning = false;
-
-                    WorkActivityIndicator.IsVisible = false;
-
-                    WorkProgressBar.IsVisible = true;
-
-                    WorkProgressBar.Progress = value.Fraction;
-
-                    ProgressLabel.Text = $"{value.Message} ({value.Fraction:P1})";
-                }
-            );
-
         ValidationResultsList.SelectedItem = null;
 
         ValidationResultsList.ItemsSource = null;
@@ -571,13 +592,24 @@ public partial class DocumentView : ContentView
 
         await RunOperationAsync("Checking PKG digests", async () =>
         {
-            List<ValidationResultModel> results = await Task.Run(() => ValidatePackage(pkg, path, progress));
+            await using OperationProgressDialog dialog = new(_owner.CurrentDialogPage, "Checking PKG digests");
+
+            IProgress<(double Fraction, string Message)> progress =
+                new Progress<(double Fraction, string Message)>(value =>
+                    dialog.Report($"{value.Message} ({value.Fraction:P1})", value.Fraction)
+                );
+
+            List<ValidationResultModel> results = await Task.Run(() =>
+                ValidatePackage(pkg, path, progress, dialog.Token)
+            );
 
             ValidationResultsList.ItemsSource = results;
-        });
+        }, showInlineProgress: false);
     }
 
-    /// <summary>Shows The Selected Check's Metadata And Final Result As Copyable Text</summary>
+    /// <summary>
+    /// Shows the Selected Check's Metadata and Final Result as Copyable Text
+    /// </summary>
     /// <param name="sender">Validation List</param>
     /// <param name="e">Selection Change</param>
     private void OnValidationSelected(object? sender, SelectionChangedEventArgs e)
@@ -599,20 +631,9 @@ public partial class DocumentView : ContentView
             return;
         }
 
-        bool cancelled = false;
-
-        GP4ProgressBar.Progress = 0;
-
         await RunOperationAsync("Exporting GP4 project", async () =>
         {
-            string? projectPath = await PickGP4ProjectAsync();
-
-            if (projectPath is null)
-            {
-                cancelled = true;
-
-                return;
-            }
+            string? projectPath = await PickGP4ProjectAsync() ?? throw new OperationCanceledException();
 
             string outputDirectory = Path.GetDirectoryName(projectPath)
                 ?? throw new InvalidOperationException("The export directory is unavailable.");
@@ -639,61 +660,57 @@ public partial class DocumentView : ContentView
                 tweak = ParseBrowserKey(XTSTweakEntry.Text?.Trim(), 16, "XTS tweak key");
             }
 
-            _exportingGp4 = true;
+            await using OperationProgressDialog dialog = new(_owner.CurrentDialogPage, "Exporting GP4 project");
+            IProgress<(int Completed, int Total, string Message)> progress = new Progress<(int Completed, int Total, string Message)>(
+                update => dialog.Report(
+                    update.Message,
+                    update.Total > 0 ? (double)update.Completed / update.Total : null
+                )
+            );
 
-            GP4ProgressBar.Progress = 0;
-
-            IProgress<(int Completed, int Total, string Message)> progress =
-                new Progress<(int Completed, int Total, string Message)>(UpdateExtractionProgress);
-
-            try
+            await Task.Run(() =>
             {
-                await Task.Run(() =>
+                KeyDatabaseService database = KeyDatabaseService.Load();
+
+                if (
+                    ekpfs is null
+                    && data is null
+                    && _browserKeyMethod == "Automatic"
+                )
                 {
-                    KeyDatabaseService database = KeyDatabaseService.Load();
+                    passcode = database.GetPasscode(pkg.Header.ContentID);
 
-                    if (
-                        ekpfs is null
-                        && data is null
-                        && _browserKeyMethod == "Automatic"
-                    )
+                    string? savedEKPFS = database.GetEKPFS(pkg.Header.ContentID);
+
+                    if (savedEKPFS is not null)
                     {
-                        passcode = database.GetPasscode(pkg.Header.content_id);
-
-                        string? savedEKPFS = database.GetEKPFS(pkg.Header.content_id);
-
-                        if (savedEKPFS is not null)
-                        {
-                            ekpfs = ParseBrowserKey(savedEKPFS, 32, "Stored EKPFS");
-                        }
-                        else if (database.GetXTS(pkg.Header.content_id, pkg.Header.PFS_image_digest)
-                            is XTSKeyModel savedXts)
-                        {
-                            data = ParseBrowserKey(savedXts.Data, 16, "Stored XTS data key");
-
-                            tweak = ParseBrowserKey(savedXts.Tweak, 16, "Stored XTS tweak key");
-                        }
+                        ekpfs = ParseBrowserKey(savedEKPFS, 32, "Stored EKPFS");
                     }
+                    else if (database.GetXTS(pkg.Header.ContentID, pkg.Header.PFS_image_digest)
+                        is XTSKeyModel savedXts)
+                    {
+                        data = ParseBrowserKey(savedXts.Data, 16, "Stored XTS data key");
 
-                    using MemoryMappedFile pkgFile = MemoryMappedFile.CreateFromFile(
-                        _selectedFilePath, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
+                        tweak = ParseBrowserKey(savedXts.Tweak, 16, "Stored XTS tweak key");
+                    }
+                }
 
-                    GP4Creators.CreateProjectFromPKG(outputDirectory, pkgFile, passcode, progress,
-                        projectPath, ekpfs, data, tweak);
-                });
+                using MemoryMappedFile pkgFile = MemoryMappedFile.CreateFromFile(
+                    _selectedFilePath, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
 
-                GP4ProgressBar.Progress = 1;
-            }
-            finally
-            {
-                _exportingGp4 = false;
-            }
-        });
-
-        if (cancelled)
-        {
-            StatusLabel.Text = "GP4 export cancelled";
-        }
+                GP4Creators.CreateProjectFromPKG(
+                    outputDirectory,
+                    pkgFile,
+                    passcode,
+                    progress,
+                    projectPath,
+                    ekpfs,
+                    data,
+                    tweak,
+                    dialog.Token
+                );
+            }, dialog.Token);
+        }, showInlineProgress: false);
     }
 
     /// <summary>
@@ -717,44 +734,56 @@ public partial class DocumentView : ContentView
             return;
         }
 
-        IProgress<(int Completed, int Total, string Message)> progress =
-            new Progress<(int Completed, int Total, string Message)>(UpdateExtractionProgress);
-
-        _ = await RunOperationAsync("Extracting PFS image", () => Task.Run(() =>
+        _ = await RunOperationAsync("Extracting PFS image", async () =>
         {
-            using MemoryMappedFile pfsFile = MemoryMappedFile.CreateFromFile(_loadedPfsPath, FileMode.Open);
-            using MemoryMappedViewAccessor accessor = pfsFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+            await using OperationProgressDialog dialog = new(_owner.CurrentDialogPage, "Extracting PFS image");
+            IProgress<(int Completed, int Total, string Message)> progress = new Progress<(int Completed, int Total, string Message)>(
+                update => dialog.Report(
+                    update.Message,
+                    update.Total > 0 ? (double)update.Completed / update.Total : null
+                )
+            );
 
-            PFSReader reader = accessor.ReadInt32(0) == Constants.MAGIC_PSFC_LE
-                ? new PFSReader(new PFSCReader(accessor))
-                : new PFSReader(accessor);
-
-            PFSReaderFile[] files = [.. reader.GetURoot().GetAllFiles()];
-
-            _ = Directory.CreateDirectory(outputDirectory);
-            progress.Report((0, files.Length, "Extracting PFS files"));
-
-            for (int index = 0; index < files.Length; index++)
+            await Task.Run(() =>
             {
-                PFSReaderFile file = files[index];
-                int separator = file.FullName.IndexOf('/');
+                using MemoryMappedFile pfsFile = MemoryMappedFile.CreateFromFile(_loadedPfsPath, FileMode.Open);
+                using MemoryMappedViewAccessor accessor = pfsFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
 
-                string relativePath = separator >= 0
-                    ? file.FullName[(separator + 1)..]
-                    : file.Name;
+                PFSReader reader = accessor.ReadInt32(0) == Constants.MAGIC_PSFC_LE
+                    ? new PFSReader(new PFSCReader(accessor))
+                    : new PFSReader(accessor);
 
-                string destination = Path.Combine(
-                    outputDirectory,
-                    relativePath.Replace('/', Path.DirectorySeparatorChar)
-                );
+                PFSReaderFile[] files = [.. reader.GetURoot().GetAllFiles()];
 
-                _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)
-                    ?? throw new InvalidOperationException("The destination directory could not be determined."));
+                _ = Directory.CreateDirectory(outputDirectory);
+                LastUsedPathPreference.Remember(LastUsedPathKeys.PFS_OUTPUT, outputDirectory);
+                progress.Report((0, files.Length, $"Ready to extract {files.Length} file(s)"));
 
-                file.Save(destination, decompress: true);
-                progress.Report((index + 1, files.Length, $"Extracted {relativePath}"));
-            }
-        }));
+                for (int index = 0; index < files.Length; index++)
+                {
+                    dialog.Token.ThrowIfCancellationRequested();
+
+                    PFSReaderFile file = files[index];
+                    int separator = file.FullPath.IndexOf('/');
+
+                    string relativePath = separator >= 0
+                        ? file.FullPath[(separator + 1)..]
+                        : file.Name;
+
+                    string destination = Path.Combine(
+                        outputDirectory,
+                        relativePath.Replace('/', Path.DirectorySeparatorChar)
+                    );
+
+                    _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)
+                        ?? throw new InvalidOperationException("The destination directory could not be determined."));
+
+                    progress.Report((index, files.Length, $"Extracting file {index + 1} of {files.Length}: {relativePath}"));
+                    file.Save(destination, decompress: true, cancellationToken: dialog.Token);
+                    progress.Report((index + 1, files.Length, $"Extracted file {index + 1} of {files.Length}: {relativePath}"));
+                }
+            }, dialog.Token);
+        }, showInlineProgress: false);
     }
 
     /// <summary>
@@ -792,7 +821,7 @@ public partial class DocumentView : ContentView
     #region Private Methods
 
     /// <summary>
-    /// Save SFO Data Without Truncating The Original File
+    /// Save SFO Data Without Truncating the Original File
     /// </summary>
     /// <param name="sfo">SFO Data</param>
     /// <param name="path">Destination Path</param>
@@ -825,7 +854,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Display The Loaded Document
+    /// Display the Loaded Document
     /// </summary>
     /// <param name="summary">File Summary</param>
     private void ShowDocument(FileSummaryModel summary)
@@ -910,7 +939,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Show The Selected Document Section
+    /// Show the Selected Document Section
     /// </summary>
     /// <param name="section">Section Name</param>
     private void ShowSection(string section)
@@ -977,7 +1006,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Load The Current Package Or Image File Browser
+    /// Load the Current Package or Image File Browser
     /// </summary>
     /// <returns>Task Result</returns>
     private async Task LoadFileBrowserAsync()
@@ -1029,7 +1058,7 @@ public partial class DocumentView : ContentView
                     try
                     {
                         KeyDatabaseService database = await Task.Run(() => KeyDatabaseService.Load());
-                        string contentId = pkg.Header.content_id;
+                        string contentId = pkg.Header.ContentID;
                         string? savedPasscode = database.GetPasscode(contentId);
                         string? savedEKPFS = database.GetEKPFS(contentId);
                         XTSKeyModel? savedXts = database.GetXTS(contentId, pkg.Header.PFS_image_digest);
@@ -1138,7 +1167,7 @@ public partial class DocumentView : ContentView
                         await Task.Run(() =>
                             {
                                 KeyDatabaseService database = KeyDatabaseService.Load();
-                                string contentId = pkg.Header.content_id;
+                                string contentId = pkg.Header.ContentID;
 
                                 if (method == "Passcode" && passcode is not null)
                                 {
@@ -1207,7 +1236,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Parse A Hexadecimal File Browser Key
+    /// Parse a Hexadecimal File Browser Key
     /// </summary>
     /// <param name="text">Hexadecimal Key</param>
     /// <param name="byteCount">Required Key Length In Bytes</param>
@@ -1232,16 +1261,18 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Validate Package Digests On A Worker Thread
+    /// Validate Package Digests on a Worker Thread
     /// </summary>
     /// <param name="pkg">Package</param>
     /// <param name="path">Package Path</param>
     /// <param name="progress">Progress Reporter</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns>Validation Results</returns>
     private static List<ValidationResultModel> ValidatePackage(
         PKGData pkg,
         string path,
-        IProgress<(double Fraction, string Message)> progress
+        IProgress<(double Fraction, string Message)> progress,
+        CancellationToken cancellationToken
     )
     {
         long completedBytes = 0;
@@ -1253,6 +1284,8 @@ public partial class DocumentView : ContentView
             path,
             count =>
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 completedBytes += count;
 
                 long now = Environment.TickCount64;
@@ -1280,6 +1313,8 @@ public partial class DocumentView : ContentView
 
         foreach (Validation validation in validations)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             message = $"Checking {validation.Name}";
 
             Func<PKG.Enums.VALIDATION_RESULT> validate = validation.Validate
@@ -1338,7 +1373,8 @@ public partial class DocumentView : ContentView
         string operation,
         Func<Task> work,
         bool showLoadFailure = false,
-        bool showFileSystemFailure = false
+        bool showFileSystemFailure = false,
+        bool showInlineProgress = true
     )
     {
         if (_isBusy)
@@ -1352,10 +1388,10 @@ public partial class DocumentView : ContentView
         SetControlsEnabled(false);
 
         StatusLabel.Text = operation;
-        ProgressPanel.IsVisible = true;
+        ProgressPanel.IsVisible = showInlineProgress;
         ProgressLabel.Text = operation;
-        WorkActivityIndicator.IsRunning = true;
-        WorkActivityIndicator.IsVisible = true;
+        WorkActivityIndicator.IsRunning = showInlineProgress;
+        WorkActivityIndicator.IsVisible = showInlineProgress;
         WorkProgressBar.IsVisible = false;
         WorkProgressBar.Progress = 0;
 
@@ -1447,34 +1483,6 @@ public partial class DocumentView : ContentView
         ExtractPFSButton.IsEnabled = enabled && _loadedPfsPath is not null;
         BuildButton.IsEnabled = enabled && _loadedGp4 is not null;
         BuildPFSButton.IsEnabled = enabled && _loadedGp4 is not null;
-    }
-
-    /// <summary>
-    /// Update Extraction Progress
-    /// </summary>
-    /// <param name="progress">Progress</param>
-    private void UpdateExtractionProgress((int Completed, int Total, string Message) progress)
-    {
-        if (!_isBusy)
-        {
-            return;
-        }
-
-        ProgressLabel.Text = progress.Message;
-        WorkActivityIndicator.IsVisible = progress.Total <= 0;
-        WorkActivityIndicator.IsRunning = progress.Total <= 0;
-        WorkProgressBar.IsVisible = progress.Total > 0;
-
-        if (progress.Total > 0)
-        {
-            if (_exportingGp4)
-            {
-                GP4ProgressBar.Progress = Math.Clamp((double)progress.Completed / progress.Total, 0, 1);
-            }
-
-            WorkProgressBar.Progress = Math.Clamp((double)progress.Completed / progress.Total, 0, 1);
-            ProgressLabel.Text = $"{progress.Message} ({progress.Completed}/{progress.Total})";
-        }
     }
 
     /// <summary>
@@ -1607,7 +1615,7 @@ public partial class DocumentView : ContentView
     }
 
     /// <summary>
-    /// Check Whether SFO Keys And Values Can Be Written Without Changing Their Bytes
+    /// Check Whether SFO Keys and Values Can Be Written Without Changing Their Bytes
     /// </summary>
     /// <param name="stream">Original SFO Stream</param>
     /// <param name="sfo">Parsed SFO</param>

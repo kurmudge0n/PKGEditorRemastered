@@ -25,16 +25,16 @@ public class LicenseDat : Entry
     }
 
     /// <summary>
-    /// Constructs a signed debug license.dat
+    /// Constructs a Signed Debug license.dat
     /// </summary>
     [SetsRequiredMembers]
     public LicenseDat(
-        string ContentId,
+        string contentID,
         CONTENT_TYPE contentType,
-        byte[]? EntitlementKey = null
+        byte[]? entitlementKey = null
     )
     {
-        this.ContentId = ContentId;
+        this.ContentId = contentID;
 
         ContentType = contentType;
 
@@ -44,16 +44,16 @@ public class LicenseDat : Entry
 
         byte[] contentId = new byte[48];
 
-        Buffer.BlockCopy(Encoding.ASCII.GetBytes(ContentId), 0, contentId, 0, 36);
+        Buffer.BlockCopy(Encoding.ASCII.GetBytes(contentID), 0, contentId, 0, 36);
 
         byte[] tmp = SHA256.HashData(contentId);
 
         Buffer.BlockCopy(tmp, 0, SecretIv, 0, 16);
         Buffer.BlockCopy(tmp, 16, Secret, 0, 16);
 
-        if (EntitlementKey is not null && EntitlementKey.Length == 16)
+        if (entitlementKey is not null && entitlementKey.Length == 16)
         {
-            Buffer.BlockCopy(EntitlementKey, 0, Secret, 0x70, 16);
+            Buffer.BlockCopy(entitlementKey, 0, Secret, 0x70, 16);
         }
 
         if (ContentType == CONTENT_TYPE.GD)
@@ -150,7 +150,7 @@ public class LicenseDat : Entry
     public byte[] DiscKey = new byte[32];
 
     /// <summary>
-    /// Secret Iv
+    /// Secret IV
     /// </summary>
     public required byte[] SecretIv;
 
@@ -191,19 +191,19 @@ public class LicenseDat : Entry
     #region Public Methods
 
     /// <summary>
-    /// Decrypt Secret With Debug Key
+    /// Decrypt Secret with Debug Key
     /// </summary>
     public void DecryptSecretWithDebugKey()
     {
-        _ = Crypto.AESCBCCFB128Decrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
+        _ = Utilities.AESDecrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
     }
 
     /// <summary>
-    /// Encrypt Secret With Debug Key
+    /// Encrypt Secret with Debug Key
     /// </summary>
     public void EncryptSecretWithDebugKey()
     {
-        _ = Crypto.AESCBCCFB128Encrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
+        _ = Utilities.AESEncrypt(Secret, Secret, Secret.Length, Keys.RIFDebugKey, SecretIv);
     }
 
     /// <summary>
@@ -215,9 +215,9 @@ public class LicenseDat : Entry
 
         new LicenseDatWriter(ms).Write(this);
 
-        byte[] hash = Crypto.SHA256(ms, 0, 0x300);
+        byte[] hash = Utilities.ComputeSHA256Hash(ms, 0, 0x300);
 
-        Signature = Crypto.RSA2048SignSHA256(hash, RSAKeysetDebugRIF.Parameters);
+        Signature = Utilities.SignSHA256HashWithRSA2048(hash, RSAKeysetDebugRIF.Parameters);
     }
 
     /// <summary>

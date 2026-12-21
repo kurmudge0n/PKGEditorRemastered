@@ -31,11 +31,11 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
         byte[] headerDigest = s.ReadBytes(32);
         byte[] headerSignature = s.ReadBytes(256);
 
-        s.Position = header.entry_table_offset;
+        s.Position = header.EntryTableOffset;
 
         MetasEntry metasEntry = new();
 
-        for (int i = 0; i < header.entry_count; i++)
+        for (int i = 0; i < header.EntryCount; i++)
         {
             metasEntry.Metas.Add(MetaEntryModel.Read(s));
         }
@@ -148,152 +148,152 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
 
         s.Position = 0x04;
 
-        hdr.flags = (PKG_FLAGS)UInt;
+        hdr.Flags = (PKG_FLAGS)NextUnsignedInt;
 
         s.Position = 0x08;
 
-        hdr.unk_0x08 = UInt;
+        hdr.Unk0x08 = NextUnsignedInt;
 
         s.Position = 0x0C;
 
-        hdr.unk_0x0C = UInt; /* 0xF */
+        hdr.Unk0x0C = NextUnsignedInt; /* 0xF */
 
         s.Position = Constants.HEX_10;
 
-        hdr.entry_count = UInt;
+        hdr.EntryCount = NextUnsignedInt;
 
         s.Position = 0x14;
 
-        hdr.sc_entry_count = UShort;
+        hdr.SCEntryCount = NextUnsignedShort;
 
         s.Position = 0x16;
 
-        hdr.entry_count_2 = UShort; /* same as entry_count */
+        hdr.EntryCount2 = NextUnsignedShort; /* same as entry_count */
 
         s.Position = Constants.HEX_18;
 
-        hdr.entry_table_offset = UInt;
+        hdr.EntryTableOffset = NextUnsignedInt;
 
         s.Position = 0x1C;
 
-        hdr.main_ent_data_size = UInt;
+        hdr.MainEntDataSize = NextUnsignedInt;
 
         s.Position = 0x20;
 
-        hdr.body_offset = ULong;
+        hdr.BodyOffset = NextUnsignedLong;
 
         s.Position = 0x28;
 
-        hdr.body_size = ULong;
+        hdr.BodySize = NextUnsignedLong;
 
         s.Position = 0x40;
 
-        hdr.content_id = s.ReadASCIINullTerminated(PKG.PKG_CONTENT_ID_SIZE); // Length = PKG_CONTENT_ID_SIZE
+        hdr.ContentID = s.ReadASCIINullTerminated(PKG.PKG_CONTENT_ID_SIZE); // Length = PKG_CONTENT_ID_SIZE
 
         s.Position = 0x70;
 
-        hdr.drm_type = (DRM_TYPE)UInt;
+        hdr.DRMType = (DRM_TYPE)NextUnsignedInt;
 
         s.Position = 0x74;
 
-        hdr.content_type = (CONTENT_TYPE)UInt;
+        hdr.ContentType = (CONTENT_TYPE)NextUnsignedInt;
 
         s.Position = 0x78;
 
-        hdr.content_flags = (CONTENT_FLAGS)UInt;
+        hdr.ContentFlags = (CONTENT_FLAGS)NextUnsignedInt;
 
         s.Position = 0x7C;
 
-        hdr.promote_size = UInt;
+        hdr.PromoteSize = NextUnsignedInt;
 
         s.Position = 0x80;
 
-        hdr.version_date = UInt;
+        hdr.VersionDate = NextUnsignedInt;
 
         s.Position = 0x84;
 
-        hdr.version_hash = UInt;
+        hdr.VersionHash = NextUnsignedInt;
 
         s.Position = 0x88;
 
-        hdr.unk_0x88 = UInt; /* for delta patches only? */
+        hdr.Unk0x88 = NextUnsignedInt; /* for delta patches only? */
 
         s.Position = 0x8C;
 
-        hdr.unk_0x8C = UInt; /* for delta patches only? */
+        hdr.Unk0x8C = NextUnsignedInt; /* for delta patches only? */
 
         s.Position = 0x90;
 
-        hdr.unk_0x90 = UInt; /* for delta patches only? */
+        hdr.Unk0x90 = NextUnsignedInt; /* for delta patches only? */
 
         s.Position = 0x94;
 
-        hdr.unk_0x94 = UInt; /* for delta patches only? */
+        hdr.Unk0x94 = NextUnsignedInt; /* for delta patches only? */
 
         s.Position = 0x98;
 
-        hdr.iro_tag = (IRO_TAG)UInt;
+        hdr.IROTag = (IRO_TAG)NextUnsignedInt;
 
         s.Position = 0x9C;
 
-        hdr.ekc_version = UInt; /* drm type version */
+        hdr.EKCVersion = NextUnsignedInt; /* drm type version */
 
         s.Position = 0x100;
 
-        hdr.sc_entries1_hash = ReadBytes(PKG.HASH_SIZE);
+        hdr.SCEntries1Hash = ReadBytes(PKG.HASH_SIZE);
 
         s.Position = 0x120;
 
-        hdr.sc_entries2_hash = ReadBytes(PKG.HASH_SIZE);
+        hdr.SCEntries2Hash = ReadBytes(PKG.HASH_SIZE);
 
         s.Position = 0x140;
 
-        hdr.digest_table_hash = ReadBytes(PKG.HASH_SIZE);
+        hdr.DigestTableHash = ReadBytes(PKG.HASH_SIZE);
 
         s.Position = 0x160;
 
-        hdr.body_digest = ReadBytes(PKG.HASH_SIZE);
+        hdr.BodyDigest = ReadBytes(PKG.HASH_SIZE);
 
         // TODO: i think these fields are actually members of element of container array
         s.Position = Constants.HEX_400;
 
-        hdr.unk_0x400 = UInt;
+        hdr.Unk0x400 = NextUnsignedInt;
 
         s.Position = 0x404;
 
-        hdr.PFS_image_count = UInt;
+        hdr.PFS_image_count = NextUnsignedInt;
 
         s.Position = 0x408;
 
-        hdr.PFS_flags = ULong;
+        hdr.PFS_flags = NextUnsignedLong;
 
         s.Position = 0x410;
 
-        hdr.PFS_image_offset = ULong;
+        hdr.PFS_image_offset = NextUnsignedLong;
 
         s.Position = 0x418;
 
-        hdr.PFS_image_size = ULong;
+        hdr.PFS_image_size = NextUnsignedLong;
 
         s.Position = 0x420;
 
-        hdr.mount_image_offset = ULong;
+        hdr.MountImageOffset = NextUnsignedLong;
 
         s.Position = 0x428;
 
-        hdr.mount_image_size = ULong;
+        hdr.MountImageSize = NextUnsignedLong;
 
         s.Position = 0x430;
 
-        hdr.package_size = ULong;
+        hdr.PackageSize = NextUnsignedLong;
 
         s.Position = 0x438;
 
-        hdr.PFS_signed_size = UInt;
+        hdr.PFS_signed_size = NextUnsignedInt;
 
         s.Position = 0x43C;
 
-        hdr.PFS_cache_size = UInt;
+        hdr.PFS_cache_size = NextUnsignedInt;
 
         s.Position = 0x440;
 
@@ -305,11 +305,11 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
 
         s.Position = 0x480;
 
-        hdr.PFS_split_size_nth_0 = ULong;
+        hdr.PFS_split_size_nth_0 = NextUnsignedLong;
 
         s.Position = 0x488;
 
-        hdr.PFS_split_size_nth_1 = ULong;
+        hdr.PFS_split_size_nth_1 = NextUnsignedLong;
 
         return hdr;
     }

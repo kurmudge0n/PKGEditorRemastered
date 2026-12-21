@@ -5,10 +5,14 @@ using System.Runtime.InteropServices;
 
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
-/// <summary>Validates and combines numbered package parts.</summary>
+/// <summary>
+/// Validates and Combines Numbered Package Parts
+/// </summary>
 internal static partial class MergePKGPartsService
 {
-    /// <summary>Rejects Batch Destinations That Would Replace Any Selected Package's Parts</summary>
+    /// <summary>
+    /// Rejects Batch Destinations That Would Replace Any Selected Package's Parts
+    /// </summary>
     /// <param name="jobs">Selected Sources And Destinations</param>
     internal static void ValidateCombineDestinations(List<(string Source, string Output)> jobs)
     {
@@ -54,16 +58,22 @@ internal static partial class MergePKGPartsService
         }
     }
 
-    /// <summary>Validates and combines every numbered part without modifying the inputs.</summary>
+    /// <summary>
+    /// Validates and Combines Every Numbered Part Without Modifying the Inputs
+    /// </summary>
     /// <param name="source">First Part</param>
     /// <param name="output">Output Path</param>
     /// <param name="progress">Progress Callback</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     internal static void CombineParts(
         string source,
         string output,
-        IProgress<double> progress
+        IProgress<(string File, int Completed, int Total, double Fraction)> progress,
+        CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         string prefix = source[..^6];
         string directory = Path.GetDirectoryName(source) ?? throw new InvalidDataException("Missing input directory.");
         string baseName = Path.GetFileName(prefix);
@@ -71,6 +81,8 @@ internal static partial class MergePKGPartsService
 
         foreach (string path in Directory.EnumerateFiles(directory))
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             string name = Path.GetFileName(path);
 
             if (
@@ -118,6 +130,8 @@ internal static partial class MergePKGPartsService
 
             foreach ((int index, string path) in parts)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (index != expected++)
                 {
                     throw new InvalidDataException($"Missing part {expected - 1}.");
@@ -148,9 +162,9 @@ internal static partial class MergePKGPartsService
 
             HeaderModel header = new PKGReader(streams[0]).ReadHeader();
 
-            if (header.package_size > long.MaxValue || (long)header.package_size != total)
+            if (header.PackageSize > long.MaxValue || (long)header.PackageSize != total)
             {
-                string message = $"Parts total {total:N0} bytes; the PKG declares {header.package_size:N0} bytes.";
+                string message = $"Parts total {total:N0} bytes; the PKG declares {header.PackageSize:N0} bytes.";
 
                 throw new InvalidDataException(message);
             }
@@ -166,25 +180,37 @@ internal static partial class MergePKGPartsService
                 long copied = 0;
                 long lastReported = 0;
 
+                int completedParts = 0;
+
                 foreach (FileStream stream in streams)
                 {
                     stream.Position = 0;
+                    progress.Report((Path.GetFileName(stream.Name), completedParts + 1, streams.Count, (double)copied / total));
 
                     int count;
 
                     while ((count = stream.Read(buffer, 0, buffer.Length)) > 0)
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
+
                         target.Write(buffer, 0, count);
 
                         copied += count;
 
                         if (copied - lastReported >= 8 * 1024 * 1024 || copied == total)
                         {
-                            progress.Report((double)copied / total);
+                            progress.Report((
+                                Path.GetFileName(stream.Name),
+                                completedParts + 1,
+                                streams.Count,
+                                (double)copied / total
+                            ));
 
                             lastReported = copied;
                         }
                     }
+
+                    completedParts++;
                 }
 
                 if (copied != total)
@@ -204,6 +230,8 @@ internal static partial class MergePKGPartsService
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
+
             File.Move(staged, destination, true);
 
             staged = null;
@@ -222,7 +250,9 @@ internal static partial class MergePKGPartsService
         }
     }
 
-    /// <summary>Compares Windows file identities, including hard links and directory aliases.</summary>
+    /// <summary>
+    /// Compares Windows File Identities, Including Hard Links and Directory Aliases
+    /// </summary>
     /// <param name="source">Source Handle</param>
     /// <param name="path">Destination Path</param>
     /// <returns>Whether Both Paths Identify The Same File</returns>
@@ -249,7 +279,9 @@ internal static partial class MergePKGPartsService
         return sourceId.AsSpan().SequenceEqual(destinationId);
     }
 
-    /// <summary>Reads the Windows FILE_ID_INFO structure.</summary>
+    /// <summary>
+    /// Reads the Windows FILE_ID_INFO Structure
+    /// </summary>
     /// <param name="handle">File Handle</param>
     /// <param name="informationClass">Information Class</param>
     /// <param name="information">Output Buffer</param>
@@ -260,7 +292,7 @@ internal static partial class MergePKGPartsService
     private static partial bool GetFileInformationByHandleEx(
         SafeFileHandle handle,
         int informationClass,
-        byte[] information,
+        [Out] byte[] information,
         int size
     );
 }

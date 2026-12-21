@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// A class that represents the language-specific details of a scenario.
+/// A Class That Represents the Language-Specific Details of a Scenario
 /// </summary>
 [XmlType(TypeName = "ScenarioLang")]
 public class ScenarioLanguageModel
@@ -12,13 +12,13 @@ public class ScenarioLanguageModel
     #region Properties
 
     /// <summary>
-    /// Type of the scenario language model.
+    /// Type of the Scenario Language Model
     /// </summary>
     [XmlAttribute("type")]
     public string? Type;
 
     /// <summary>
-    /// Name of the scenario language model.
+    /// Name of the Scenario Language Model
     /// </summary>
     [XmlAttribute("name")]
     public string? Name;

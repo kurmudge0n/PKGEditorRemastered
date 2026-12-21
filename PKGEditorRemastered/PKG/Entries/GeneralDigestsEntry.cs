@@ -1,10 +1,11 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The GENERAL_DIGESTS entry.
+/// The GENERAL_DIGESTS Entry
 /// </summary>
 public class GeneralDigestsEntry : Entry
 {
@@ -14,17 +15,17 @@ public class GeneralDigestsEntry : Entry
     /// <summary>
     /// Unk1
     /// </summary>
-    public ushort unk1 = 0xD256;
+    public ushort Unk1 = 0xD256;
 
     /// <summary>
     /// Type
     /// </summary>
-    public ushort type = 0x100;
+    public ushort Type = 0x100;
 
     /// <summary>
     /// Set Digests
     /// </summary>
-    public GENERAL_DIGEST set_digests = 0;
+    public GENERAL_DIGEST SetDigests = 0;
 
     /// <summary>
     /// Digests
@@ -60,7 +61,7 @@ public class GeneralDigestsEntry : Entry
     {
         Buffer.BlockCopy(value, 0, Digests[flag], 0, 32);
 
-        set_digests |= flag;
+        SetDigests |= flag;
     }
 
     #endregion Public Methods
@@ -77,9 +78,9 @@ public class GeneralDigestsEntry : Entry
     /// Length
     /// </summary>
     /// <value>Length in bytes</value>
-    public override uint Length => type == 0x100
+    public override uint Length => Type == 0x100
         ? 0x180u
-        : type == 0x101
+        : Type == 0x101
             ? 0x1C0u
             : 0x1E0u;
 
@@ -96,32 +97,32 @@ public class GeneralDigestsEntry : Entry
     /// <summary>
     /// Write
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">S</param>
+    public override void Write(Stream stream)
     {
-        s.WriteUInt16BE(unk1);
-        s.WriteUInt16BE(type);
+        stream.WriteUnsignedInt(Unk1, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG);
+        stream.WriteUnsignedInt(Type, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG);
 
-        s.Position += 24;
+        stream.Position += 24;
 
-        s.WriteInt32BE((int)set_digests);
-        s.Write(Digests[GENERAL_DIGEST.ContentDigest], 0, 32);
-        s.Write(Digests[GENERAL_DIGEST.GameDigest], 0, 32);
-        s.Write(Digests[GENERAL_DIGEST.HeaderDigest], 0, 32);
-        s.Write(Digests[GENERAL_DIGEST.SystemDigest], 0, 32);
-        s.Write(Digests[GENERAL_DIGEST.MajorParamDigest], 0, 32);
-        s.Write(Digests[GENERAL_DIGEST.ParamDigest], 0, 32);
+        stream.WriteUnsignedInt((uint)SetDigests, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        stream.Write(Digests[GENERAL_DIGEST.ContentDigest], 0, 32);
+        stream.Write(Digests[GENERAL_DIGEST.GameDigest], 0, 32);
+        stream.Write(Digests[GENERAL_DIGEST.HeaderDigest], 0, 32);
+        stream.Write(Digests[GENERAL_DIGEST.SystemDigest], 0, 32);
+        stream.Write(Digests[GENERAL_DIGEST.MajorParamDigest], 0, 32);
+        stream.Write(Digests[GENERAL_DIGEST.ParamDigest], 0, 32);
 
-        if (type > 0x100)
+        if (Type > 0x100)
         {
-            s.Write(Digests[GENERAL_DIGEST.PlaygoDigest], 0, 32);
-            s.Write(Digests[GENERAL_DIGEST.TrophyDigest], 0, 32);
-            s.Write(Digests[GENERAL_DIGEST.ManualDigest], 0, 32);
-            s.Write(Digests[GENERAL_DIGEST.KeymapDigest], 0, 32);
+            stream.Write(Digests[GENERAL_DIGEST.PlaygoDigest], 0, 32);
+            stream.Write(Digests[GENERAL_DIGEST.TrophyDigest], 0, 32);
+            stream.Write(Digests[GENERAL_DIGEST.ManualDigest], 0, 32);
+            stream.Write(Digests[GENERAL_DIGEST.KeymapDigest], 0, 32);
         }
         else
         {
-            s.Position += 0xA0;
+            stream.Position += 0xA0;
         }
     }
 
@@ -134,13 +135,13 @@ public class GeneralDigestsEntry : Entry
     {
         GeneralDigestsEntry retVal = new()
         {
-            unk1 = s.ReadUInt16BE(),
-            type = s.ReadUInt16BE()
+            Unk1 = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG),
+            Type = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG)
         };
 
         s.Position += 24;
 
-        retVal.set_digests = (GENERAL_DIGEST)s.ReadUInt32BE();
+        retVal.SetDigests = (GENERAL_DIGEST)s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
 
         for (
             GENERAL_DIGEST digest = GENERAL_DIGEST.ContentDigest;

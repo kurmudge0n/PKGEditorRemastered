@@ -1,5 +1,6 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
 using PKGEditorRemastered.PKG.Enums;
@@ -104,12 +105,12 @@ public class PKG
     public PlayGo.ChunkDat? ChunkDat;
 
     /// <summary>
-    /// Chunk Sha
+    /// Chunk SHA
     /// </summary>
     public GenericEntry? ChunkSha;
 
     /// <summary>
-    /// Chunk Xml
+    /// Chunk XML
     /// </summary>
     public GenericEntry? ChunkXml;
 
@@ -233,7 +234,7 @@ public class PKG
     #endregion Constants
 
     /// <summary>
-    /// Decrypt EKPFS For Fake PKG
+    /// Decrypt EKPFS for Fake PKG
     /// </summary>
     /// <returns>EKPFS Key Or <see langword="null"/> On Failure</returns>
     public byte[]? GetEKPFS()
@@ -241,7 +242,7 @@ public class PKG
         try
         {
             KeysEntry entryKeys = EntryKeys ?? throw new InvalidDataException("The package is missing entry keys.");
-            byte[] dk3 = Crypto.RSA2048Decrypt(entryKeys.Keys[3].key, RSAKeysetPKGDerivedKey3.Parameters);
+            byte[] dk3 = Utilities.RSA2048Decrypt(entryKeys.Keys[3].Key, RSAKeysetPKGDerivedKey3.Parameters);
             GenericEntry imageKey = ImageKey ?? throw new InvalidDataException("The package is missing its image key.");
             byte[] iv_key = SHA256.HashData([.. imageKey.Metadata.GetBytes(), .. dk3]);
 
@@ -250,7 +251,7 @@ public class PKG
 
             byte[] imageKeyDecrypted = (byte[])imageKeyData.Clone();
 
-            _ = Crypto.AESCBCCFB128Decrypt(
+            _ = Utilities.AESDecrypt(
                 imageKeyDecrypted,
                 imageKeyDecrypted,
                 imageKeyDecrypted.Length,
@@ -258,7 +259,7 @@ public class PKG
                 [.. iv_key.Take(16)]
             );
 
-            return Crypto.RSA2048Decrypt(imageKeyDecrypted, RSAKeysetFakePKG.Parameters);
+            return Utilities.RSA2048Decrypt(imageKeyDecrypted, RSAKeysetFakePKG.Parameters);
         }
         catch
         {
@@ -267,7 +268,7 @@ public class PKG
     }
 
     /// <summary>
-    /// Checks if the given passcode is valid for this pkg
+    /// Checks If the Given Passcode Is Valid for This PKG
     /// </summary>
     /// <param name="passcode"></param>
     /// <returns>True if the passcode is correct</returns>
@@ -279,10 +280,10 @@ public class PKG
         }
 
         KeysEntry entryKeys = EntryKeys ?? throw new InvalidDataException("The package is missing entry keys.");
-        byte[] dk0 = Crypto.ComputeKeys(Header.content_id, passcode, 0);
-        byte[] digest0 = SHA256.HashData(dk0).Xor(dk0);
+        byte[] dk0 = Utilities.ComputeKeys(Header.ContentID, passcode, 0);
+        byte[] digest0 = SHA256.HashData(dk0).XOR(dk0);
 
-        return digest0.SequenceEqual(entryKeys.Keys[0].digest);
+        return digest0.SequenceEqual(entryKeys.Keys[0].Digest);
     }
 
     /// <summary>
@@ -304,9 +305,9 @@ public class PKG
         }
 
         KeysEntry entryKeys = EntryKeys ?? throw new InvalidDataException("The package is missing entry keys.");
-        byte[] digest = SHA256.HashData(dk).Xor(dk);
+        byte[] digest = SHA256.HashData(dk).XOR(dk);
 
-        return digest.SequenceEqual(entryKeys.Keys[index].digest);
+        return digest.SequenceEqual(entryKeys.Keys[index].Digest);
 
     }
 
@@ -315,7 +316,10 @@ public class PKG
     /// </summary>
     /// <param name="dk1">Dk1</param>
     /// <returns>Boolean Result</returns>
-    public bool CheckEKPFS(byte[] dk1) => CheckDerivedKey(dk1, 1);
+    public bool CheckEKPFS(byte[] dk1)
+    {
+        return CheckDerivedKey(dk1, 1);
+    }
 
     /// <summary>
     /// Create Major Param String
@@ -348,20 +352,20 @@ public class PKG
     /// <returns>Byte[] Result</returns>
     internal byte[] ComputeContentDigest()
     {
-        byte[] ContentDigest;
+        byte[] contentDigest;
         byte[] majorParamDigest = SHA256.HashData(Encoding.ASCII.GetBytes(CreateMajorParamString()));
 
         using (MemoryStream ms = new())
         {
-            ms.Write(Encoding.ASCII.GetBytes(Header.content_id), 0, 36);
+            ms.Write(Encoding.ASCII.GetBytes(Header.ContentID), 0, 36);
             ms.Write(new byte[12], 0, 12);
-            ms.WriteInt32BE((int)Header.drm_type);
-            ms.WriteInt32BE((int)Header.content_type);
+            ms.WriteSignedInt((int)Header.DRMType, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+            ms.WriteSignedInt((int)Header.ContentType, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
 
             if (
-                Header.content_type == CONTENT_TYPE.AC
-                || Header.content_type == CONTENT_TYPE.GD
-                || Header.content_flags.HasFlag(CONTENT_FLAGS.GDAC)
+                Header.ContentType == CONTENT_TYPE.AC
+                || Header.ContentType == CONTENT_TYPE.GD
+                || Header.ContentFlags.HasFlag(CONTENT_FLAGS.GDAC)
             )
             {
                 ms.Write(Header.PFS_image_digest, 0, 32);
@@ -369,10 +373,10 @@ public class PKG
 
             ms.Write(majorParamDigest, 0, 32);
 
-            ContentDigest = Crypto.SHA256(ms);
+            contentDigest = Utilities.ComputeSHA256Hash(ms);
         }
 
-        return ContentDigest;
+        return contentDigest;
     }
 
     /// <summary>
@@ -413,7 +417,9 @@ public class PKG
     }
 
     /// <summary>
-    /// Calculates the digests for the GeneralDigests entry.
+    /// Calculates the Digests for the GeneralDigests Entry
+    /// </summary>
+    /// <remarks>
     /// Preconditions: the following are set
     ///   - ParamSFO
     ///   - Content ID
@@ -422,7 +428,7 @@ public class PKG
     ///   - pfs_image_digest (if there is a pfs image)
     ///   - all header values from 0x0 to 0x40
     ///   - all header values from <see cref="Constants.HEX_400"/> to 0x480
-    /// </summary>
+    /// </remarks>
     public Dictionary<GENERAL_DIGEST, byte[]> CalcGeneralDigests()
     {
         SFOEntry paramSfo = ParamSFO
@@ -437,7 +443,7 @@ public class PKG
             { GENERAL_DIGEST.ParamDigest, SHA256.HashData(paramSfo.ParamSFO.Serialize()) },
         };
 
-        if (Header.content_type == CONTENT_TYPE.AL)
+        if (Header.ContentType == CONTENT_TYPE.AL)
         {
             _ = digests.Remove(GENERAL_DIGEST.GameDigest);
         }

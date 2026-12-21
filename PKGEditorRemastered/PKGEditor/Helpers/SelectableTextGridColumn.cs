@@ -7,7 +7,7 @@ using VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment;
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
 /// <summary>
-/// Displays Read-Only Grid Text That Supports Highlighting And Copying
+/// Displays Read-Only Grid Text That Supports Highlighting and Copying
 /// </summary>
 public class SelectableTextGridColumn : TableViewTextColumn
 {
@@ -24,7 +24,7 @@ public class SelectableTextGridColumn : TableViewTextColumn
     #region Public Methods
 
     /// <summary>
-    /// Enables Native Text Selection Without Changing Display Bindings Or Sorting
+    /// Enables Native Text Selection Without Changing Display Bindings or Sorting
     /// </summary>
     /// <param name="cell">Native Grid Cell</param>
     /// <param name="dataItem">Row Data</param>
@@ -58,7 +58,7 @@ public class SelectableTextGridColumn : TableViewTextColumn
     #region Private Methods
 
     /// <summary>
-    /// Selects An Entry Row Without Preventing Text Highlighting
+    /// Selects an Entry Row Without Preventing Text Highlighting
     /// </summary>
     /// <param name="sender">Cell Text</param>
     /// <param name="e">Focus Event</param>

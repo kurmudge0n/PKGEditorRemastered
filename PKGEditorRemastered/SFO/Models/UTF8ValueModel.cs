@@ -31,13 +31,13 @@ public class UTF8ValueModel : ValueModel
     }
 
     /// <summary>
-    /// Gets the UTF-8 byte length including the null terminator.
+    /// Gets the UTF-8 Byte Length Including the Null Terminator
     /// </summary>
     /// <value>The serialized length in bytes.</value>
     public override int Length => Encoding.UTF8.GetByteCount(Value) + 1;
 
     /// <summary>
-    /// Gets the maximum value length.
+    /// Gets the Maximum Value Length
     /// </summary>
     /// <value>The maximum length recorded for the value.</value>
     public override int MaxLength { get; }

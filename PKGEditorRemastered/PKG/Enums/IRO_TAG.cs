@@ -17,7 +17,7 @@ public enum IRO_TAG : int
     /// <summary>
     /// SF THEME
     /// </summary>
-    SfTheme = 0x1,
+    SfTheme = Constants.HEX_1,
     /* System Software theme */
 
     /// <summary>

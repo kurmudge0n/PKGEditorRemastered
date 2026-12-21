@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace PKGEditorRemastered.GP4.Helpers;
 
 /// <summary>
-/// Provides validation methods for GP4 projects.
+/// Provides Validation Methods for GP4 Projects
 /// </summary>
 public partial class GP4Validators
 {
@@ -15,7 +15,7 @@ public partial class GP4Validators
     #region Private Fields
 
     /// <summary>
-    /// Common tests for all PKG types.
+    /// Common Tests for All PKG Types
     /// </summary>
     private static readonly List<Func<GP4Project, string, ValidateResultModel?>> s_commonChecks =
     [
@@ -28,7 +28,7 @@ public partial class GP4Validators
     ];
 
     /// <summary>
-    /// SFO related tests for all PKG types.
+    /// SFO Related Tests for All PKG Types
     /// </summary>
     private static readonly List<Func<GP4Project, string, ParamSFO, ValidateResultModel?>> s_sfoChecks =
     [
@@ -42,7 +42,7 @@ public partial class GP4Validators
     #region Public Methods
 
     /// <summary>
-    /// Validates the GP4 project and returns a list of validation results.
+    /// Validates the GP4 Project and Returns a List of Validation Results
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="projDir">Directory Path</param>
@@ -97,7 +97,9 @@ public partial class GP4Validators
         }
         else
         {
-            retVal.Add(ValidateResultModel.Fatal($"Required file {Constants.DIRECTORY_SCE_SYS}/param.sfo is missing."));
+            retVal.Add(
+                ValidateResultModel.Fatal($"Required file {Constants.DIRECTORY_SCE_SYS}/param.sfo is missing.")
+            );
         }
 
         return retVal;
@@ -105,17 +107,21 @@ public partial class GP4Validators
 
     #endregion Public Methods
 
-    #region Private Methods
+    #region Private Partial Methods
 
     /// <summary>
-    /// Gets the content ID format regular expression.
+    /// Gets the Content ID Format Regular Expression
     /// </summary>
     /// <returns>Content ID Format Regular Expression</returns>
     [GeneratedRegex("^[A-Z]{2}[0-9]{4}-[A-Z]{4}[0-9]{5}_00-[A-Z0-9]{16}$")]
     private static partial Regex ContentIDRegex();
 
+    #endregion Private Partial Methods
+
+    #region Private Methods
+
     /// <summary>
-    /// Checks the passcode for validity.
+    /// Checks the Passcode for Validity
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -128,7 +134,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks that all files exist.
+    /// Checks That All Files Exist
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -153,7 +159,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks for duplicate filenames.
+    /// Checks for Duplicate Filenames
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -180,7 +186,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks the format of the Content ID.
+    /// Checks the Format of the Content ID
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -203,7 +209,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks the length of the Content ID.
+    /// Checks the Length of the Content ID
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -219,7 +225,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks the PKG volume type for validity.
+    /// Checks the PKG Volume Type for Validity
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -246,7 +252,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks if the Content ID matches the CONTENT_ID in the SFO.
+    /// Checks If the Content ID Matches the CONTENT_ID in the SFO
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -272,7 +278,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks if the Content ID matches the TITLE_ID in the SFO.
+    /// Checks If the Content ID Matches the TITLE_ID in the SFO
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>
@@ -303,7 +309,7 @@ public partial class GP4Validators
     }
 
     /// <summary>
-    /// Checks if the CATEGORY in the SFO matches the PKG volume type.
+    /// Checks If the CATEGORY in the SFO Matches the PKG Volume Type
     /// </summary>
     /// <param name="proj">A <see cref="GP4Project"/> Instance</param>
     /// <param name="dir">Directory Path</param>

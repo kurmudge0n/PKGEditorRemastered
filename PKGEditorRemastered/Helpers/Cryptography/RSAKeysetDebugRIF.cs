@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.Helpers.Cryptography;
 
 /// <summary>
-/// Provides the RSA keyset used for debug RIF operations.
+/// Provides the RSA Keyset Used for Debug Rights Information File (RIF) Operations
 /// </summary>
 public static class RSAKeysetDebugRIF
 {
@@ -115,7 +115,7 @@ public static class RSAKeysetDebugRIF
     #region Public Properties
 
     /// <summary>
-    /// A copy of the RSA parameters for the debug RIF keyset.
+    /// A Copy of the RSA Parameters for the Debug RIF Keyset
     /// </summary>
     public static RSAParameters Parameters
     {

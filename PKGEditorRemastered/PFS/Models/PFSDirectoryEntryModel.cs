@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
 using System.Text;
@@ -5,53 +6,56 @@ using System.Text;
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Represents a PFS dirent. Directories are stored ondisk as blocks of dirents.
+/// Represents a PlayStation File System (PFS) directory entry, which contains metadata about files and
+/// directories within the PFS.
 /// </summary>
+/// <remarks>
+/// Directories are stored ondisk as blocks of dirents.
+/// </remarks>
 public class PFSDirectoryEntryModel
 {
 
     #region Properties
 
     /// <summary>
-    /// Max Size
+    /// Directory Entry Max Size
     /// </summary>
     /// <value>Maximum Directory Entry Size</value>
     public static int MaxSize { get; set; } = 280;
 
     /// <summary>
-    /// Inode Number
+    /// Directory Entry Inode Number
     /// </summary>
     public uint InodeNumber;
 
     /// <summary>
-    /// Type
+    /// Directory Entry Type
     /// </summary>
     public DIRECTORY_ENTRY_TYPE Type;
 
     /// <summary>
-    /// Name Length
+    /// Directory Entry Name Length
     /// </summary>
     public int NameLength;
 
     /// <summary>
-    /// Ent Size
+    /// Directory Entry Size
     /// </summary>
-    public int EntSize;
+    public int Size;
 
     /// <summary>
-    /// Name
+    /// Directory Entry Name
     /// </summary>
     /// <value>Directory Entry Name</value>
     public string Name
     {
-        get { return _name ?? throw new InvalidOperationException("The PFS directory entry has no name."); }
+        get => _name ?? throw new InvalidOperationException("The PFS directory entry has no name.");
         set
         {
             _name = value;
-
             NameLength = _name.Length;
 
-            EntSize = CalculateEntSize();
+            Size = CalculateDirectoryEntrySize();
         }
     }
 
@@ -60,19 +64,19 @@ public class PFSDirectoryEntryModel
     #region Public Methods
 
     /// <summary>
-    /// Calculate Ent Size
+    /// Calculate Directory Entry Size
     /// </summary>
     /// <returns>Integer Result</returns>
-    public int CalculateEntSize()
+    public int CalculateDirectoryEntrySize()
     {
-        int EntSize = NameLength + 17;
+        int retVal = NameLength + 17;
 
-        if (EntSize % 8 != 0)
+        if (retVal % 8 != 0)
         {
-            EntSize += 8 - (EntSize % 8);
+            retVal += 8 - (retVal % 8);
         }
 
-        return EntSize;
+        return retVal;
     }
 
     #endregion Public Methods
@@ -80,7 +84,7 @@ public class PFSDirectoryEntryModel
     #region Fields
 
     /// <summary>
-    /// Name
+    /// Directory Entry Name
     /// </summary>
     private string? _name;
 
@@ -89,46 +93,46 @@ public class PFSDirectoryEntryModel
     #region Public Methods
 
     /// <summary>
-    /// Write To Stream
+    /// Writes the Directory Entry to a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public void WriteToStream(Stream s)
+    /// <param name="stream">Stream</param>
+    public void WriteToStream(Stream stream)
     {
-        long pos = s.Position;
+        long startingPosition = stream.Position;
 
-        s.WriteLE(InodeNumber);
-        s.WriteLE((int)Type);
-        s.WriteLE(NameLength);
-        s.WriteLE(EntSize);
-        s.Write(Encoding.ASCII.GetBytes(Name), 0, NameLength);
+        stream.WriteUnsignedInt(InodeNumber, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt((int)Type, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(NameLength, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Size, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.Write(Encoding.ASCII.GetBytes(Name), 0, NameLength);
 
-        int remaining = (int)(EntSize - (s.Position - pos));
+        int remaining = (int)(Size - (stream.Position - startingPosition));
 
-        s.Write(new byte[remaining], 0, remaining);
+        stream.Write(new byte[remaining], 0, remaining);
     }
 
     /// <summary>
-    /// Read From Stream
+    /// Reads the Directory Entry from a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    /// <returns>PFS Dirent Model Result</returns>
-    public static PFSDirectoryEntryModel ReadFromStream(Stream s)
+    /// <param name="stream">Stream</param>
+    /// <returns>A PFS Directory Entry</returns>
+    public static PFSDirectoryEntryModel ReadFromStream(Stream stream)
     {
-        long pos = s.Position;
+        long startingPosition = stream.Position;
 
-        PFSDirectoryEntryModel d = new()
+        PFSDirectoryEntryModel retVal = new()
         {
-            InodeNumber = s.ReadUInt32LE(),
-            Type = (DIRECTORY_ENTRY_TYPE)s.ReadInt32LE(),
-            NameLength = s.ReadInt32LE(),
-            EntSize = s.ReadInt32LE(),
+            InodeNumber = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Type = (DIRECTORY_ENTRY_TYPE)stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            NameLength = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Size = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
         };
 
-        d._name = s.ReadASCIINullTerminated(d.NameLength);
+        retVal._name = stream.ReadASCIINullTerminated(retVal.NameLength);
 
-        s.Position = pos + d.EntSize;
+        stream.Position = startingPosition + retVal.Size;
 
-        return d;
+        return retVal;
     }
 
     #endregion Public Methods

@@ -13,7 +13,7 @@ public static class MauiProgram
     #region Public Methods
 
     /// <summary>
-    /// Configures and creates the MAUI application.
+    /// Configures and Creates the MAUI Application
     /// </summary>
     /// <returns>The configured MAUI application.</returns>
     public static MauiApp CreateMauiApp()
@@ -65,7 +65,7 @@ public static class MauiProgram
     #region Private Methods
 
     /// <summary>
-    /// Creates A Theme Change Callback For A Native Menu
+    /// Creates a Theme Change Callback for a Native Menu
     /// </summary>
     /// <param name="menu">Native Menu</param>
     /// <returns>Theme Change Callback</returns>
@@ -76,7 +76,9 @@ public static class MauiProgram
         return (_, _) => OnMenuLoaded(menu, new Microsoft.UI.Xaml.RoutedEventArgs());
     }
 
-    /// <summary>Lets The Menu Fill MAUI's Normally Auto-Sized Toolbar Content Columns</summary>
+    /// <summary>
+    /// Lets the Menu Fill MAUI's Normally Auto-Sized Toolbar Content Columns
+    /// </summary>
     /// <param name="sender">Native Menu</param>
     /// <param name="e">Loaded Event</param>
     private static void OnMenuLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
@@ -92,7 +94,9 @@ public static class MauiProgram
         );
     }
 
-    /// <summary>Allocates Available Toolbar Width To The Menu Instead Of Empty Command Areas</summary>
+    /// <summary>
+    /// Allocates Available Toolbar Width to the Menu Instead of Empty Command Areas
+    /// </summary>
     /// <param name="menu">Loaded Native Menu</param>
     private static void StretchMenuHost(Microsoft.UI.Xaml.Controls.MenuBar menu)
     {
@@ -185,7 +189,9 @@ public static class MauiProgram
         }
     }
 
-    /// <summary>Centers Text In The Native Menu Item's Internal Button Without Replacing Its Template</summary>
+    /// <summary>
+    /// Centers Text in the Native Menu Item's Internal Button Without Replacing Its Template
+    /// </summary>
     /// <param name="element">Menu Item Or Template Descendant</param>
     private static void CenterMenuItemContent(Microsoft.UI.Xaml.DependencyObject element)
     {
@@ -207,7 +213,7 @@ public static class MauiProgram
     }
 
     /// <summary>
-    /// Updates The Native Toolbar When The Menu Theme Changes
+    /// Updates the Native Toolbar When the Menu Theme Changes
     /// </summary>
     /// <param name="sender">Native Menu Bar</param>
     /// <param name="e">Theme Event</param>

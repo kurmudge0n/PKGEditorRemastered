@@ -1,9 +1,7 @@
-using PKGEditorRemastered.Helpers;
-
 namespace PKGEditorRemastered.Helpers.Randomness;
 
 /// <summary>
-/// A class that provides a pseudorandom number generator based on the Mersenne Twister algorithm.
+/// A Class That Provides a Pseudorandom Number Generator Based on the Mersenne Twister Algorithm
 /// </summary>
 /// <remarks>
 /// This implementation is designed to produce high-quality pseudorandom numbers with a long period
@@ -17,61 +15,61 @@ public class MersenneTwister
     #region Constants
 
     /// <summary>
-    /// Defines the number of state elements used by the Mersenne Twister.
+    /// Defines the Number of State Elements Used by the Mersenne Twister
     /// </summary>
     public const int N = 624;
 
     /// <summary>
-    /// The state-array offset used in the Mersenne Twister twist operation.
+    /// The State-Array Offset Used in the Mersenne Twister Twist Operation
     /// </summary>
     private const uint M = 397;
 
     /// <summary>
-    /// The default seed value for initializing the Mersenne Twister generator.
+    /// The Default Seed Value for Initializing the Mersenne Twister Generator
     /// </summary>
     private const uint DEFAULT_SEED = 0x12BD6AA;
 
     /// <summary>
-    /// Represents the 32-bit matrix multiplier used by the Mersenne Twister algorithm.
+    /// Represents the 32-Bit Matrix Multiplier Used by the Mersenne Twister Algorithm
     /// </summary>
     private const uint MATRIX_A = 0x9908b0df;
 
     /// <summary>
-    /// Masks the most significant bit of a 32-bit unsigned integer.
+    /// Masks the Most Significant Bit of a 32-Bit Unsigned Integer
     /// </summary>
     private const uint UPPER_MASK = Constants.HEX_80000000;
 
     /// <summary>
-    /// Specifies the mask that clears the most significant bit of a 32-bit unsigned integer.
+    /// Specifies the Mask That Clears the Most Significant Bit of a 32-Bit Unsigned Integer
     /// </summary>
     private const uint LOWER_MASK = 0x7fffffff;
 
     /// <summary>
-    /// Specifies the first constant used by the Mersenne Twister initialization algorithm, used to generate
-    /// pseudorandom numbers.
+    /// Specifies the First Constant Used by the Mersenne Twister Initialization Algorithm, Used to Generate
+    /// Pseudorandom Numbers
     /// </summary>
     private const uint CONSTANT_1 = 0x6C078965;
 
     /// <summary>
-    /// The multiplier used to generate pseudorandom numbers.
+    /// The Multiplier Used to Generate Pseudorandom Numbers
     /// </summary>
     private const uint CONSTANT_2 = 0x19660D;
 
     /// <summary>
-    /// A 32-bit unsigned constant with the value 0x5D588B65 used to initialize the state vector of the
-    /// Mersenne Twister algorithm.
+    /// A 32-Bit Unsigned Constant with the Value 0x5D588B65 Used to Initialize the State Vector of the
+    /// Mersenne Twister Algorithm
     /// </summary>
     private const uint CONSTANT_3 = 0x5D588B65;
 
     /// <summary>
-    /// The fourth 32-bit constant used in the Mersenne Twister algorithm to improve the statistical properties
-    /// of the generated pseudorandom numbers.
+    /// The Fourth 32-Bit Constant Used in the Mersenne Twister Algorithm to Improve the Statistical Properties
+    /// of the Generated Pseudorandom Numbers
     /// </summary>
     private const uint CONSTANT_4 = 0x9d2c5680;
 
     /// <summary>
-    /// Defines the unsigned 32-bit constant value used in the Mersenne Twister algorithm to improve
-    /// the statistical properties of the generated pseudorandom numbers.
+    /// Defines the Unsigned 32-Bit Constant Value Used in the Mersenne Twister Algorithm to Improve
+    /// the Statistical Properties of the Generated Pseudorandom Numbers
     /// </summary>
     private const uint CONSTANT_5 = 0xefc60000;
 
@@ -80,45 +78,51 @@ public class MersenneTwister
     #region Fields
 
     /// <summary>
-    /// The state array used by the Mersenne Twister pseudorandom number generator.
+    /// The State Array Used by the Mersenne Twister Pseudorandom Number Generator
     /// </summary>
-    public uint[] mt = new uint[N];
+    public uint[] MT = new uint[N];
 
     /// <summary>
-    /// The current MT index.
+    /// The Current MT Index
     /// </summary>
-    private uint mti = 0;
+    private uint _mti = 0;
 
     #endregion Fields
 
     #region Constructors
 
     /// <summary>
-    /// Constructor that initializes the Mersenne Twister with a single seed value. This constructor sets up the
+    /// Constructor That Initializes the Mersenne Twister with a Single Seed Value
+    /// </summary>
+    /// <remarks>
+    /// This constructor sets up the
     /// internal state of the generator based on the provided seed, allowing for reproducible sequences of
     /// pseudorandom numbers. The seed is used to initialize the state vector, which is then used to generate
     /// random numbers.
-    /// </summary>
+    /// </remarks>
     /// <param name="seed">Initial Seed</param>
     public MersenneTwister(uint seed = DEFAULT_SEED)
     {
-        mt[0] = seed;
+        MT[0] = seed;
 
         // Initialize the rest of the state vector with a linear congruential generator that uses the previous
         // state value to generate the next one. This is a common technique for initializing PRNGs.
-        for (mti = 1; mti < N; mti++)
+        for (_mti = 1; _mti < N; _mti++)
         {
             // The formula used here is a specific linear congruential generator that is known to produce
             // good results for initializing the Mersenne Twister state vector.
-            mt[mti] = mti + CONSTANT_1 * (mt[mti - 1] ^ (mt[mti - 1] >> 30));
+            MT[_mti] = _mti + CONSTANT_1 * (MT[_mti - 1] ^ (MT[_mti - 1] >> 30));
         }
     }
 
     /// <summary>
-    /// Overloaded constructor that initializes the Mersenne Twister with an array of seed values. This allows for
+    /// Overloaded Constructor That Initializes the Mersenne Twister with an Array of Seed Values
+    /// </summary>
+    /// <remarks>
+    /// This allows for
     /// more complex seeding than a single integer. The seed values are mixed into the state vector using a linear
     /// congruential generator, which is a common technique for initializing PRNGs with an array of seed values.
-    /// </summary>
+    /// </remarks>
     /// <param name="seed">Initial Seed Array</param>
     public MersenneTwister(uint[] seed) : this(DEFAULT_SEED)
     {
@@ -131,7 +135,7 @@ public class MersenneTwister
         for (int length = Math.Max(N, seed.Length); length > 0; length--)
         {
             // Mix the seed values into the state vector using a linear congruential generator.
-            mt[stateIdx] = (mt[stateIdx] ^ ((mt[stateIdx - 1] ^ (mt[stateIdx - 1] >> 30)) * CONSTANT_2))
+            MT[stateIdx] = (MT[stateIdx] ^ ((MT[stateIdx - 1] ^ (MT[stateIdx - 1] >> 30)) * CONSTANT_2))
                 + seed[seedIdx]
                 + seedIdx;
 
@@ -142,7 +146,7 @@ public class MersenneTwister
             // Wrap around the state index if it exceeds the size of the state vector.
             if (stateIdx >= N)
             {
-                mt[0] = mt[N - 1];
+                MT[0] = MT[N - 1];
                 stateIdx = 1;
             }
 
@@ -159,21 +163,21 @@ public class MersenneTwister
         for (int length = 0; length < N - 1; length++)
         {
             // Mix the state vector using a linear congruential generator without using the seed values.
-            mt[stateIdx] = (mt[stateIdx] ^ ((mt[stateIdx - 1] ^ (mt[stateIdx - 1] >> 30)) * CONSTANT_3)) - stateIdx;
+            MT[stateIdx] = (MT[stateIdx] ^ ((MT[stateIdx - 1] ^ (MT[stateIdx - 1] >> 30)) * CONSTANT_3)) - stateIdx;
 
             stateIdx++;
 
             // Wrap around the state index if it exceeds the size of the state vector.
             if (stateIdx >= N)
             {
-                mt[0] = mt[N - 1];
+                MT[0] = MT[N - 1];
                 stateIdx = 1;
             }
         }
 
         // This is a common technique for initializing PRNGs to ensure that the state vector is not all zeros,
         // which would result in a degenerate PRNG that produces only zeros.
-        mt[0] = 1u << 31;
+        MT[0] = 1u << 31;
     }
 
     #endregion Constructors
@@ -181,7 +185,7 @@ public class MersenneTwister
     #region Public Methods
 
     /// <summary>
-    /// Generates the next pseudorandom 32-bit unsigned integer.
+    /// Generates the Next Pseudorandom 32-Bit Unsigned Integer
     /// </summary>
     /// <returns>The next pseudorandom 32-bit unsigned integer.</returns>
     public uint Int32()
@@ -196,7 +200,7 @@ public class MersenneTwister
         // If the state vector has been fully consumed, generate a new batch of N random numbers. This is done by
         // applying a linear transformation to the state vector. This is a common technique for generating
         // random numbers in batches to improve performance.
-        if (mti >= N)
+        if (_mti >= N)
         {
             // Generate N words all at once.
             uint kk;
@@ -208,12 +212,12 @@ public class MersenneTwister
                 // The y variable is used to store the value that will be used in the tempering process. It is
                 // computed by combining the upper bits of the current state value with the lower bits of the next
                 // state value.
-                y = (mt[kk] & UPPER_MASK) | (mt[kk + 1] & LOWER_MASK);
+                y = (MT[kk] & UPPER_MASK) | (MT[kk + 1] & LOWER_MASK);
 
                 // The new state value is computed by applying a linear transformation to the current state value
                 // and the value of y. The mag01 array is used to determine whether to apply MATRIX_A based on the
                 // least significant bit of y.
-                mt[kk] = mt[kk + M] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
+                MT[kk] = MT[kk + M] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
             }
 
             // The second loop generates the remaining M random numbers by applying a linear transformation to the
@@ -223,27 +227,27 @@ public class MersenneTwister
                 // The y variable is used to store the value that will be used in the tempering process. It is
                 // computed by combining the upper bits of the current state value with the lower bits of the next
                 // state value.
-                y = (mt[kk] & UPPER_MASK) | (mt[kk + 1] & LOWER_MASK);
+                y = (MT[kk] & UPPER_MASK) | (MT[kk + 1] & LOWER_MASK);
 
                 // The new state value is computed by applying a linear transformation to the current state value
                 // and the value of y. The mag01 array is used to determine whether to apply MATRIX_A based on the
                 // least significant bit of y.
-                mt[kk] = mt[kk + M - N] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
+                MT[kk] = MT[kk + M - N] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
             }
 
             // The final step handles the last element of the state vector, which requires special treatment due to
             // the wrap-around nature of the state vector.
-            y = (mt[N - 1] & UPPER_MASK) | (mt[0] & LOWER_MASK);
+            y = (MT[N - 1] & UPPER_MASK) | (MT[0] & LOWER_MASK);
 
             // The new state value is computed by applying a linear transformation to the last state value and the
             // value of y. The mag01 array is used to determine whether to apply MATRIX_A based on the least
             // significant bit of y.
-            mt[N - 1] = mt[M - 1] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
+            MT[N - 1] = MT[M - 1] ^ ((y >> 1) & Mask(31)) ^ mag01[y & 1];
 
-            mti = 0;
+            _mti = 0;
         }
 
-        y = mt[mti++];
+        y = MT[_mti++];
 
         // Tempering process to improve the statistical properties of the output. This is a common technique used in
         // PRNGs to ensure that the output has better randomness characteristics. The specific constants used in the
@@ -260,7 +264,7 @@ public class MersenneTwister
     }
 
     /// <summary>
-    /// Generates a random 31-bit unsigned integer.
+    /// Generates a Random 31-Bit Unsigned Integer
     /// </summary>
     /// <returns>A random integer in the range from 0 through 2,147,483,647.</returns>
     public uint Int31() 
@@ -274,7 +278,7 @@ public class MersenneTwister
     #region Private Methods
 
     /// <summary>
-    /// Creates a bit mask containing the specified number of low-order bits.
+    /// Creates a Bit Mask Containing the Specified Number of Low-Order Bits
     /// </summary>
     /// <param name="val">The number of low-order bits to set.</param>
     /// <returns>A <see cref="T:System.UInt32"/> containing the generated bit mask.</returns>
@@ -285,7 +289,7 @@ public class MersenneTwister
     }
 
     /// <summary>
-    /// Calculates two raised to the specified exponent.
+    /// Calculates Two Raised to the Specified Exponent
     /// </summary>
     /// <param name="val">The exponent.</param>
     /// <returns>The value of two raised to <paramref name="val" />.</returns>

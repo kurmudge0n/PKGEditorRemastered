@@ -103,6 +103,8 @@ Add files of any type, import directories recursively, create or rename folders,
 
 Build a PKG or PFS from the project by choosing an output path. Builds apply editor drafts, validate the project, block errors, and ask for confirmation of warnings or replacements. Source files are protected, and outputs are staged to preserve existing images if a build fails.
 
+The GP4 output path is remembered independently of paths used to open files. Other file and folder dialogs also remember locations for their respective workflows. If a remembered folder no longer exists, the application defaults to Documents.
+
 ## SFO editor
 
 Create, open, edit, and save SFO documents using the generic value table or the guided editor. Guided fields include category, Content ID and TITLE_ID, title and version, application type, download size, and 32-bit ATTRIBUTE and ATTRIBUTE2 flags. ATTRIBUTE2 flags appear when enabled. **Load AC Defaults** and **Load GP Defaults** load the available templates. Apply or discard pending or conflicting drafts before saving or committing conflicting changes.

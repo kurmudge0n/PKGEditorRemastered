@@ -3,18 +3,18 @@ using PKGEditorRemastered.Helpers;
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
-/// Defines flags for inode attributes.
+/// Defines Flags for Inode Attributes
 /// </summary>
 /// <remarks>
 /// The enum values represent bit flags that can be combined to describe inode properties.
 /// </remarks>
-public enum INODE_FLAGS : uint
+public enum INODE_FLAG : uint
 {
 
     /// <summary>
     /// Compressed
     /// </summary>
-    Compressed = 0x1,
+    Compressed = Constants.HEX_1,
 
     /// <summary>
     /// Unknown 1
@@ -32,7 +32,7 @@ public enum INODE_FLAGS : uint
     Unknown3 = Constants.HEX_8,
 
     /// <summary>
-    /// Read-only
+    /// Read-Only
     /// </summary>
     Readonly = Constants.HEX_10,
 

@@ -4,7 +4,7 @@ using PKGEditorRemastered.PKG.Models;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The table of meta entries that points to the rest of the entries.
+/// The Table of Meta Entries That Points to the Rest of the Entries
 /// </summary>
 public class MetasEntry : Entry
 {
@@ -12,7 +12,7 @@ public class MetasEntry : Entry
     #region Fields
 
     /// <summary>
-    /// Metadata entries in the table.
+    /// Metadata Entries in the Table
     /// </summary>
     public List<MetaEntryModel> Metas = [];
 
@@ -21,13 +21,13 @@ public class MetasEntry : Entry
     #region Properties
 
     /// <summary>
-    /// Gets the entry identifier.
+    /// Gets the Entry Identifier
     /// </summary>
     /// <value>The metadata table entry identifier.</value>
     public override ENTRY_ID ID => ENTRY_ID.Metas;
 
     /// <summary>
-    /// Gets the serialized table length.
+    /// Gets the Serialized Table Length
     /// </summary>
     /// <value>The length in bytes.</value>
     public override uint Length => (uint)Metas.Count * 32;

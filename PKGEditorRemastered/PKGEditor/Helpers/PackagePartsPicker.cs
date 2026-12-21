@@ -1,16 +1,25 @@
-using PKGEditorRemastered.PKGEditor.Models;
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
-/// <summary>Windows Multi-File Picker And Package-Part Selection Helpers</summary>
+/// <summary>
+/// Windows Multi-File Picker and Package-Part Selection Helpers
+/// </summary>
 internal static partial class PackagePartsPicker
 {
 
+    #region Constants
+
+    private const uint FILE_SYSTEM_PATH = 0x80058000;
+    private const int ERROR_CANCELLED = unchecked((int)0x800704C7);
+
+    #endregion Constants
+
     #region Public Methods
 
-    /// <summary>Chooses Numbered Parts On An STA Thread Without Blocking The XAML Dispatcher</summary>
+    /// <summary>
+    /// Chooses Numbered Parts on an STA Thread Without Blocking the XAML Dispatcher
+    /// </summary>
     /// <param name="owner">Owning Window Handle</param>
     /// <returns>Selected Numbered-Part Paths Or An Empty List When Cancelled</returns>
     public static Task<List<string>> PickAsync(nint owner)
@@ -18,19 +27,26 @@ internal static partial class PackagePartsPicker
         return PickFilesAsync(
             owner,
             "Numbered PKG parts (*_*.pkg)\0*_*.pkg\0\0",
-            "Select numbered PKG parts (<package>_<NUMBER>.pkg)"
+            "Select numbered PKG parts (<package>_<NUMBER>.pkg)",
+            LastUsedPathKeys.MERGE_INPUT
         );
     }
 
-    /// <summary>Chooses Multiple Files With A Native Windows File Filter</summary>
+    /// <summary>
+    /// Chooses Multiple Files with a Native Windows File Filter
+    /// </summary>
     /// <param name="owner">Owning Window Handle</param>
     /// <param name="filter">Null-Terminated Filter Specification</param>
     /// <param name="title">Dialog Title</param>
+    /// <param name="preferenceKey">Workflow Preference Key</param>
+    /// <param name="allowMultiple">Whether Multiple Files Can Be Selected</param>
     /// <returns>Selected Paths Or An Empty List When Cancelled</returns>
     public static Task<List<string>> PickFilesAsync(
         nint owner,
         string filter,
-        string title
+        string title,
+        string preferenceKey,
+        bool allowMultiple = true
     )
     {
         TaskCompletionSource<List<string>> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -40,7 +56,7 @@ internal static partial class PackagePartsPicker
             {
                 try
                 {
-                    completion.SetResult(Pick(owner, filter, title));
+                    completion.SetResult(Pick(owner, filter, title, preferenceKey, allowMultiple));
                 }
                 catch (Exception ex)
                 {
@@ -58,7 +74,9 @@ internal static partial class PackagePartsPicker
         return completion.Task;
     }
 
-    /// <summary>Groups Selected Numbered Parts Into Distinct Packages Beginning With Part Zero</summary>
+    /// <summary>
+    /// Groups Selected Numbered Parts Into Distinct Packages Beginning with Part Zero
+    /// </summary>
     /// <param name="paths">Selected Part Paths</param>
     /// <returns>Distinct First Parts In Selection Order</returns>
     public static List<string> GetFirstParts(IEnumerable<string> paths)
@@ -112,98 +130,112 @@ internal static partial class PackagePartsPicker
 
     #region Private Methods
 
-    /// <summary>Shows The Native Wildcard Picker Without Changing The Working Directory</summary>
+    /// <summary>
+    /// Shows the Native Wildcard Picker Without Changing the Working Directory
+    /// </summary>
     /// <param name="owner">Owning Window Handle</param>
     /// <param name="filterSpecification">Null-Terminated Filter Specification</param>
     /// <param name="dialogTitle">Dialog Title</param>
+    /// <param name="preferenceKey">Workflow Preference Key</param>
+    /// <param name="allowMultiple">Whether Multiple Files Can Be Selected</param>
     /// <returns>Selected Paths Or An Empty List When Cancelled</returns>
     private static List<string> Pick(
         nint owner,
         string filterSpecification,
-        string dialogTitle
+        string dialogTitle,
+        string preferenceKey,
+        bool allowMultiple
     )
     {
-        const int BUFFER_LENGTH = 65536;
-        nint buffer = Marshal.AllocHGlobal(BUFFER_LENGTH * sizeof(char));
+        string[] filterParts = filterSpecification.Split('\0');
+
+        if (filterParts.Length < 2 || string.IsNullOrEmpty(filterParts[0]) || string.IsNullOrEmpty(filterParts[1]))
+        {
+            throw new ArgumentException("The file filter is invalid.", nameof(filterSpecification));
+        }
+
+        INativeFileOpenDialog dialog = NativePathPicker.CreateDialog<INativeFileOpenDialog>(
+            new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7"));
+        INativeShellItem? initial = null;
+        INativeShellItemArray? items = null;
+        nint description = 0;
+        nint pattern = 0;
         nint filter = 0;
-        nint title = 0;
 
         try
         {
-            Marshal.WriteInt16(buffer, 0);
+            initial = NativePathPicker.CreateShellItem(LastUsedPathPreference.GetFolder(preferenceKey));
 
-            filter = Marshal.StringToHGlobalUni(filterSpecification);
+            dialog.SetFolder(initial);
+            dialog.SetTitle(dialogTitle);
+            dialog.GetOptions(out uint options);
+            options |= 0x00000008 | 0x00000040 | 0x00000800 | 0x00001000;
 
-            title = Marshal.StringToHGlobalUni(dialogTitle);
-
-            NativeFileDialogModel dialog = new()
+            if (allowMultiple)
             {
-                Size = Marshal.SizeOf<NativeFileDialogModel>(),
-                Owner = owner,
-                Filter = filter,
-                FilterIndex = 1,
-                File = buffer,
-                MaximumFile = BUFFER_LENGTH,
-                Title = title,
-                Flags = 0x00080000 | 0x00000200 | 0x00000800 | 0x00001000 | 0x00000008
-            };
+                options |= 0x00000200;
+            }
 
-            if (!GetOpenFileName(ref dialog))
+            dialog.SetOptions(options);
+
+            description = Marshal.StringToCoTaskMemUni(filterParts[0]);
+            pattern = Marshal.StringToCoTaskMemUni(filterParts[1]);
+            filter = Marshal.AllocCoTaskMem(IntPtr.Size * 2);
+            Marshal.WriteIntPtr(filter, description);
+            Marshal.WriteIntPtr(filter, IntPtr.Size, pattern);
+            dialog.SetFileTypes(1, filter);
+
+            int result = dialog.Show(owner);
+
+            if (result == ERROR_CANCELLED)
             {
-                int error = CommDlgExtendedError();
-
-                if (error != 0)
-                {
-                    throw new Win32Exception(error, $"The file picker failed (0x{error:X}).");
-                }
-
                 return [];
             }
 
-            List<string> parts = [];
-            int position = 0;
+            Marshal.ThrowExceptionForHR(result);
 
-            while (position < BUFFER_LENGTH)
+            dialog.GetResults(out nint itemsPointer);
+            items = NativePathPicker.WrapObject<INativeShellItemArray>(itemsPointer);
+            items.GetCount(out uint count);
+
+            List<string> selectedPaths = [];
+
+            for (uint index = 0; index < count; index++)
             {
-                string value = Marshal.PtrToStringUni(buffer + position * sizeof(char))
-                    ?? throw new InvalidOperationException("The file picker returned an invalid filename.");
+                items.GetItemAt(index, out nint itemPointer);
+                INativeShellItem item = NativePathPicker.WrapObject<INativeShellItem>(itemPointer);
+                nint name = 0;
 
-                if (value.Length == 0)
+                try
                 {
-                    break;
+                    item.GetDisplayName(FILE_SYSTEM_PATH, out name);
+
+                    string path = Marshal.PtrToStringUni(name)
+                        ?? throw new InvalidOperationException("The file picker returned an invalid filename.");
+
+                    selectedPaths.Add(path);
+                    LastUsedPathPreference.Remember(preferenceKey, path);
                 }
-
-                parts.Add(value);
-
-                position += value.Length + 1;
+                finally
+                {
+                    Marshal.FreeCoTaskMem(name);
+                    NativePathPicker.ReleaseObject(item);
+                }
             }
 
-            if (parts.Count <= 1)
-            {
-                return parts;
-            }
-
-            return [.. parts.Skip(1).Select(name => Path.Combine(parts[0], name))];
+            return selectedPaths;
         }
         finally
         {
-            Marshal.FreeHGlobal(title);
-            Marshal.FreeHGlobal(filter);
-            Marshal.FreeHGlobal(buffer);
+            Marshal.FreeCoTaskMem(filter);
+            Marshal.FreeCoTaskMem(pattern);
+            Marshal.FreeCoTaskMem(description);
+
+            NativePathPicker.ReleaseObject(items);
+            NativePathPicker.ReleaseObject(initial);
+            NativePathPicker.ReleaseObject(dialog);
         }
     }
-
-    /// <summary>Displays The Unicode Windows Open Dialog</summary>
-    /// <param name="dialog">Native Dialog Options</param>
-    /// <returns>Whether Files Were Selected</returns>
-    [LibraryImport("comdlg32.dll", EntryPoint = "GetOpenFileNameW")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetOpenFileName(ref NativeFileDialogModel dialog);
-
-    /// <summary>Retrieves A Native Dialog Failure Code Or Zero For Cancellation</summary>
-    /// <returns>Native Dialog Error Code</returns>
-    [LibraryImport("comdlg32.dll")]
-    private static partial int CommDlgExtendedError();
 
     #endregion Private Methods
 

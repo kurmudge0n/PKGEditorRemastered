@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PFS.Enums;
 
 /// <summary>
-/// Defines permissions and node types for a PlayStation file system inode.
+/// Defines Permissions and Node Types for a PlayStation File System Inode
 /// </summary>
 /// <remarks>
 /// The values can be combined to represent read, write, execute, directory, and file attributes.
@@ -10,57 +10,57 @@ public enum INODE_MODE : ushort
 {
 
     /// <summary>
-    /// Opens a file for reading.
+    /// Opens a File for Reading
     /// </summary>
     ORead = 1,
 
     /// <summary>
-    /// Opens a file for writing.
+    /// Opens a File for Writing
     /// </summary>
     OWrite = 2,
 
     /// <summary>
-    /// Open a file for execution.
+    /// Open a File for Execution
     /// </summary>
     OExecute = 4,
 
     /// <summary>
-    /// Permits group members to read the inode.
+    /// Permits Group Members to Read the Inode
     /// </summary>
     GRead = 8,
 
     /// <summary>
-    /// Allows group members to write to the inode.
+    /// Allows Group Members to Write to the Inode
     /// </summary>
     GWrite = 16,
 
     /// <summary>
-    /// Represents execute permission for the group.
+    /// Represents Execute Permission for the Group
     /// </summary>
     GExecute = 32,
 
     /// <summary>
-    /// Permits users to read the inode.
+    /// Permits Users to Read the Inode
     /// </summary>
     URead = 64,
 
     /// <summary>
-    /// Allows users to write to the inode.
+    /// Allows Users to Write to the Inode
     /// </summary>
     UWrite = 128,
 
     /// <summary>
-    /// Represents execute permission for the user.
+    /// Represents Execute Permission for the User
     /// </summary>
     UExecute = 256,
 
     /// <summary>
-    /// Identifies a directory inode.
+    /// Identifies a Directory Inode
     /// </summary>
     Dir = 16384,
 
     /// <summary>
-    /// Represents a file inode.
+    /// Represents a File Inode
     /// </summary>
     File = 32768
 

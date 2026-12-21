@@ -1,9 +1,10 @@
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// Package Information And Header Sub-Tabs
+/// Package Information and Header Sub-Tabs
 /// </summary>
 public partial class DocumentView
 {
@@ -15,16 +16,13 @@ public partial class DocumentView
     /// </summary>
     private string? _outerHeaderError;
 
-    /// <summary>
-    /// Whether GP4 Export Owns The Inline Progress Bar
-    /// </summary>
-    private bool _exportingGp4;
-
     #endregion Fields
 
     #region Private Methods
 
-    /// <summary>Enables selection and copying of the document details.</summary>
+    /// <summary>
+    /// Enables Selection and Copying of the Document Details
+    /// </summary>
     /// <param name="sender">Details Label</param>
     /// <param name="e">Handler Change</param>
     private void OnDetailsHandlerChanged(object? sender, EventArgs e)
@@ -38,7 +36,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Subscribes To Native Artwork Decode Failures
+    /// Subscribes to Native Artwork Decode Failures
     /// </summary>
     /// <param name="sender">Artwork Image</param>
     /// <param name="e">Handler Change</param>
@@ -51,7 +49,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Removes The Native Artwork Failure Subscription
+    /// Removes the Native Artwork Failure Subscription
     /// </summary>
     /// <param name="sender">Artwork Image</param>
     /// <param name="e">Handler Change</param>
@@ -64,7 +62,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Hides The Frame When Artwork Cannot Be Decoded
+    /// Hides the Frame When Artwork Cannot Be Decoded
     /// </summary>
     /// <param name="sender">Native Image</param>
     /// <param name="e">Image Failure</param>
@@ -78,7 +76,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Configures The Read-Only Metadata And Validation Grids
+    /// Configures the Read-Only Metadata and Validation Grids
     /// </summary>
     private void InitializeHeaderGrids()
     {
@@ -96,7 +94,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Displays Original-Style Right-Aligned Labels And Copyable Read-Only Values
+    /// Displays Original-Style Right-Aligned Labels and Copyable Read-Only Values
     /// </summary>
     /// <param name="summary">Document Summary</param>
     private void ShowPackageInfo(FileSummaryModel summary)
@@ -116,11 +114,11 @@ public partial class DocumentView
         SFO.ParamSFO? sfo = pkg.ParamSFO?.ParamSFO;
 
         (string Label, string Value)[] fields = [
-            ("Content ID", pkg.Header.content_id),
+            ("Content ID", pkg.Header.ContentID),
             ("Title", sfo?["TITLE"]?.ToString() ?? string.Empty),
             ("Type", SFO.SFOData.SFOTypes.FirstOrDefault(type => type.Category == sfo?["CATEGORY"]?.ToString())
-                ?.Description ?? pkg.Header.content_type.ToString()),
-            ("Size", $"{pkg.Header.package_size:N0} bytes"),
+                ?.Description ?? pkg.Header.ContentType.ToString()),
+            ("Size", $"{pkg.Header.PackageSize:N0} bytes"),
             ("PKG version", sfo?["VERSION"]?.ToString() ?? string.Empty),
             ("App version", sfo?["APP_VER"]?.ToString() ?? string.Empty)
         ];
@@ -153,7 +151,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Selects A Package Header Sub-Tab
+    /// Selects a Package Header Sub-Tab
     /// </summary>
     /// <param name="sender">Header Tab Button</param>
     /// <param name="e">Click Event</param>
@@ -179,7 +177,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Shows Only The Requested Header Or Its Explicit Load Status
+    /// Shows Only the Requested Header or Its Explicit Load Status
     /// </summary>
     /// <param name="tab">Header Tab</param>
     private void ShowHeaderTab(string tab)
@@ -214,7 +212,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Applies Shared Section And Header Tab Styling
+    /// Applies Shared Section and Header Tab Styling
     /// </summary>
     /// <param name="button">Tab Button</param>
     /// <param name="selected">Whether The Tab Is Selected</param>
@@ -232,7 +230,7 @@ public partial class DocumentView
     }
 
     /// <summary>
-    /// Chooses A GP4 Project File Using The Windows Save Dialog
+    /// Chooses a GP4 Project File Using the Windows Save Dialog
     /// </summary>
     /// <returns>Selected Project Path Or Null When Cancelled</returns>
     private async Task<string?> PickGP4ProjectAsync()
@@ -247,18 +245,17 @@ public partial class DocumentView
             throw new InvalidOperationException("The application window is not available.");
         }
 
-        Windows.Storage.Pickers.FileSavePicker picker = new()
-        {
-            SuggestedFileName = "Project",
-            DefaultFileExtension = ".gp4"
-        };
+        string? file = await NativePathPicker.PickSaveFileAsync(
+            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+            LastUsedPathPreference.GetFolder(LastUsedPathKeys.GP4_EXPORT),
+            "Project",
+            "GP4 Projects (Project.gp4)",
+            "*.gp4"
+        );
 
-        picker.FileTypeChoices.Add("GP4 Projects (Project.gp4)", [".gp4"]);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow));
+        LastUsedPathPreference.Remember(LastUsedPathKeys.GP4_EXPORT, file);
 
-        Windows.Storage.StorageFile? file = await picker.PickSaveFileAsync();
-
-        return file?.Path;
+        return file;
     }
 
     #endregion Private Methods

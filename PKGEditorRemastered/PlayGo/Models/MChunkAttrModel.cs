@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 
 namespace PKGEditorRemastered.PlayGo.Models;
@@ -25,10 +26,10 @@ public class MChunkAttrModel
     /// <summary>
     /// Write To
     /// </summary>
-    /// <param name="s">S</param>
-    public void WriteTo(Stream s)
+    /// <param name="stream">S</param>
+    public void WriteTo(Stream stream)
     {
-        s.WriteUInt64LE(Offset);
-        s.WriteUInt64LE(Size);
+        stream.WriteUnsignedInt(unchecked(Offset), BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(unchecked(Size), BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
     }
 }

@@ -5,7 +5,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// This is an element of the GP4 project that defines certain metadata for the PKG.
+/// This Is an Element of the GP4 Project That Defines Certain Metadata for the PKG
 /// </summary>
 [XmlType(TypeName = "Volume")]
 public class VolumeModel
@@ -14,7 +14,7 @@ public class VolumeModel
     #region Properties
 
     /// <summary>
-    /// The volume type as a string.
+    /// The Volume Type as a String
     /// </summary>
     /// <remarks>
     /// This is used for serialization and deserialization of the volume type in the GP4 project.
@@ -23,7 +23,7 @@ public class VolumeModel
     public string? VolumeType;
 
     /// <summary>
-    /// The volume type as an enum.
+    /// The Volume Type as an Enum
     /// </summary>
     /// <remarks>This is ignored during XML serialization.</remarks>
     [XmlIgnore]
@@ -37,19 +37,19 @@ public class VolumeModel
     }
 
     /// <summary>
-    /// The volume ID as a string.
+    /// The Volume ID as a String
     /// </summary>
     [XmlElement(ElementName = "volume_id")]
     public string? ID;
 
     /// <summary>
-    /// The volume timestamp as a string.
+    /// The Volume Timestamp as a String
     /// </summary>
     [XmlElement(ElementName = "volume_ts")]
     public string? VolumeTimestamp;
 
     /// <summary>
-    /// The volume timestamp as a <see cref="DateTime"/>.
+    /// The Volume Timestamp as A <see cref="DateTime"/>
     /// </summary>
     /// <remarks>This is ignored during XML serialization.</remarks>
     [XmlIgnore]
@@ -63,13 +63,13 @@ public class VolumeModel
     }
 
     /// <summary>
-    /// The package information associated with this volume.
+    /// The Package Information Associated with This Volume
     /// </summary>
     [XmlElement(ElementName = "package")]
     public required PackageInfoModel Package;
 
     /// <summary>
-    /// The chunk information associated with this volume.
+    /// The Chunk Information Associated with This Volume
     /// </summary>
     [XmlElement(ElementName = "chunk_info")]
     public ChunkInfoModel? ChunkInfo;

@@ -7,6 +7,7 @@ using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PFS.Readers;
 using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using System.IO.MemoryMappedFiles;
 using PKGData = PKGEditorRemastered.PKG.PKG;
@@ -14,7 +15,7 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.PKGEditor.Views.PFSBrowser;
 
 /// <summary>
-/// Browses a read-only snapshot of a standalone PFS/PFSC image or a PKG's PFS images.
+/// Browses a Read-Only Snapshot of a Standalone PFS/PFSC Image or a PKG's PFS Images
 /// </summary>
 /// <remarks>
 /// Create and call this view on the MAUI UI thread. Await each open before opening or clearing
@@ -32,17 +33,17 @@ public partial class PFSBrowserView : ContentView
     #region Fields
 
     /// <summary>
-    /// Whether an open operation is in progress.
+    /// Whether an Open Operation Is in Progress
     /// </summary>
     private bool _busy;
 
     /// <summary>
-    /// Root Directories In The Current Snapshot
+    /// Root Directories in the Current Snapshot
     /// </summary>
     private List<PFSBrowserDirectoryModel> _roots = [];
 
     /// <summary>
-    /// Source Of The Current Snapshot
+    /// Source of the Current Snapshot
     /// </summary>
     private PFSBrowserSourceModel? _source;
 
@@ -51,7 +52,7 @@ public partial class PFSBrowserView : ContentView
     #region Constructors
 
     /// <summary>
-    /// Creates an initially empty browser.
+    /// Creates an Initially Empty Browser
     /// </summary>
     public PFSBrowserView()
     {
@@ -89,17 +90,17 @@ public partial class PFSBrowserView : ContentView
     #region Properties
 
     /// <summary>
-    /// Expected error from the most recent image open, if any.
+    /// Expected Error From the Most Recent Image Open, If Any
     /// </summary>
     public string? ErrorMessage { get; private set; }
 
     /// <summary>
-    /// Whether The Browser Is Opening Or Exporting
+    /// Whether the Browser Is Opening or Exporting
     /// </summary>
     public bool IsBusy => _busy;
 
     /// <summary>
-    /// Inner Header Of The Active Browser Snapshot
+    /// Inner Header of the Active Browser Snapshot
     /// </summary>
     internal PFSHeaderModel? InnerHeader { get; private set; }
 
@@ -113,7 +114,7 @@ public partial class PFSBrowserView : ContentView
     #region Public Methods
 
     /// <summary>
-    /// Reads a standalone PFS or PFSC-compressed PFS (including pfs_image.dat).
+    /// Reads a Standalone PFS or PFSC-Compressed PFS (Including pfs_image.dat)
     /// </summary>
     /// <param name="path">Local image path.</param>
     /// <param name="ekpfs">Optional EKPFS key for encrypted images.</param>
@@ -128,10 +129,13 @@ public partial class PFSBrowserView : ContentView
         byte[]? ekpfs = null,
         byte[]? dataKey = null,
         byte[]? tweakKey = null
-    ) => OpenAsync(path, false, ekpfs, dataKey, tweakKey, null);
+    )
+    {
+        return OpenAsync(path, false, ekpfs, dataKey, tweakKey, null);
+    }
 
     /// <summary>
-    /// Reads the outer PFS in a PKG, and, when available, the inner PFSC image in pfs_image.dat.
+    /// Reads the Outer PFS in a PKG, and, When Available, the Inner PFSC Image in pfs_image.dat
     /// </summary>
     /// <param name="path">Local PKG path.</param>
     /// <param name="ekpfs">Optional EKPFS key for the outer PFS.</param>
@@ -148,10 +152,13 @@ public partial class PFSBrowserView : ContentView
         byte[]? ekpfs = null,
         byte[]? dataKey = null,
         byte[]? tweakKey = null
-    ) => OpenAsync(path, true, ekpfs, dataKey, tweakKey, null);
+    )
+    {
+        return OpenAsync(path, true, ekpfs, dataKey, tweakKey, null);
+    }
 
     /// <summary>
-    /// Reads a PKG using a passcode rather than explicit keys.
+    /// Reads a PKG Using a Passcode Rather Than Explicit Keys
     /// </summary>
     /// <param name="path">Local PKG path.</param>
     /// <param name="passcode">A 32-character ASCII passcode, or null for the all-zero default.</param>
@@ -164,11 +171,17 @@ public partial class PFSBrowserView : ContentView
     public Task<bool> OpenPKGWithPasscodeAsync(
         string path,
         string? passcode = null
-    ) => OpenAsync(path, true, null, null, null, passcode);
+    )
+    {
+        return OpenAsync(path, true, null, null, null, passcode);
+    }
 
     /// <summary>
-    /// Clears the snapshot. Must be called on the UI thread when no open is in progress.
+    /// Clears the Snapshot
     /// </summary>
+    /// <remarks>
+    /// Must be called on the UI thread when no open is in progress.
+    /// </remarks>
     public void Clear()
     {
         EnsureAvailable();
@@ -193,7 +206,7 @@ public partial class PFSBrowserView : ContentView
     #region Private Methods
 
     /// <summary>
-    /// Validates inputs, builds a snapshot off-thread, and publishes it on the UI thread.
+    /// Validates Inputs, Builds a Snapshot Off-Thread, and Publishes It on the UI Thread
     /// </summary>
     /// <param name="path">Local image path.</param>
     /// <param name="pkg">Whether the path identifies a PKG.</param>
@@ -328,7 +341,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Checks UI thread affinity and rejects overlapping operations.
+    /// Checks UI Thread Affinity and Rejects Overlapping Operations
     /// </summary>
     private void EnsureAvailable()
     {
@@ -344,7 +357,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Updates the indeterminate progress indicator and interaction state.
+    /// Updates the Indeterminate Progress Indicator and Interaction State
     /// </summary>
     /// <param name="busy">Whether an open operation is in progress.</param>
     private void SetBusy(bool busy)
@@ -368,7 +381,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Reads the image and creates detached rows on a worker thread.
+    /// Reads the Image and Creates Detached Rows on a Worker Thread
     /// </summary>
     /// <param name="path">Local image path.</param>
     /// <param name="pkg">Whether the path identifies a PKG.</param>
@@ -444,14 +457,14 @@ public partial class PFSBrowserView : ContentView
             using MemoryStream headerStream = new(headerBytes, writable: false);
             PFSHeaderModel pfsHeader = PFSHeaderModel.ReadFromStream(headerStream);
 
-            if (pfsHeader.Mode.HasFlag(PFS_MODE.Encrypted))
+            if (pfsHeader.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
             {
                 PKGData package = new PKGReader(file).ReadPKG();
                 string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
 
                 if (package.CheckPasscode(candidate))
                 {
-                    ekpfs = Crypto.ComputeKeys(package.Header.content_id, candidate, 1);
+                    ekpfs = Utilities.ComputeKeys(package.Header.ContentID, candidate, 1);
                 }
                 else
                 {
@@ -506,42 +519,45 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Combines independent warnings without hiding either.
+    /// Combines Independent Warnings Without Hiding Either
     /// </summary>
     /// <param name="first">The existing warning, if any.</param>
     /// <param name="second">The additional warning.</param>
     /// <returns>The combined warning text.</returns>
-    private static string JoinWarnings(string? first, string second) => first is null ? second : first + " " + second;
+    private static string JoinWarnings(string? first, string second)
+    {
+        return first is null ? second : first + " " + second;
+    }
 
     /// <summary>
-    /// Builds a sorted, depth-first directory list and immediate child rows.
+    /// Builds a Sorted, Depth-First Directory List and Immediate Child Rows
     /// </summary>
     /// <param name="source">The source PFS root.</param>
     /// <param name="name">The displayed image name.</param>
     /// <param name="directories">The destination directory list.</param>
     /// <param name="isInnerImage">Whether This Is The Inner Image</param>
     private static void AddSnapshot(
-        PFSReaderDir source,
+        PFSReaderDirectory source,
         string name,
         List<PFSBrowserDirectoryModel> directories,
         bool isInnerImage
     )
     {
         PFSBrowserDirectoryModel root = new(name, name + "/", 0, isInnerImage, string.Empty);
-        Stack<(PFSReaderDir Source, PFSBrowserDirectoryModel Target, int Depth)> pending = new();
+        Stack<(PFSReaderDirectory Source, PFSBrowserDirectoryModel Target, int Depth)> pending = new();
 
         pending.Push((source, root, 0));
 
-        while (pending.TryPop(out (PFSReaderDir Source, PFSBrowserDirectoryModel Target, int Depth) item))
+        while (pending.TryPop(out (PFSReaderDirectory Source, PFSBrowserDirectoryModel Target, int Depth) item))
         {
             directories.Add(item.Target);
 
-            List<(PFSReaderDir Source, PFSBrowserDirectoryModel Target, int Depth)> children = [];
+            List<(PFSReaderDirectory Source, PFSBrowserDirectoryModel Target, int Depth)> children = [];
 
             foreach (PFSReaderNode child in item.Source.Children.OrderBy(node => node is PFSReaderFile)
                 .ThenBy(node => node.Name, StringComparer.OrdinalIgnoreCase))
             {
-                if (child is PFSReaderDir dir)
+                if (child is PFSReaderDirectory dir)
                 {
                     string relativePath = item.Target.RelativePath + child.Name + "/";
 
@@ -572,7 +588,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Rebuilds The Visible Directory Rows And Restores Selection
+    /// Rebuilds the Visible Directory Rows and Restores Selection
     /// </summary>
     /// <param name="selected">Directory To Select</param>
     private void RefreshDirectories(PFSBrowserDirectoryModel selected)
@@ -581,7 +597,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Displays Only The Immediate Files Of The Selected Directory
+    /// Displays Only the Immediate Files of the Selected Directory
     /// </summary>
     /// <param name="directory">The directory to display.</param>
     private void ShowDirectory(PFSBrowserDirectoryModel directory)
@@ -594,7 +610,7 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Displays the directory selected in the hierarchy.
+    /// Displays the Directory Selected in the Hierarchy
     /// </summary>
     /// <param name="sender">The directory list.</param>
     /// <param name="e">The selection change.</param>
@@ -617,40 +633,40 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Updates actions for the current entry selection.
+    /// Updates Actions for the Current Entry Selection
     /// </summary>
     private void UpdateEntryActions()
     {
         IList<object> selection = EntriesList.SelectedItems;
 
-        ExportButton.IsEnabled = !_busy && _source is not null
+        ExtractButton.IsEnabled = !_busy && _source is not null
             && selection.Any(item => item is PFSBrowserEntryModel { Directory: null });
 
-        ExportRawButton.IsEnabled = ExportButton.IsEnabled;
+        ExtractRawButton.IsEnabled = ExtractButton.IsEnabled;
 
-        ExportDirectoryButton.IsEnabled = !_busy && _source is not null && DirectoriesList.SelectedDirectory is not null;
+        ExtractDirectoryButton.IsEnabled = !_busy && _source is not null && DirectoriesList.SelectedDirectory is not null;
     }
 
     /// <summary>
-    /// Exports the selected files on a worker thread.
+    /// Extracts the Selected Files on a Worker Thread
     /// </summary>
-    /// <param name="sender">The export button.</param>
+    /// <param name="sender">The extract button.</param>
     /// <param name="e">The click event arguments.</param>
-    private async void OnExportClicked(object? sender, EventArgs e)
+    private async void OnExtractClicked(object? sender, EventArgs e)
     {
         List<PFSBrowserEntryModel> entries = [.. EntriesList.SelectedItems
             .OfType<PFSBrowserEntryModel>()
             .Where(entry => entry.Directory is null)];
 
-        await ExportFileEntriesAsync(entries, true);
+        await ExtractFileEntriesAsync(entries, true);
     }
 
     /// <summary>
-    /// Exports Selected File Snapshots In Decoded Or Stored Form
+    /// Extracts Selected File Snapshots in Decoded or Stored Form
     /// </summary>
     /// <param name="entries">Selected Files</param>
     /// <param name="decompress">Whether To Decode Compressed Files</param>
-    private async Task ExportFileEntriesAsync(List<PFSBrowserEntryModel> entries, bool decompress)
+    private async Task ExtractFileEntriesAsync(List<PFSBrowserEntryModel> entries, bool decompress)
     {
         if (
             _busy
@@ -669,11 +685,11 @@ public partial class PFSBrowserView : ContentView
 
         SetBusy(true);
 
-        StatusLabel.Text = "Choose an export destination";
+        StatusLabel.Text = "Choose an extraction destination";
 
         try
         {
-            List<(string Path, bool Overwrite)>? destinations = await ChooseExportDestinationsAsync(entries, source);
+            List<(string Path, bool Overwrite)>? destinations = await ChooseExtractDestinationsAsync(entries, source);
 
             if (destinations is null)
             {
@@ -684,6 +700,16 @@ public partial class PFSBrowserView : ContentView
 
             PFSSourceModel identity = new(Path.GetFullPath(source.Path), source.Length, source.LastWriteTimeUtc);
             string? warning = null;
+            Element? owner = this;
+
+            while (owner is not null && owner is not Page)
+            {
+                owner = owner.Parent;
+            }
+
+            Page page = owner as Page ?? throw new InvalidOperationException("The application page is unavailable.");
+
+            await using OperationProgressDialog dialog = new(page, "Extracting files");
 
             for (int index = 0; index < entries.Count; index++)
             {
@@ -691,9 +717,14 @@ public partial class PFSBrowserView : ContentView
 
                 currentFile = entry.Name;
 
-                StatusLabel.Text = $"Exporting {index + 1} of {entries.Count}: {entry.Name}";
+                dialog.Token.ThrowIfCancellationRequested();
 
-                string? fileWarning = await PFSFileExporter.ExportAsync(
+                dialog.Report(
+                    $"Extracting file {index + 1} of {entries.Count}: {entry.RelativePath}",
+                    (double)index / entries.Count
+                );
+
+                string? fileWarning = await PFSFileExtractor.ExtractAsync(
                     source.Path,
                     source.IsPackage,
                     source.EKPFS,
@@ -705,26 +736,35 @@ public partial class PFSBrowserView : ContentView
                     destinations[index].Path,
                     decompress,
                     destinations[index].Overwrite,
-                    identity
+                    identity,
+                    dialog.Token
                 );
 
                 completed++;
+                dialog.Report(
+                    $"Extracted file {completed} of {entries.Count}: {entry.RelativePath}",
+                    (double)completed / entries.Count
+                );
 
                 warning ??= fileWarning;
             }
 
-            StatusLabel.Text = $"Exported {completed} file(s)";
+            StatusLabel.Text = $"Extracted {completed} file(s)";
 
             if (warning is not null)
             {
                 StatusLabel.Text += $" {warning.TrimEnd('.', '?', '!')}";
             }
         }
+        catch (OperationCanceledException)
+        {
+            StatusLabel.Text = $"Extraction cancelled ({completed} of {entries.Count} completed)";
+        }
         catch (Exception ex)
         {
             string detail = currentFile is null ? string.Empty : $" '{currentFile}'";
 
-            StatusLabel.Text = $"Could not export{detail}: {ex.Message} ({completed} of {entries.Count} completed)";
+            StatusLabel.Text = $"Could not extract{detail}: {ex.Message} ({completed} of {entries.Count} completed)";
         }
         finally
         {
@@ -735,19 +775,19 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Chooses and validates destinations for all selected files before writing any output.
+    /// Chooses and Validates Destinations for All Selected Files Before Writing Any Output
     /// </summary>
     /// <param name="entries">Selected Files</param>
     /// <param name="source">Snapshot Source</param>
     /// <returns>Destinations And Overwrite Approvals, Or Null When Cancelled</returns>
-    private async Task<List<(string Path, bool Overwrite)>?> ChooseExportDestinationsAsync(
+    private async Task<List<(string Path, bool Overwrite)>?> ChooseExtractDestinationsAsync(
         List<PFSBrowserEntryModel> entries,
         PFSBrowserSourceModel source
     )
     {
         if (entries.Count == 1)
         {
-            (string Path, bool Overwrite)? destination = await ChooseExportDestinationAsync(entries[0], source);
+            (string Path, bool Overwrite)? destination = await ChooseExtractDestinationAsync(entries[0], source);
 
             return destination is null ? null : [destination.Value];
         }
@@ -760,7 +800,7 @@ public partial class PFSBrowserView : ContentView
         }
 
         Page page = element as Page ?? throw new InvalidOperationException("The application page is not available.");
-        string? folder = await ChooseExportFolderAsync();
+        string? folder = await ChooseExtractFolderAsync();
 
         if (folder is null)
         {
@@ -827,12 +867,12 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Choose A Destination Without Creating Or Replacing A File
+    /// Choose a Destination Without Creating or Replacing a File
     /// </summary>
     /// <param name="entry">Selected File</param>
     /// <param name="source">Snapshot Source</param>
     /// <returns>Destination And Overwrite Approval, Or Null When Cancelled</returns>
-    private async Task<(string Path, bool Overwrite)?> ChooseExportDestinationAsync(
+    private async Task<(string Path, bool Overwrite)?> ChooseExtractDestinationAsync(
         PFSBrowserEntryModel entry,
         PFSBrowserSourceModel source
     )
@@ -847,7 +887,7 @@ public partial class PFSBrowserView : ContentView
         Page page = element as Page ?? throw new InvalidOperationException("The application page is not available.");
 
         string? fileName = await page.DisplayPromptAsync(
-            "Export file", "Save file as:", "Choose folder", "Cancel", initialValue: entry.Name);
+            "Extract file", "Save file as:", "Choose folder", "Cancel", initialValue: entry.Name);
 
         if (fileName is null)
         {
@@ -863,7 +903,7 @@ public partial class PFSBrowserView : ContentView
             throw new ArgumentException("Enter a valid file name without a path.");
         }
 
-        string? folder = await ChooseExportFolderAsync();
+        string? folder = await ChooseExtractFolderAsync();
 
         if (folder is null)
         {
@@ -896,10 +936,10 @@ public partial class PFSBrowserView : ContentView
     }
 
     /// <summary>
-    /// Prompts for an existing output folder without creating files.
+    /// Prompts for an Existing Output Folder Without Creating Files
     /// </summary>
     /// <returns>Folder Path, Or Null When Cancelled</returns>
-    private async Task<string?> ChooseExportFolderAsync()
+    private async Task<string?> ChooseExtractFolderAsync()
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
         {
@@ -911,18 +951,14 @@ public partial class PFSBrowserView : ContentView
             throw new InvalidOperationException("The application window is not available.");
         }
 
-        Windows.Storage.Pickers.FolderPicker picker = new();
-
-        picker.FileTypeFilter.Add("*");
-
-        WinRT.Interop.InitializeWithWindow.Initialize(
-            picker,
-            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow)
+        string? folder = await NativePathPicker.PickFolderAsync(
+            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+            LastUsedPathPreference.GetFolder(LastUsedPathKeys.PFS_BROWSER_EXTRACT)
         );
 
-        Windows.Storage.StorageFolder? folder = await picker.PickSingleFolderAsync();
+        LastUsedPathPreference.Remember(LastUsedPathKeys.PFS_BROWSER_EXTRACT, folder);
 
-        return folder?.Path;
+        return folder;
     }
 
     #endregion Private Methods

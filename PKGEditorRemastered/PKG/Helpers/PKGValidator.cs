@@ -106,7 +106,7 @@ public class PKGValidator(PKG pkg)
     {
         List<Validation> validations = [];
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
             validations.Add(
                 new Validation(
@@ -116,8 +116,8 @@ public class PKGValidator(PKG pkg)
                     0x418
                 )
                 {
-                    Validate = () => _pkg.Header.mount_image_size % 0x8000 == 0
-                        && _pkg.Header.mount_image_size >= 0x100000
+                    Validate = () => _pkg.Header.MountImageSize % 0x8000 == 0
+                        && _pkg.Header.MountImageSize >= 0x100000
                             ? VALIDATION_RESULT.Ok
                             : VALIDATION_RESULT.Fail
                 }
@@ -132,7 +132,7 @@ public class PKGValidator(PKG pkg)
                 continue;
             }
 
-            if (!GetGeneralDigests().set_digests.HasFlag(d.Key))
+            if (!GetGeneralDigests().SetDigests.HasFlag(d.Key))
             {
                 continue;
             }
@@ -220,7 +220,7 @@ public class PKGValidator(PKG pkg)
                         CheckHashes(
                             [.. (digests.FileData ?? throw new InvalidDataException("The PKG digest table has no data."))
                                 .Skip(32 * j).Take(32)],
-                            Crypto.SHA256(pkgStream, meta.DataOffset, meta.DataSize)
+                            Utilities.ComputeSHA256Hash(pkgStream, meta.DataOffset, meta.DataSize)
                         ),
                 }
             );
@@ -238,7 +238,7 @@ public class PKGValidator(PKG pkg)
                 Validate = () =>
                     CheckHashes(
                         _pkg.Header.PFS_signed_digest,
-                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, Constants.HEX_10000)
+                        Utilities.ComputeSHA256Hash(pkgStream, (long)_pkg.Header.PFS_image_offset, Constants.HEX_10000)
                     )
             }
         );
@@ -255,7 +255,7 @@ public class PKGValidator(PKG pkg)
                 Validate = () =>
                     CheckHashes(
                         _pkg.Header.PFS_image_digest,
-                        Crypto.SHA256(pkgStream, (long)_pkg.Header.PFS_image_offset, (long)_pkg.Header.PFS_image_size)
+                        Utilities.ComputeSHA256Hash(pkgStream, (long)_pkg.Header.PFS_image_offset, (long)_pkg.Header.PFS_image_size)
                     )
             }
         );
@@ -268,11 +268,11 @@ public class PKGValidator(PKG pkg)
                 0x160
             )
             {
-                ReadBytes = checked((long)_pkg.Header.body_size),
+                ReadBytes = checked((long)_pkg.Header.BodySize),
                 Validate = () =>
                     CheckHashes(
-                        _pkg.Header.body_digest,
-                        Crypto.SHA256(pkgStream, (long)_pkg.Header.body_offset, (long)_pkg.Header.body_size)
+                        _pkg.Header.BodyDigest,
+                        Utilities.ComputeSHA256Hash(pkgStream, (long)_pkg.Header.BodyOffset, (long)_pkg.Header.BodySize)
                     )
             }
         );
@@ -287,7 +287,7 @@ public class PKGValidator(PKG pkg)
             {
                 Validate = () =>
                     CheckHashes(
-                        _pkg.Header.digest_table_hash,
+                        _pkg.Header.DigestTableHash,
                         SHA256.HashData(_pkg.Digests?.FileData
                             ?? throw new InvalidDataException("The PKG digest table has no data."))
                     )
@@ -323,7 +323,7 @@ public class PKGValidator(PKG pkg)
                         new SubStream(pkgStream, entry.Metadata.DataOffset, entry.Metadata.DataSize).CopyTo(ms);
                     }
 
-                    return CheckHashes(_pkg.Header.sc_entries1_hash, Crypto.SHA256(ms));
+                    return CheckHashes(_pkg.Header.SCEntries1Hash, Utilities.ComputeSHA256Hash(ms));
                 }
             }
         );
@@ -338,7 +338,7 @@ public class PKGValidator(PKG pkg)
             {
                 ReadBytes = _pkg.Metas.Metas
                     .Where(meta => meta.ID is ENTRY_ID.EntryKeys or ENTRY_ID.ImageKey or ENTRY_ID.GeneralDigests)
-                    .Sum(meta => meta.DataSize) + _pkg.Header.sc_entry_count * 0x20L,
+                    .Sum(meta => meta.DataSize) + _pkg.Header.SCEntryCount * 0x20L,
 
                 Validate = () =>
                 {
@@ -356,13 +356,13 @@ public class PKGValidator(PKG pkg)
 
                         if (entry.ID == ENTRY_ID.Metas)
                         {
-                            size = _pkg.Header.sc_entry_count * 0x20;
+                            size = _pkg.Header.SCEntryCount * 0x20;
                         }
 
                         new SubStream(pkgStream, entry.Metadata.DataOffset, size).CopyTo(ms);
                     }
 
-                    return CheckHashes(_pkg.Header.sc_entries2_hash, Crypto.SHA256(ms));
+                    return CheckHashes(_pkg.Header.SCEntries2Hash, Utilities.ComputeSHA256Hash(ms));
                 }
             }
         );
@@ -379,7 +379,7 @@ public class PKGValidator(PKG pkg)
                 Validate = () =>
                     CheckHashes(
                         _pkg.HeaderDigest,
-                        Crypto.SHA256(pkgStream, 0, 0xFE0)
+                        Utilities.ComputeSHA256Hash(pkgStream, 0, 0xFE0)
                     )
             }
         );
@@ -395,8 +395,8 @@ public class PKGValidator(PKG pkg)
                 ReadBytes = Constants.HEX_1000,
                 Validate = () =>
                 {
-                    byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, Constants.HEX_1000);
-                    byte[] sig = Crypto.RSA2048EncryptKey(Keys.PKGSignKey, headerSHA256);
+                    byte[] headerSHA256 = Utilities.ComputeSHA256Hash(pkgStream, 0, Constants.HEX_1000);
+                    byte[] sig = Utilities.GenerateRSA2048EncryptKey(Keys.PKGSignKey, headerSHA256);
 
                     return sig.SequenceEqual(_pkg.HeaderSignature)
                         ? VALIDATION_RESULT.Ok
@@ -421,9 +421,9 @@ public class PKGValidator(PKG pkg)
 
                         ld.Write(ms);
 
-                        byte[] hash = Crypto.SHA256(ms, 0, 0x300);
+                        byte[] hash = Utilities.ComputeSHA256Hash(ms, 0, 0x300);
 
-                        return Crypto.RSA2048VerifySHA256(hash, ld.Signature, RSAKeysetDebugRIF.Parameters)
+                        return Utilities.RSA2048VerifySHA256(hash, ld.Signature, RSAKeysetDebugRIF.Parameters)
                             ? VALIDATION_RESULT.Ok
                             : VALIDATION_RESULT.Fail;
                     }
@@ -435,7 +435,7 @@ public class PKGValidator(PKG pkg)
     }
 
     /// <summary>
-    /// Checks the hashes and signatures for this PKG.
+    /// Checks the Hashes and Signatures for This PKG
     /// </summary>
     /// <returns>Returns a list of validation steps and their success (true) or failure (false).</returns>
     public IEnumerable<Tuple<Validation, VALIDATION_RESULT>> Validate(Stream pkgStream)

@@ -3,7 +3,9 @@ using PKGEditorRemastered.PKG.Helpers;
 
 namespace PKGEditorRemastered.PKGEditor.Models;
 
-/// <summary>Completed Digest Check With Copyable Details And Original Result Colors</summary>
+/// <summary>
+/// Completed Digest Check with Copyable Details and Original Result Colors
+/// </summary>
 /// <param name="validation">Validation Metadata</param>
 /// <param name="result">Completed Result</param>
 public sealed class ValidationResultModel(
@@ -14,16 +16,24 @@ public sealed class ValidationResultModel(
 
     #region Properties
 
-    /// <summary>Check Name</summary>
+    /// <summary>
+    /// Check Name
+    /// </summary>
     public string Name { get; } = validation.Name;
 
-    /// <summary>Whether The Check Passed</summary>
+    /// <summary>
+    /// Whether the Check Passed
+    /// </summary>
     public bool IsValid { get; } = result == VALIDATION_RESULT.Ok;
 
-    /// <summary>Whether The Check Failed</summary>
+    /// <summary>
+    /// Whether the Check Failed
+    /// </summary>
     public bool IsInvalid { get; } = result == VALIDATION_RESULT.Fail;
 
-    /// <summary>Key-Value Details With The Validation Message On The Final Line</summary>
+    /// <summary>
+    /// Key-Value Details with the Validation Message on the Final Line
+    /// </summary>
     public string Details { get; } = $"Type: {validation.Type}{Environment.NewLine}"
         + $"Name: {validation.Name}{Environment.NewLine}"
         + $"Description: {validation.Description}{Environment.NewLine}"
@@ -34,7 +44,9 @@ public sealed class ValidationResultModel(
 
     #region Private Methods
 
-    /// <summary>Explains Whether A Check Succeeded, Failed Or Could Not Be Verified</summary>
+    /// <summary>
+    /// Explains Whether a Check Succeeded, Failed or Could Not Be Verified
+    /// </summary>
     /// <param name="result">Completed Check Result</param>
     /// <returns>Final Result Message</returns>
     private static string GetResultMessage(VALIDATION_RESULT result)

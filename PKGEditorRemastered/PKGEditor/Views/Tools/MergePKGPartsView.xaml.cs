@@ -4,26 +4,36 @@ using PKGEditorRemastered.PKGEditor.Helpers;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Tools;
 
-/// <summary>Merge Workspace And Its Destinations</summary>
+/// <summary>
+/// Merge Workspace and Its Destinations
+/// </summary>
 public partial class MergePKGPartsView : ContentView
 {
 
     #region Fields
 
-    /// <summary>First Part Of Each Selected Package</summary>
+    /// <summary>
+    /// First Part of Each Selected Package
+    /// </summary>
     private readonly List<string> _mergeSources = [];
 
-    /// <summary>Whether A Picker Or Merge Is Running</summary>
+    /// <summary>
+    /// Whether a Picker or Merge Is Running
+    /// </summary>
     private bool _mergeWorking;
 
-    /// <summary>Checks Whether An Output Is Open In A Document</summary>
+    /// <summary>
+    /// Checks Whether an Output Is Open in a Document
+    /// </summary>
     private readonly Func<string, bool> _isDocumentOpen;
 
     #endregion Fields
 
     #region Constructors
 
-    /// <summary>Creates An Empty Merge Workspace</summary>
+    /// <summary>
+    /// Creates an Empty Merge Workspace
+    /// </summary>
     /// <param name="isDocumentOpen">Open Document Check</param>
     public MergePKGPartsView(Func<string, bool> isDocumentOpen)
     {
@@ -32,16 +42,21 @@ public partial class MergePKGPartsView : ContentView
         _isDocumentOpen = isDocumentOpen;
 
         InitializeComponent();
+        MergeDestination.Text = LastUsedPathPreference.GetFolder(LastUsedPathKeys.MERGE_OUTPUT);
     }
 
     #endregion Constructors
 
     #region Properties
 
-    /// <summary>Whether A Picker, Merge, Or Close Is In Progress</summary>
+    /// <summary>
+    /// Whether a Picker, Merge, or Close Is in Progress
+    /// </summary>
     public bool IsBusy => _mergeWorking;
 
-    /// <summary>The Page Hosting This Tool</summary>
+    /// <summary>
+    /// The Page Hosting This Tool
+    /// </summary>
     private Page CurrentDialogPage => Parent as Page
         ?? throw new InvalidOperationException("The merge tool is not hosted by a page.");
 
@@ -49,14 +64,39 @@ public partial class MergePKGPartsView : ContentView
 
     #region Events
 
-    /// <summary>Raised After The Tool Has Closed</summary>
+    /// <summary>
+    /// Raised After the Tool Has Closed
+    /// </summary>
     public event EventHandler? Closed;
+
+    /// <summary>
+    /// Remembers the Completed Merge Destination
+    /// </summary>
+    /// <param name="sender">Destination Entry</param>
+    /// <param name="e">Focus Change</param>
+    private void OnMergeDestinationUnfocused(object? sender, FocusEventArgs e)
+    {
+        if (_mergeSources.Count == 1)
+        {
+            LastUsedPathPreference.RememberOutputFile(
+                LastUsedPathKeys.MERGE_OUTPUT_FILE,
+                LastUsedPathKeys.MERGE_OUTPUT_FILE_FOLDER,
+                MergeDestination.Text
+            );
+        }
+        else if (_mergeSources.Count > 1 && Directory.Exists(MergeDestination.Text))
+        {
+            LastUsedPathPreference.Remember(LastUsedPathKeys.MERGE_OUTPUT, MergeDestination.Text);
+        }
+    }
 
     #endregion Events
 
     #region Private Methods
 
-    /// <summary>Selects Numbered Parts Without Changing The Current Selection On Cancellation</summary>
+    /// <summary>
+    /// Selects Numbered Parts Without Changing the Current Selection on Cancellation
+    /// </summary>
     /// <param name="sender">Select Button</param>
     /// <param name="e">Click Event</param>
     private async void OnMergeSelectClicked(object? sender, EventArgs e)
@@ -85,11 +125,16 @@ public partial class MergePKGPartsView : ContentView
 
             MergePartsList.ItemsSource = selected;
 
-            MergeDestination.Text = string.Empty;
+            string outputFolder = LastUsedPathPreference.GetFolder(
+                sources.Count == 1 ? LastUsedPathKeys.MERGE_OUTPUT_FILE_FOLDER : LastUsedPathKeys.MERGE_OUTPUT
+            );
+
+            MergeDestination.Text = sources.Count == 1
+                ? LastUsedPathPreference.GetOutputFile(LastUsedPathKeys.MERGE_OUTPUT_FILE)
+                    ?? Path.Combine(outputFolder, Path.GetFileName(sources[0])[..^6] + ".pkg")
+                : outputFolder;
 
             UpdateMergeDestinationMode();
-
-            MergeProgress.Progress = 0;
 
             MergeStatus.Text = $"Selected {selected.Count} part(s) for {sources.Count} package(s)";
         }
@@ -103,7 +148,9 @@ public partial class MergePKGPartsView : ContentView
         }
     }
 
-    /// <summary>Chooses An Output File For One Package Or An Output Folder For Multiple Packages</summary>
+    /// <summary>
+    /// Chooses an Output File for One Package or an Output Folder for Multiple Packages
+    /// </summary>
     /// <param name="sender">Browse Button</param>
     /// <param name="e">Click Event</param>
     private async void OnMergeBrowseClicked(object? sender, EventArgs e)
@@ -131,37 +178,36 @@ public partial class MergePKGPartsView : ContentView
                     throw new PlatformNotSupportedException("Selecting a folder requires Windows 10 or later.");
                 }
 
-                Windows.Storage.Pickers.FolderPicker picker = new();
-
-                picker.FileTypeFilter.Add("*");
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, GetMergeWindowHandle());
-
-                Windows.Storage.StorageFolder? folder = await picker.PickSingleFolderAsync();
+                string? folder = await NativePathPicker.PickFolderAsync(
+                    GetMergeWindowHandle(),
+                    LastUsedPathPreference.GetFolder(LastUsedPathKeys.MERGE_OUTPUT)
+                );
 
                 if (folder is not null)
                 {
-                    MergeDestination.Text = folder.Path;
+                    LastUsedPathPreference.Remember(LastUsedPathKeys.MERGE_OUTPUT, folder);
+                    MergeDestination.Text = folder;
                 }
             }
             else
             {
-                Microsoft.UI.WindowId windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(
-                    GetMergeWindowHandle()
+                string? selected = await NativePathPicker.PickSaveFileAsync(
+                    GetMergeWindowHandle(),
+                    LastUsedPathPreference.GetFolder(LastUsedPathKeys.MERGE_OUTPUT_FILE_FOLDER),
+                    Path.GetFileName(MergeDestination.Text),
+                    "PKG files",
+                    "*.pkg"
                 );
-
-                Microsoft.Windows.Storage.Pickers.FileSavePicker picker = new(windowId)
-                {
-                    SuggestedFileName = Path.GetFileName(_mergeSources[0])[..^6],
-                    DefaultFileExtension = ".pkg"
-                };
-
-                picker.FileTypeChoices.Add("PKG files", [".pkg"]);
-
-                Microsoft.Windows.Storage.Pickers.PickFileResult? selected = await picker.PickSaveFileAsync();
 
                 if (selected is not null)
                 {
-                    MergeDestination.Text = selected.Path;
+                    LastUsedPathPreference.RememberOutputFile(
+                        LastUsedPathKeys.MERGE_OUTPUT_FILE,
+                        LastUsedPathKeys.MERGE_OUTPUT_FILE_FOLDER,
+                        selected
+                    );
+
+                    MergeDestination.Text = selected;
                 }
             }
         }
@@ -175,7 +221,9 @@ public partial class MergePKGPartsView : ContentView
         }
     }
 
-    /// <summary>Validates Every Destination And Merges Each Package With Byte-Weighted Progress</summary>
+    /// <summary>
+    /// Validates Every Destination and Merges Each Package with Byte-Weighted Progress
+    /// </summary>
     /// <param name="sender">Merge Button</param>
     /// <param name="e">Click Event</param>
     private async void OnMergeStartClicked(object? sender, EventArgs e)
@@ -242,8 +290,6 @@ public partial class MergePKGPartsView : ContentView
                 jobs.Add((source, output));
             }
 
-            MergeProgress.Progress = 0;
-
             MergeStatus.Text = "Validating package parts";
 
             long[] sizes = await Task.Run(() => GetMergeSizes(jobs));
@@ -267,43 +313,57 @@ public partial class MergePKGPartsView : ContentView
             long total = sizes.Sum();
             long completedBytes = 0;
 
-            foreach ((string source, string output) in jobs)
+            await using (OperationProgressDialog dialog = new(CurrentDialogPage, "Merging PKG parts"))
             {
-                int index = completed;
-                long before = completedBytes;
+                foreach ((string source, string output) in jobs)
+                {
+                    dialog.Token.ThrowIfCancellationRequested();
 
-                Progress<double> progress = new(
-                    value =>
-                    {
-                        if (!_mergeWorking || completed != index)
+                    int index = completed;
+                    long before = completedBytes;
+
+                    dialog.Report(
+                        $"Preparing package {index + 1} of {jobs.Count}: {Path.GetFileName(source)}",
+                        (double)before / total
+                    );
+
+                    Progress<(string File, int Completed, int Total, double Fraction)> progress = new(
+                        update =>
                         {
-                            return;
+                            if (!_mergeWorking || completed != index)
+                            {
+                                return;
+                            }
+
+                            double fraction = Math.Min((before + update.Fraction * sizes[index]) / total, 0.999);
+
+                            dialog.Report(
+                                $"Package {index + 1} of {jobs.Count} "
+                                    + $"(part {update.Completed} of {update.Total}, {fraction:P1}): {update.File}",
+                                fraction
+                            );
                         }
+                    );
 
-                        double fraction = Math.Min((before + value * sizes[index]) / total, 0.999);
+                    await Task.Run(() => MergePKGPartsService.CombineParts(source, output, progress, dialog.Token));
 
-                        MergeProgress.Progress = fraction;
+                    completedBytes += sizes[index];
+                    dialog.Report(
+                        $"Merged package {index + 1} of {jobs.Count}: {Path.GetFileName(source)}",
+                        (double)completedBytes / total
+                    );
 
-                        string stage = value >= 1
-                            ? "Finalizing"
-                            : "Merging";
-
-                        MergeStatus.Text = $"{stage} package {index + 1} of {jobs.Count}: {fraction:P1}";
-                    }
-                );
-
-                await Task.Run(() => MergePKGPartsService.CombineParts(source, output, progress));
-
-                completedBytes += sizes[index];
-
-                completed++;
-
-                MergeProgress.Progress = (double)completedBytes / total;
+                    completed++;
+                }
             }
 
             MergeStatus.Text = $"Merged {completed} package(s)";
 
             await CurrentDialogPage.DisplayAlertAsync("Merge complete", $"Merged {completed} package(s).", "OK");
+        }
+        catch (OperationCanceledException)
+        {
+            MergeStatus.Text = $"Merge cancelled after saving {completed} package(s)";
         }
         catch (Exception ex)
         {
@@ -321,7 +381,9 @@ public partial class MergePKGPartsView : ContentView
         }
     }
 
-    /// <summary>Clears The Workspace When No Merge Or Picker Is Active</summary>
+    /// <summary>
+    /// Clears the Workspace When No Merge or Picker Is Active
+    /// </summary>
     /// <param name="sender">Reset Button</param>
     /// <param name="e">Click Event</param>
     private void OnMergeResetClicked(object? sender, EventArgs e)
@@ -332,7 +394,9 @@ public partial class MergePKGPartsView : ContentView
         }
     }
 
-    /// <summary>Clears The Workspace And Returns To The Document Workspace</summary>
+    /// <summary>
+    /// Clears the Workspace and Returns to the Document Workspace
+    /// </summary>
     /// <param name="sender">Close Button</param>
     /// <param name="e">Click Event</param>
     private async void OnMergeCloseClicked(object? sender, EventArgs e)
@@ -362,7 +426,9 @@ public partial class MergePKGPartsView : ContentView
         }
     }
 
-    /// <summary>Checks Source Protection And Retrieves Declared Package Sizes For Progress Weighting</summary>
+    /// <summary>
+    /// Checks Source Protection and Retrieves Declared Package Sizes for Progress Weighting
+    /// </summary>
     /// <param name="jobs">Source And Output Paths</param>
     /// <returns>Declared Sizes In Job Order</returns>
     private static long[] GetMergeSizes(List<(string Source, string Output)> jobs)
@@ -375,7 +441,7 @@ public partial class MergePKGPartsView : ContentView
         {
             using FileStream stream = File.OpenRead(source);
             HeaderModel header = new PKGReader(stream).ReadHeader();
-            long size = checked((long)header.package_size);
+            long size = checked((long)header.PackageSize);
 
             if (size <= 0)
             {
@@ -388,7 +454,9 @@ public partial class MergePKGPartsView : ContentView
         return [.. sizes];
     }
 
-    /// <summary>Clears Selection, Destination, Progress, And Status</summary>
+    /// <summary>
+    /// Clears Selection, Destination, Progress, and Status
+    /// </summary>
     private void ResetMergeWorkspace()
     {
         _mergeSources.Clear();
@@ -397,14 +465,14 @@ public partial class MergePKGPartsView : ContentView
 
         MergeDestination.Text = string.Empty;
 
-        MergeProgress.Progress = 0;
-
         MergeStatus.Text = "Select PKG parts to begin";
 
         UpdateMergeDestinationMode();
     }
 
-    /// <summary>Explains Whether The Destination Is A File Or A Batch Folder</summary>
+    /// <summary>
+    /// Explains Whether the Destination Is a File or a Batch Folder
+    /// </summary>
     private void UpdateMergeDestinationMode()
     {
         bool batch = _mergeSources.Count > 1;
@@ -418,7 +486,9 @@ public partial class MergePKGPartsView : ContentView
         MergeBrowseButton.Text = batch ? "Choose Output Folder..." : "Choose Output PKG...";
     }
 
-    /// <summary>Enables Or Disables Workspace Inputs During A Picker Or Merge</summary>
+    /// <summary>
+    /// Enables or Disables Workspace Inputs During a Picker or Merge
+    /// </summary>
     /// <param name="working">Whether Work Is Active</param>
     private void SetMergeWorking(bool working)
     {
@@ -437,7 +507,9 @@ public partial class MergePKGPartsView : ContentView
         MergeCloseButton.IsEnabled = !working;
     }
 
-    /// <summary>Obtains The Native Owner For Windows File Pickers</summary>
+    /// <summary>
+    /// Obtains the Native Owner for Windows File Pickers
+    /// </summary>
     /// <returns>Window Handle</returns>
     private nint GetMergeWindowHandle()
     {

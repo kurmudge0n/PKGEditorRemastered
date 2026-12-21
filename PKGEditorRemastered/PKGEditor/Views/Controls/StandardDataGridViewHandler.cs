@@ -4,7 +4,7 @@ using TableView = WinUI.TableView.TableView;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Hosts The Standard Windows Data Grid In The MAUI Layout
+/// Hosts the Standard Windows Data Grid in the MAUI Layout
 /// </summary>
 public sealed class StandardDataGridViewHandler : ViewHandler<StandardDataGridView, TableView>
 {
@@ -12,7 +12,7 @@ public sealed class StandardDataGridViewHandler : ViewHandler<StandardDataGridVi
     #region Constructors
 
     /// <summary>
-    /// Creates The Native Grid Handler
+    /// Creates the Native Grid Handler
     /// </summary>
     public StandardDataGridViewHandler() : base(ViewMapper)
     {
@@ -23,7 +23,7 @@ public sealed class StandardDataGridViewHandler : ViewHandler<StandardDataGridVi
     #region Protected Methods
 
     /// <summary>
-    /// Creates The Standard Windows Grid
+    /// Creates the Standard Windows Grid
     /// </summary>
     /// <returns>Native Grid</returns>
     protected override TableView CreatePlatformView()
@@ -32,7 +32,7 @@ public sealed class StandardDataGridViewHandler : ViewHandler<StandardDataGridVi
     }
 
     /// <summary>
-    /// Connects The Grid To Its Data And Events
+    /// Connects the Grid to Its Data and Events
     /// </summary>
     /// <param name="platformView">Native Grid</param>
     protected override void ConnectHandler(TableView platformView)
@@ -42,7 +42,7 @@ public sealed class StandardDataGridViewHandler : ViewHandler<StandardDataGridVi
     }
 
     /// <summary>
-    /// Removes Event Subscriptions From The Native Grid
+    /// Removes Event Subscriptions From the Native Grid
     /// </summary>
     /// <param name="platformView">Native Grid</param>
     protected override void DisconnectHandler(TableView platformView)

@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// Source And Decryption Parameters For A Browser Snapshot
+/// Source and Decryption Parameters for a Browser Snapshot
 /// </summary>
 /// <param name="path">Source File Path</param>
 /// <param name="isPackage">Whether The Source Is A Package</param>
@@ -25,28 +25,44 @@ internal sealed class PFSBrowserSourceModel(
 
     #region Properties
 
-    /// <summary>Source File Path</summary>
+    /// <summary>
+    /// Source File Path
+    /// </summary>
     public string Path { get; } = path;
 
-    /// <summary>Whether The Source Is A Package</summary>
+    /// <summary>
+    /// Whether the Source Is a Package
+    /// </summary>
     public bool IsPackage { get; } = isPackage;
 
-    /// <summary>Optional EKPFS Key</summary>
+    /// <summary>
+    /// Optional EKPFS Key
+    /// </summary>
     public byte[]? EKPFS { get; } = ekpfs;
 
-    /// <summary>Optional XTS Data Key</summary>
+    /// <summary>
+    /// Optional XTS Data Key
+    /// </summary>
     public byte[]? DataKey { get; } = dataKey;
 
-    /// <summary>Optional XTS Tweak Key</summary>
+    /// <summary>
+    /// Optional XTS Tweak Key
+    /// </summary>
     public byte[]? TweakKey { get; } = tweakKey;
 
-    /// <summary>Optional Package Passcode</summary>
+    /// <summary>
+    /// Optional Package Passcode
+    /// </summary>
     public string? Passcode { get; } = passcode;
 
-    /// <summary>Source File Length</summary>
+    /// <summary>
+    /// Source File Length
+    /// </summary>
     public long Length { get; } = length;
 
-    /// <summary>Source Last Modification Time</summary>
+    /// <summary>
+    /// Source Last Modification Time
+    /// </summary>
     public DateTime LastWriteTimeUtc { get; } = lastWriteTimeUtc;
 
     #endregion Properties

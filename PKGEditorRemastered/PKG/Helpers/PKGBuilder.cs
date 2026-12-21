@@ -54,6 +54,16 @@ public class PKGBuilder
     /// </summary>
     private PKG? _pkg;
 
+    /// <summary>
+    /// Token Used to Cancel Package Generation
+    /// </summary>
+    private CancellationToken _cancellationToken;
+
+    /// <summary>
+    /// Reports File-Level Image-Writing Progress
+    /// </summary>
+    private IProgress<(int Completed, int Total, string Message)>? _progress;
+
     #endregion Fields
 
     #region Constructors
@@ -65,7 +75,7 @@ public class PKGBuilder
     public PKGBuilder(PKGPropertiesModel proj)
     {
         _project = proj;
-        _ekpfs = Crypto.ComputeKeys(_project.ContentID, _project.Passcode, 1);
+        _ekpfs = Utilities.ComputeKeys(_project.ContentID, _project.Passcode, 1);
     }
 
     #endregion Constructors
@@ -73,37 +83,49 @@ public class PKGBuilder
     #region Public Methods
 
     /// <summary>
-    /// Writes your PKG to the given file.
+    /// Writes Your PKG to the Given File
     /// </summary>
     /// <param name="filename">Output Filename</param>
     /// <param name="logger">Optional Logger Callback</param>
+    /// <param name="progress">File-Level Progress Callback</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns>Completed PKG Structure</returns>
-    public PKG Write(string filename, Action<string>? logger = null)
+    public PKG Write(
+        string filename,
+        Action<string>? logger = null,
+        IProgress<(int Completed, int Total, string Message)>? progress = null,
+        CancellationToken cancellationToken = default
+    )
     {
         _logger = logger ?? Console.WriteLine;
+        _cancellationToken = cancellationToken;
+        _progress = progress;
+        _cancellationToken.ThrowIfCancellationRequested();
 
         InitPKG();
 
-        long totalSize = (long)(_pkg.Header.body_offset + _pkg.Header.body_size + _pkg.Header.PFS_image_size);
+        long totalSize = (long)(_pkg.Header.BodyOffset + _pkg.Header.BodySize + _pkg.Header.PFS_image_size);
 
-        MemoryMappedFile pkgFile = MemoryMappedFile.CreateFromFile(
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        using MemoryMappedFile pkgFile = MemoryMappedFile.CreateFromFile(
             filename,
             FileMode.Create,
             mapName: null,
             totalSize
         );
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
             PFSBuilder outerPfs = _outerPfs
                 ?? throw new InvalidOperationException("The outer PFS image was not initialized.");
 
             outerPfs.WriteImage(pkgFile, (long)_pkg.Header.PFS_image_offset);
 
-            if (_pkg.Header.content_type == CONTENT_TYPE.GD)
+            if (_pkg.Header.ContentType == CONTENT_TYPE.GD)
             {
                 _logger("Calculating PlayGo digests in parallel...");
-                CalcPlaygoDigests(_pkg, pkgFile);
+                CalcPlaygoDigests(_pkg, pkgFile, _cancellationToken);
             }
         }
 
@@ -116,43 +138,58 @@ public class PKGBuilder
             FinishPKG(pkgStream);
         }
 
-        pkgFile.Dispose();
+        _cancellationToken.ThrowIfCancellationRequested();
 
         return _pkg;
     }
 
     /// <summary>
-    /// Writes your PKG to the given stream.
-    /// Assumes exclusive use of the stream (writes are absolute, relative to 0)
+    /// Writes Your PKG to the Given Stream
     /// </summary>
+    /// <remarks>
+    /// Assumes exclusive use of the stream (writes are absolute, relative to 0)
+    /// </remarks>
     /// <param name="s">Output PKG Stream</param>
     /// <param name="logger">Optional Logger Callback</param>
+    /// <param name="progress">File-Level Progress Callback</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns>Completed PKG Structure</returns>
-    public PKG Write(Stream s, Action<string>? logger = null)
+    public PKG Write(
+        Stream s,
+        Action<string>? logger = null,
+        IProgress<(int Completed, int Total, string Message)>? progress = null,
+        CancellationToken cancellationToken = default
+    )
     {
         _logger = logger ?? Console.WriteLine;
+        _cancellationToken = cancellationToken;
+        _progress = progress;
+        _cancellationToken.ThrowIfCancellationRequested();
 
         s.SetLength(0);
         InitPKG();
-        s.SetLength((long)(_pkg.Header.body_offset + _pkg.Header.body_size + _pkg.Header.PFS_image_size));
+        s.SetLength((long)(_pkg.Header.BodyOffset + _pkg.Header.BodySize + _pkg.Header.PFS_image_size));
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
+
             PFSBuilder outerPfs = _outerPfs
                 ?? throw new InvalidOperationException("The outer PFS image was not initialized.");
 
             s.Position = (long)_pkg.Header.PFS_image_offset;
 
-            outerPfs.WriteImage(new OffsetStream(s, (long)_pkg.Header.PFS_image_offset));
+            outerPfs.WriteImage(new OffsetStream(s, (long)_pkg.Header.PFS_image_offset), cancellationToken);
 
-            if (_pkg.Header.content_type == CONTENT_TYPE.GD)
+            if (_pkg.Header.ContentType == CONTENT_TYPE.GD)
             {
                 _logger("Calculating PlayGo digests...");
-                CalcPlaygoDigests(_pkg, s);
+                CalcPlaygoDigests(_pkg, s, _cancellationToken);
             }
         }
 
         FinishPKG(s);
+        _cancellationToken.ThrowIfCancellationRequested();
 
         return _pkg;
     }
@@ -162,7 +199,7 @@ public class PKGBuilder
     #region Private Methods
 
     /// <summary>
-    /// Sets up the PKG header, body, and PFS images
+    /// Sets up the PKG Header, Body, and PFS Images
     /// </summary>
     [MemberNotNull(nameof(_pkg))]
     private void InitPKG()
@@ -179,14 +216,18 @@ public class PKGBuilder
 
             _innerPfs = new PFSBuilder(
                 PFS.Models.PFSPropertiesModel.MakeInnerPFSProps(_project),
-                x => _logger($" [innerpfs] {x}")
+                x => _logger($" [innerpfs] {x}"),
+                _progress,
+                _cancellationToken
             );
 
             _logger("Preparing outer PFS...");
 
             _outerPfs = new PFSBuilder(
                 PFS.Models.PFSPropertiesModel.MakeOuterPFSProps(_project, _innerPfs, _ekpfs),
-                x => _logger($" [outerpfs] {x}")
+                x => _logger($" [outerpfs] {x}"),
+                _progress,
+                _cancellationToken
             );
 
             _logger("Preparing PKG header and body...");
@@ -195,7 +236,7 @@ public class PKGBuilder
     }
 
     /// <summary>
-    /// Computes the final digests and writes them to the PKG
+    /// Computes the Final Digests and Writes Them to the PKG
     /// </summary>
     /// <param name="pkgStream">PKG file stream</param>
     private void FinishPKG(Stream pkgStream)
@@ -205,21 +246,25 @@ public class PKGBuilder
             throw new InvalidOperationException("The package was not initialized.");
         }
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
             _logger("Calculating SHA256 of finished outer PFS...");
 
             // Set PFS Image 1st block and full SHA256 hashes (mount image)
-            _pkg.Header.PFS_signed_digest = Crypto.SHA256(
+            _pkg.Header.PFS_signed_digest = ComputeSHA256(
                 pkgStream,
                 (long)_pkg.Header.PFS_image_offset,
-                Constants.HEX_10000
+                Constants.HEX_10000,
+                _cancellationToken
             );
 
-            _pkg.Header.PFS_image_digest = Crypto.SHA256(
+            _pkg.Header.PFS_image_digest = ComputeSHA256(
                 pkgStream,
                 (long)_pkg.Header.PFS_image_offset,
-                (long)_pkg.Header.PFS_image_size
+                (long)_pkg.Header.PFS_image_size,
+                _cancellationToken
             );
         }
 
@@ -228,15 +273,17 @@ public class PKGBuilder
 
         foreach (KeyValuePair<GENERAL_DIGEST, byte[]> digest in _pkg.CalcGeneralDigests())
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             generalDigests.Set(digest.Key, digest.Value);
         }
 
         // Write body now because it will make calculating hashes easier.
+        _cancellationToken.ThrowIfCancellationRequested();
         PKGWriter writer = new(pkgStream);
 
-        writer.WriteBody(_pkg, _project.ContentID, _project.Passcode);
+        writer.WriteBody(_pkg, _project.ContentID, _project.Passcode, _progress, _cancellationToken);
 
-        CalcBodyDigests(_pkg, pkgStream);
+        CalcBodyDigests(_pkg, pkgStream, _cancellationToken);
 
         // Now write header
         pkgStream.Position = 0;
@@ -244,25 +291,57 @@ public class PKGBuilder
         writer.WriteHeader(_pkg.Header);
 
         // Final PKG digest and signature
-        _pkg.HeaderDigest = Crypto.SHA256(pkgStream, 0, 0xFE0);
+        _pkg.HeaderDigest = Utilities.ComputeSHA256Hash(pkgStream, 0, 0xFE0);
 
         pkgStream.Position = 0xFE0;
 
         pkgStream.Write(_pkg.HeaderDigest, 0, _pkg.HeaderDigest.Length);
 
-        byte[] headerSHA256 = Crypto.SHA256(pkgStream, 0, Constants.HEX_1000);
+        byte[] headerSHA256 = Utilities.ComputeSHA256Hash(pkgStream, 0, Constants.HEX_1000);
 
         pkgStream.Position = Constants.HEX_1000;
 
-        pkgStream.Write(_pkg.HeaderSignature = Crypto.RSA2048EncryptKey(Keys.PKGSignKey, headerSHA256), 0, 256);
+        pkgStream.Write(_pkg.HeaderSignature = Utilities.GenerateRSA2048EncryptKey(Keys.PKGSignKey, headerSHA256), 0, 256);
     }
 
     /// <summary>
-    /// Calculates and writes the digests for the body (entries / SC filesystem)
+    /// Computes a SHA256 Digest While Checking for Cancellation Between Input Chunks
+    /// </summary>
+    /// <param name="stream">Input Stream</param>
+    /// <param name="start">Start Offset</param>
+    /// <param name="length">Input Length</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    /// <returns>SHA256 Digest</returns>
+    private static byte[] ComputeSHA256(
+        Stream stream,
+        long start,
+        long length,
+        CancellationToken cancellationToken
+    )
+    {
+        using SubStream input = new(stream, start, length);
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = new byte[Constants.HEX_10000];
+        int bytesRead;
+
+        while ((bytesRead = input.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            hash.AppendData(buffer, 0, bytesRead);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return hash.GetHashAndReset();
+    }
+
+    /// <summary>
+    /// Calculates and Writes the Digests for the Body (Entries / SC Filesystem)
     /// </summary>
     /// <param name="pkg"></param>
     /// <param name="s"></param>
-    private static void CalcBodyDigests(PKG pkg, Stream s)
+    /// <param name="cancellationToken">Cancellation Token</param>
+    private static void CalcBodyDigests(PKG pkg, Stream s, CancellationToken cancellationToken)
     {
         // Entry digests
         GenericEntry digests = pkg.Digests ?? throw new InvalidDataException("The package is missing its digest table.");
@@ -274,8 +353,10 @@ public class PKGBuilder
 
         for (int i = 1; i < pkg.Metas.Metas.Count; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             MetaEntryModel meta = pkg.Metas.Metas[i];
-            byte[] hash = Crypto.SHA256(s, meta.DataOffset, meta.DataSize);
+            byte[] hash = ComputeSHA256(s, meta.DataOffset, meta.DataSize, cancellationToken);
 
             Buffer.BlockCopy(hash, 0, digestData, 32 * i, 32);
 
@@ -285,10 +366,15 @@ public class PKGBuilder
         }
 
         // Body Digest: SHA256 hash of entire body segment
-        pkg.Header.body_digest = Crypto.SHA256(s, (long)pkg.Header.body_offset, (long)pkg.Header.body_size);
+        pkg.Header.BodyDigest = ComputeSHA256(
+            s,
+            (long)pkg.Header.BodyOffset,
+            (long)pkg.Header.BodySize,
+            cancellationToken
+        );
 
         // Digest table hash: SHA256 hash of digest table
-        pkg.Header.digest_table_hash = SHA256.HashData(digestData);
+        pkg.Header.DigestTableHash = SHA256.HashData(digestData);
 
         using MemoryStream ms = new();
 
@@ -301,12 +387,13 @@ public class PKGBuilder
 
         foreach (Entry entry in new Entry[] { entryKeys, imageKey, generalDigests, pkg.Metas, digests })
         {
+            cancellationToken.ThrowIfCancellationRequested();
             new SubStream(s, entry.Metadata.DataOffset, entry.Metadata.DataSize).CopyTo(ms);
         }
 
-        pkg.Header.sc_entries1_hash = Crypto.SHA256(ms);
+        pkg.Header.SCEntries1Hash = Utilities.ComputeSHA256Hash(ms);
 
-        if (ms.Length != pkg.Header.main_ent_data_size)
+        if (ms.Length != pkg.Header.MainEntDataSize)
         {
             throw new Exception("main_ent_data_size did not match SC entries 1 size. Report this bug.");
         }
@@ -316,17 +403,19 @@ public class PKGBuilder
 
         foreach (Entry entry in new Entry[] { entryKeys, imageKey, generalDigests, pkg.Metas })
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             long size = entry.Metadata.DataSize;
 
             if (entry.ID == ENTRY_ID.Metas)
             {
-                size = pkg.Header.sc_entry_count * 0x20;
+                size = pkg.Header.SCEntryCount * 0x20;
             }
 
             new SubStream(s, entry.Metadata.DataOffset, size).CopyTo(ms);
         }
 
-        pkg.Header.sc_entries2_hash = Crypto.SHA256(ms);
+        pkg.Header.SCEntries2Hash = Utilities.ComputeSHA256Hash(ms);
     }
 
     /// <summary>
@@ -334,7 +423,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="pkg">PKG</param>
     /// <param name="s">S</param>
-    private static void CalcPlaygoDigests(PKG pkg, Stream s)
+    private static void CalcPlaygoDigests(PKG pkg, Stream s, CancellationToken cancellationToken)
     {
         const int CHUNK_SIZE = Constants.HEX_10000;
 
@@ -343,8 +432,10 @@ public class PKGBuilder
 
         for (long i = (long)pkg.Header.PFS_image_offset / CHUNK_SIZE; i < s.Length / CHUNK_SIZE; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             Buffer.BlockCopy(
-                Crypto.SHA256(s, i * CHUNK_SIZE, CHUNK_SIZE),
+                ComputeSHA256(s, i * CHUNK_SIZE, CHUNK_SIZE, cancellationToken),
                 0,
                 fileData,
                 (int)i * 4,
@@ -358,7 +449,7 @@ public class PKGBuilder
     /// </summary>
     /// <param name="pkg">PKG</param>
     /// <param name="file">File</param>
-    private static void CalcPlaygoDigests(PKG pkg, MemoryMappedFile file)
+    private static void CalcPlaygoDigests(PKG pkg, MemoryMappedFile file, CancellationToken cancellationToken)
     {
         const int CHUNK_SIZE = Constants.HEX_10000;
         int totalChunks = (int)(pkg.Header.PFS_image_size / CHUNK_SIZE);
@@ -369,15 +460,18 @@ public class PKGBuilder
 
         using MemoryMappedViewAccessor view = file.CreateViewAccessor(
             0,
-            (long)pkg.Header.package_size,
+            (long)pkg.Header.PackageSize,
             MemoryMappedFileAccess.Read
         );
 
         _ = Parallel.ForEach(
             Enumerable.Range(chunkOffset, totalChunks),
+            new ParallelOptions { CancellationToken = cancellationToken },
             () => Tuple.Create(SHA256.Create(), new byte[CHUNK_SIZE]),
             (chunk, loopState, local) =>
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+
                     (SHA256 sha, byte[] buffer) = local;
 
                     _ = view.ReadArray((long)chunk * CHUNK_SIZE, buffer, 0, CHUNK_SIZE);
@@ -430,8 +524,11 @@ public class PKGBuilder
     #region Public Methods
 
     /// <summary>
-    /// Creates the PKG object. Initializes the header and body.
+    /// Creates the PKG Object
     /// </summary>
+    /// <remarks>
+    /// Initializes the header and body.
+    /// </remarks>
     [MemberNotNull(nameof(_pkg))]
     public void BuildPKG(long pfsSize)
     {
@@ -447,39 +544,39 @@ public class PKGBuilder
         _pkg.Header = new HeaderModel
         {
             CNTMagic = "\u007fCNT",
-            flags = PKG_FLAGS.Unknown,
-            unk_0x08 = 0,
-            unk_0x0C = 0xF,
-            entry_count = 6,
-            sc_entry_count = 6,
-            entry_count_2 = 6,
-            entry_table_offset = 0x2A80,
-            main_ent_data_size = 0xD00,
-            body_offset = 0x2000,
-            body_size = 0x7E000,
-            content_id = _project.ContentID,
-            drm_type = DRM_TYPE.PS4,
-            content_type = VolTypeToContentType(volumeType),
-            content_flags = CONTENT_FLAGS.UnkX8000000 | VolTypeToContentFlags(volumeType),
+            Flags = PKG_FLAGS.Unknown,
+            Unk0x08 = 0,
+            Unk0x0C = 0xF,
+            EntryCount = 6,
+            SCEntryCount = 6,
+            EntryCount2 = 6,
+            EntryTableOffset = 0x2A80,
+            MainEntDataSize = 0xD00,
+            BodyOffset = 0x2000,
+            BodySize = 0x7E000,
+            ContentID = _project.ContentID,
+            DRMType = DRM_TYPE.PS4,
+            ContentType = VolTypeToContentType(volumeType),
+            ContentFlags = CONTENT_FLAGS.UnkX8000000 | VolTypeToContentFlags(volumeType),
 
             // TODO
-            promote_size = 0,
-            version_date = 0x20161020,
-            version_hash = 0x1738551,
-            unk_0x88 = 0,
-            unk_0x8C = 0,
-            unk_0x90 = 0,
-            unk_0x94 = 0,
-            iro_tag = IRO_TAG.None,
-            ekc_version = 1,
-            sc_entries1_hash = new byte[32],
-            sc_entries2_hash = new byte[32],
-            digest_table_hash = new byte[32],
-            body_digest = new byte[32],
-            unk_0x400 = 1
+            PromoteSize = 0,
+            VersionDate = 0x20161020,
+            VersionHash = 0x1738551,
+            Unk0x88 = 0,
+            Unk0x8C = 0,
+            Unk0x90 = 0,
+            Unk0x94 = 0,
+            IROTag = IRO_TAG.None,
+            EKCVersion = 1,
+            SCEntries1Hash = new byte[32],
+            SCEntries2Hash = new byte[32],
+            DigestTableHash = new byte[32],
+            BodyDigest = new byte[32],
+            Unk0x400 = 1
         };
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
             _pkg.Header.PFS_image_count = 1;
 
@@ -489,11 +586,11 @@ public class PKGBuilder
 
             _pkg.Header.PFS_image_size = (ulong)pfsSize;
 
-            _pkg.Header.mount_image_offset = 0;
+            _pkg.Header.MountImageOffset = 0;
 
-            _pkg.Header.mount_image_size = 0;
+            _pkg.Header.MountImageSize = 0;
 
-            _pkg.Header.package_size = (ulong)(0x80000 + pfsSize);
+            _pkg.Header.PackageSize = (ulong)(0x80000 + pfsSize);
 
             _pkg.Header.PFS_signed_size = Constants.HEX_10000;
 
@@ -518,7 +615,7 @@ public class PKGBuilder
 
         _pkg.ImageKey = new GenericEntry(ENTRY_ID.ImageKey)
         {
-            FileData = Crypto.RSA2048EncryptKey(imageKeyModulus, _ekpfs)
+            FileData = Utilities.GenerateRSA2048EncryptKey(imageKeyModulus, _ekpfs)
         };
 
         _pkg.GeneralDigests = new GeneralDigestsEntry();
@@ -566,8 +663,8 @@ public class PKGBuilder
                 }
             }
 
-            string sizeInfo = _pkg.Header.content_type != CONTENT_TYPE.AL
-                ? $",img0_l0_size={(_pkg.Header.package_size + 0xFFFFF) / (1024 * 1024)}"
+            string sizeInfo = _pkg.Header.ContentType != CONTENT_TYPE.AL
+                ? $",img0_l0_size={(_pkg.Header.PackageSize + 0xFFFFF) / (1024 * 1024)}"
                     + ",img0_l1_size=0"
                     + ",img0_sc_ksize=512"
                     + ",img0_pc_ksize=832"
@@ -590,7 +687,7 @@ public class PKGBuilder
             _pkg.EntryNames
         ];
 
-        if (_pkg.Header.content_type == CONTENT_TYPE.GD)
+        if (_pkg.Header.ContentType == CONTENT_TYPE.GD)
         {
             _pkg.ChunkDat = PlayGo.ChunkDat.FromProject(_project.ContentID);
             _pkg.ChunkSha = new GenericEntry(ENTRY_ID.PlayGoChunkSHA, ENTRY_ID.PlayGoChunkSHA.GetDescription());
@@ -651,7 +748,7 @@ public class PKGBuilder
         }
 
         // 2nd pass: set sizes, offsets in meta table
-        ulong dataOffset = _pkg.Header.body_offset;
+        ulong dataOffset = _pkg.Header.BodyOffset;
 
         Dictionary<ENTRY_ID, uint> flagMap = new()
         {
@@ -695,7 +792,7 @@ public class PKGBuilder
             {
                 // Estimate size of PKG without the ChunkSHA
                 long pkgSize = Align(
-                    (long)_pkg.Header.body_offset + _pkg.Entries.Sum(x => Align(x.Length, 16)),
+                    (long)_pkg.Header.BodyOffset + _pkg.Entries.Sum(x => Align(x.Length, 16)),
                     0x80000
                 ) + pfsSize;
 
@@ -710,17 +807,17 @@ public class PKGBuilder
             entry.Metadata = e;
         }
 
-        ulong bodySize = dataOffset - _pkg.Header.body_offset;
+        ulong bodySize = dataOffset - _pkg.Header.BodyOffset;
 
         _pkg.Metas.Metas.Sort((e1, e2) => e1.ID.CompareTo(e2.ID));
 
-        _pkg.Header.entry_count = (uint)_pkg.Entries.Count;
+        _pkg.Header.EntryCount = (uint)_pkg.Entries.Count;
 
-        _pkg.Header.entry_count_2 = (ushort)_pkg.Entries.Count;
+        _pkg.Header.EntryCount2 = (ushort)_pkg.Entries.Count;
 
-        _pkg.Header.body_size = Align(_pkg.Header.body_offset + bodySize, 0x80000) - _pkg.Header.body_offset;
+        _pkg.Header.BodySize = Align(_pkg.Header.BodyOffset + bodySize, 0x80000) - _pkg.Header.BodyOffset;
 
-        _pkg.Header.main_ent_data_size = (uint)new Entry[]
+        _pkg.Header.MainEntDataSize = (uint)new Entry[]
         {
             _pkg.EntryKeys,
             _pkg.ImageKey,
@@ -729,15 +826,15 @@ public class PKGBuilder
             _pkg.Digests
         }.Sum(entry => entry.Length);
 
-        if (_pkg.Header.content_type != CONTENT_TYPE.AL)
+        if (_pkg.Header.ContentType != CONTENT_TYPE.AL)
         {
-            _pkg.Header.PFS_image_offset = _pkg.Header.body_offset + _pkg.Header.body_size;
+            _pkg.Header.PFS_image_offset = _pkg.Header.BodyOffset + _pkg.Header.BodySize;
 
-            _pkg.Header.package_size = _pkg.Header.mount_image_size =
-                _pkg.Header.body_size + _pkg.Header.body_offset + _pkg.Header.PFS_image_size;
+            _pkg.Header.PackageSize = _pkg.Header.MountImageSize =
+                _pkg.Header.BodySize + _pkg.Header.BodyOffset + _pkg.Header.PFS_image_size;
         }
 
-        if (_pkg.Header.content_type == CONTENT_TYPE.GD)
+        if (_pkg.Header.ContentType == CONTENT_TYPE.GD)
         {
             // Important sizes for PlayGo ChunkDat
             GenericEntry chunkSha = _pkg.ChunkSha
@@ -746,7 +843,7 @@ public class PKGBuilder
             PlayGo.ChunkDat chunkDat = _pkg.ChunkDat
                 ?? throw new InvalidOperationException("The PlayGo chunk data entry was not initialized.");
 
-            chunkSha.FileData = new byte[4 * (_pkg.Header.package_size / Constants.HEX_10000)];
+            chunkSha.FileData = new byte[4 * (_pkg.Header.PackageSize / Constants.HEX_10000)];
 
             if (chunkSha.FileData.Length > chunkSha.Metadata.DataSize)
             {
@@ -758,12 +855,12 @@ public class PKGBuilder
             PFSBuilder innerPfs = _innerPfs
                 ?? throw new InvalidOperationException("The inner PFS image was not initialized.");
 
-            chunkDat.MChunkAttrs[0].Size = _pkg.Header.package_size;
+            chunkDat.MChunkAttrs[0].Size = _pkg.Header.PackageSize;
 
             chunkDat.InnerMChunkAttrs[0].Size = (ulong)innerPfs.CalculatePFSSize();
 
             // GD pkgs set promote_size to the size of the PKG before the PFS image?
-            _pkg.Header.promote_size = (uint)(_pkg.Header.body_size + _pkg.Header.body_offset);
+            _pkg.Header.PromoteSize = (uint)(_pkg.Header.BodySize + _pkg.Header.BodyOffset);
         }
     }
 
@@ -780,8 +877,8 @@ public class PKGBuilder
         PKG pkg = _pkg ?? throw new InvalidOperationException("The package was not initialized.");
 
         return new(
-            pkg.Header.content_id,
-            pkg.Header.content_type,
+            pkg.Header.ContentID,
+            pkg.Header.ContentType,
             _project.EntitlementKey?.FromHexCompact()
         );
     }
@@ -795,8 +892,8 @@ public class PKGBuilder
         PKG pkg = _pkg ?? throw new InvalidOperationException("The package was not initialized.");
 
         LicenseInfoModel info = new(
-            pkg.Header.content_id,
-            pkg.Header.content_type,
+            pkg.Header.ContentID,
+            pkg.Header.ContentType,
             _project.EntitlementKey?.FromHexCompact()
         );
 
@@ -809,7 +906,7 @@ public class PKGBuilder
     }
 
     /// <summary>
-    /// Vol Type To Content Type
+    /// Vol Type to Content Type
     /// </summary>
     /// <param name="t">T</param>
     /// <returns>Content Type Result</returns>
@@ -833,7 +930,7 @@ public class PKGBuilder
     }
 
     /// <summary>
-    /// Vol Type To Content Flags
+    /// Vol Type to Content Flags
     /// </summary>
     /// <param name="t">T</param>
     /// <returns>Content Flags Result</returns>

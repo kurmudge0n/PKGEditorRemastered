@@ -3,7 +3,7 @@ using PKGEditorRemastered.SFO.Models;
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// Represents an SFO entry in the editor's list.
+/// Represents an SFO Entry in the Editor's List
 /// </summary>
 /// <remarks>
 /// Creates a row for an SFO value.
@@ -21,13 +21,13 @@ public sealed class SFOEditorRowModel(
     #region Properties
 
     /// <summary>
-    /// Gets the represented value.
+    /// Gets the Represented Value
     /// </summary>
     /// <value>The SFO value.</value>
     public ValueModel Value { get; } = value;
 
     /// <summary>
-    /// Gets the entry key.
+    /// Gets the Entry Key
     /// </summary>
     /// <value>The entry key.</value>
     public string Name
@@ -39,7 +39,7 @@ public sealed class SFOEditorRowModel(
     }
 
     /// <summary>
-    /// Gets the entry's display details.
+    /// Gets the Entry's Display Details
     /// </summary>
     /// <value>The type, lengths, and value.</value>
     public string Details

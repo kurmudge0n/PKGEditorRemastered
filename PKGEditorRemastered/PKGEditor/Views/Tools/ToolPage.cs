@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKGEditor.Views.Tools;
 
 /// <summary>
-/// Hosts A Tool With Close-Only Navigation
+/// Hosts a Tool with Close-Only Navigation
 /// </summary>
 public sealed partial class ToolPage : ContentPage
 {
@@ -9,7 +9,7 @@ public sealed partial class ToolPage : ContentPage
     #region Constructors
 
     /// <summary>
-    /// Creates A Tool Page Without Navigation Bar Or Back Button
+    /// Creates a Tool Page Without Navigation Bar or Back Button
     /// </summary>
     /// <param name="content">Tool Content</param>
     public ToolPage(View content)
@@ -27,7 +27,7 @@ public sealed partial class ToolPage : ContentPage
     #region Protected Methods
 
     /// <summary>
-    /// Prevents Back Navigation From Bypassing The Tool's Close Guard
+    /// Prevents Back Navigation From Bypassing the Tool's Close Guard
     /// </summary>
     /// <returns>Whether The Back Request Was Handled</returns>
     protected override bool OnBackButtonPressed()

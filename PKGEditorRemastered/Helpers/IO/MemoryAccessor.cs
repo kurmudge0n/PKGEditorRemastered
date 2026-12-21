@@ -25,12 +25,12 @@ internal partial class MemoryAccessor : IMemoryAccessor
     /// <summary>
     /// Memory Accessor
     /// </summary>
-    /// <param name="mr">Mr</param>
+    /// <param name="reader">Mr</param>
     /// <param name="offset">Offset</param>
-    public MemoryAccessor(IMemoryReader mr, long offset = 0)
+    public MemoryAccessor(IMemoryReader reader, long offset = 0)
     {
-        // Efficient nesting of MemoryAccessors: eliminating long call chains to the base IMemoryReader
-        if (mr is MemoryAccessor ma)
+        // If the reader is a MemoryAccessor, we need to combine the offsets
+        if (reader is MemoryAccessor ma)
         {
             _offset = offset + ma._offset;
             _reader = ma._reader;
@@ -38,7 +38,7 @@ internal partial class MemoryAccessor : IMemoryAccessor
         else
         {
             _offset = offset;
-            _reader = mr;
+            _reader = reader;
         }
     }
 
@@ -47,31 +47,31 @@ internal partial class MemoryAccessor : IMemoryAccessor
     #region Public Methods
 
     /// <inheritdoc/>
-    public void Read<T>(long pos, out T value) where T : struct
+    public void Read<T>(long position, out T value) where T : struct
     {
-        _reader.Read(pos + _offset, out value);
+        _reader.Read(position + _offset, out value);
     }
 
     /// <inheritdoc/>
     public void Read(
-        long pos,
-        byte[] buf,
+        long position,
+        byte[] buffer,
         int offset,
         int count
     )
     {
-        _reader.Read(pos + _offset, buf, offset, count);
+        _reader.Read(position + _offset, buffer, offset, count);
     }
 
     /// <inheritdoc/>
     public void ReadArray<T>(
-        long pos,
+        long position,
         T[] value,
         int offset,
         int count
     ) where T : struct
     {
-        _reader.ReadArray(pos + _offset, value, offset, count);
+        _reader.ReadArray(position + _offset, value, offset, count);
     }
 
     #endregion Public Methods
@@ -81,7 +81,9 @@ internal partial class MemoryAccessor : IMemoryAccessor
     /// <summary>
     /// Dispose
     /// </summary>
-    public void Dispose() { }
+    public void Dispose()
+    {
+    }
 
     #endregion Disposable Support
 

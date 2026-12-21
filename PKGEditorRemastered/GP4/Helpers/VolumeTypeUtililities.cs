@@ -3,7 +3,7 @@ using PKGEditorRemastered.GP4.Enums;
 namespace PKGEditorRemastered.GP4.Helpers;
 
 /// <summary>
-/// Provides utility methods for working with volume types in the GP4 context.
+/// Provides Utility Methods for Working with Volume Types in the GP4 Context
 /// </summary>
 public static class VolumeTypeUtililities
 {
@@ -11,7 +11,7 @@ public static class VolumeTypeUtililities
     #region Public Methods
 
     /// <summary>
-    /// Converts a string representation of a volume type to its corresponding <see cref="VOLUME_TYPE"/> enum value.
+    /// Converts a String Representation of a Volume Type to Its Corresponding <see cref="VOLUME_TYPE"/> Enum Value
     /// </summary>
     /// <param name="s">A String</param>
     /// <returns>The corresponding <see cref="VOLUME_TYPE"/> enum value.</returns>
@@ -40,7 +40,7 @@ public static class VolumeTypeUtililities
     }
 
     /// <summary>
-    /// Converts a <see cref="VOLUME_TYPE"/> enum value to its corresponding string representation.
+    /// Converts a <see cref="VOLUME_TYPE"/> Enum Value to Its Corresponding String Representation
     /// </summary>
     /// <param name="type">Volume Type</param>
     /// <returns>The corresponding string representation of the <see cref="VOLUME_TYPE"/> enum value.</returns>

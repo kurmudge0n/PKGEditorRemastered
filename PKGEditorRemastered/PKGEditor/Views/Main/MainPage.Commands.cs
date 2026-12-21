@@ -1,3 +1,4 @@
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Views.Documents;
 using PKGEditorRemastered.PKGEditor.Views.Tools;
 using System.Reflection;
@@ -5,7 +6,7 @@ using System.Reflection;
 namespace PKGEditorRemastered.PKGEditor.Views.Main;
 
 /// <summary>
-/// Original File And Help Menu Commands
+/// Original File and Help Menu Commands
 /// </summary>
 public partial class MainPage
 {
@@ -13,7 +14,7 @@ public partial class MainPage
     #region Public Methods
 
     /// <summary>
-    /// Chooses A Destination For An Editable Document
+    /// Chooses a Destination for an Editable Document
     /// </summary>
     /// <param name="project">Whether The Document Is GP4</param>
     /// <param name="name">Suggested Filename</param>
@@ -32,21 +33,22 @@ public partial class MainPage
 
         string extension = project ? ".gp4" : ".sfo";
 
-        Windows.Storage.Pickers.FileSavePicker picker = new()
-        {
-            SuggestedFileName = Path.GetFileNameWithoutExtension(name),
-            DefaultFileExtension = extension
-        };
+        string? selected = await NativePathPicker.PickSaveFileAsync(
+            WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow),
+            LastUsedPathPreference.GetFolder(LastUsedPathKeys.DOCUMENT_SAVE),
+            Path.GetFileNameWithoutExtension(name),
+            project ? "GP4 Projects" : "System File Objects",
+            "*" + extension
+        );
 
-        picker.FileTypeChoices.Add(project ? "GP4 Projects" : "System File Objects", [extension]);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow));
+        LastUsedPathPreference.Remember(LastUsedPathKeys.DOCUMENT_SAVE, selected);
 
-        Windows.Storage.StorageFile? selected = await picker.PickSaveFileAsync();
-
-        return selected?.Path;
+        return selected;
     }
 
-    /// <summary>Prevents Saving Over Another Open Document</summary>
+    /// <summary>
+    /// Prevents Saving Over Another Open Document
+    /// </summary>
     /// <param name="document">Document Being Saved</param>
     /// <param name="path">Chosen Destination</param>
     public void EnsureDocumentDestinationAvailable(DocumentView document, string path)
@@ -67,7 +69,7 @@ public partial class MainPage
     #region Private Methods
 
     /// <summary>
-    /// Creates An Editable GP4 Project
+    /// Creates an Editable GP4 Project
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -77,7 +79,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Creates An Editable SFO Document
+    /// Creates an Editable SFO Document
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -87,7 +89,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Creates A New Document After Choosing Its Save Location
+    /// Creates a New Document After Choosing Its Save Location
     /// </summary>
     /// <param name="project">Whether To Create GP4 Instead Of SFO</param>
     private async Task CreateDocumentAsync(bool project)
@@ -127,7 +129,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Adds A Document Tab And Selects It
+    /// Adds a Document Tab and Selects It
     /// </summary>
     /// <param name="path">Document Path</param>
     /// <returns>New Document</returns>
@@ -156,7 +158,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Saves The Current Document Under Another Filename
+    /// Saves the Current Document Under Another Filename
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -169,7 +171,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Closes The Window Through Its Existing Unsaved-Changes Guard
+    /// Closes the Window Through Its Existing Unsaved-Changes Guard
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -182,7 +184,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Opens the repository configured in the project file in the default browser.
+    /// Opens the Repository Configured in the Project File in the Default Browser
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -214,7 +216,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Displays Application Version And Original Attribution
+    /// Displays Application Version and Original Attribution
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -303,7 +305,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Creates A Linked Repository Attribution
+    /// Creates a Linked Repository Attribution
     /// </summary>
     /// <param name="text">Link Text</param>
     /// <param name="url">Repository URL</param>
@@ -323,7 +325,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Opens The Original Cryptographic Diagnostics Tool
+    /// Opens the Original Cryptographic Diagnostics Tool
     /// </summary>
     /// <param name="sender">Menu Command</param>
     /// <param name="e">Click Event</param>
@@ -357,7 +359,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Prevents Window Closing And Other Commands While The Crypto Tool Is Processing
+    /// Prevents Window Closing and Other Commands While the Crypto Tool Is Processing
     /// </summary>
     /// <param name="sender">Crypto Tool</param>
     /// <param name="e">Busy Change</param>

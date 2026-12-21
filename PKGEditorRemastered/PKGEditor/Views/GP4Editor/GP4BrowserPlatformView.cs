@@ -31,7 +31,9 @@ using Visibility = Microsoft.UI.Xaml.Visibility;
 
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
-/// <summary>Native implementation; use <see cref="GP4BrowserView"/> as the public interface.</summary>
+/// <summary>
+/// Native Implementation; Use <see cref="GP4BrowserView"/> as the Public Interface
+/// </summary>
 public sealed class GP4BrowserPlatformView : Grid
 {
 
@@ -74,7 +76,9 @@ public sealed class GP4BrowserPlatformView : Grid
 
     #region Constructors
 
-    /// <summary>Creates the native browser layout.</summary>
+    /// <summary>
+    /// Creates the Native Browser Layout
+    /// </summary>
     public GP4BrowserPlatformView()
     {
         _tree.ItemTemplate = (Microsoft.UI.Xaml.DataTemplate)XamlReader.Load(
@@ -125,7 +129,9 @@ public sealed class GP4BrowserPlatformView : Grid
 
     #region Internal Methods
 
-    /// <summary>Connects the browser and subscribes native events.</summary>
+    /// <summary>
+    /// Connects the Browser and Subscribes Native Events
+    /// </summary>
     /// <param name="owner">Browser View</param>
     internal void Connect(GP4BrowserView owner)
     {
@@ -146,7 +152,9 @@ public sealed class GP4BrowserPlatformView : Grid
         RefreshItems();
     }
 
-    /// <summary>Applies the directory tree width stored by the browser.</summary>
+    /// <summary>
+    /// Applies the Directory Tree Width Stored by the Browser
+    /// </summary>
     internal void UpdateTreeWidth()
     {
         if (_owner is not null)
@@ -155,7 +163,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Disconnects native event handlers.</summary>
+    /// <summary>
+    /// Disconnects Native Event Handlers
+    /// </summary>
     internal void Disconnect()
     {
         if (_owner is null)
@@ -180,7 +190,9 @@ public sealed class GP4BrowserPlatformView : Grid
         _directories.Clear();
     }
 
-    /// <summary>Creates matching name and source columns.</summary>
+    /// <summary>
+    /// Creates Matching Name and Source Columns
+    /// </summary>
     /// <returns>Column Grid</returns>
     internal static Grid CreateColumns()
     {
@@ -194,7 +206,9 @@ public sealed class GP4BrowserPlatformView : Grid
         return grid;
     }
 
-    /// <summary>Rebuilds the tree and retains expanded nodes.</summary>
+    /// <summary>
+    /// Rebuilds the Tree and Retains Expanded Nodes
+    /// </summary>
     internal void RefreshTree()
     {
         if (_owner is null)
@@ -228,7 +242,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Synchronizes the native tree selection.</summary>
+    /// <summary>
+    /// Synchronizes the Native Tree Selection
+    /// </summary>
     internal void SelectTreeDirectory()
     {
         _syncingTree = true;
@@ -243,7 +259,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Rebuilds the rows and restores selection.</summary>
+    /// <summary>
+    /// Rebuilds the Rows and Restores Selection
+    /// </summary>
     internal void RefreshItems()
     {
         if (_owner is null)
@@ -288,7 +306,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Synchronizes the native list selection.</summary>
+    /// <summary>
+    /// Synchronizes the Native List Selection
+    /// </summary>
     internal void RefreshSelection()
     {
         _syncingList = true;
@@ -303,7 +323,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Starts inline editing for the one selected row.</summary>
+    /// <summary>
+    /// Starts Inline Editing for the One Selected Row
+    /// </summary>
     /// <returns>Whether Editing Started</returns>
     internal bool BeginRename()
     {
@@ -339,7 +361,9 @@ public sealed class GP4BrowserPlatformView : Grid
 
     #region Private Methods
 
-    /// <summary>Configures an accessible column sorting button.</summary>
+    /// <summary>
+    /// Configures an Accessible Column Sorting Button
+    /// </summary>
     /// <param name="button">Column Button</param>
     /// <param name="name">Column Name</param>
     private void ConfigureSortHeader(Microsoft.UI.Xaml.Controls.Button button, string name)
@@ -353,19 +377,25 @@ public sealed class GP4BrowserPlatformView : Grid
         button.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
     }
 
-    /// <summary>Cycles sorting by target name.</summary>
+    /// <summary>
+    /// Cycles Sorting by Target Name
+    /// </summary>
     private void OnNameSortClicked(object sender, RoutedEventArgs e)
     {
         SortBy("Name");
     }
 
-    /// <summary>Cycles sorting by source path.</summary>
+    /// <summary>
+    /// Cycles Sorting by Source Path
+    /// </summary>
     private void OnSourceSortClicked(object sender, RoutedEventArgs e)
     {
         SortBy("Source");
     }
 
-    /// <summary>Cycles ascending, descending, and original order for a column.</summary>
+    /// <summary>
+    /// Cycles Ascending, Descending, and Original Order for a Column
+    /// </summary>
     /// <param name="column">Column Name</param>
     private void SortBy(string column)
     {
@@ -391,7 +421,9 @@ public sealed class GP4BrowserPlatformView : Grid
         RefreshItems();
     }
 
-    /// <summary>Applies the effective theme and Windows high-contrast palette.</summary>
+    /// <summary>
+    /// Applies the Effective Theme and Windows High-Contrast Palette
+    /// </summary>
     private void ApplyTheme()
     {
         bool dark = ActualTheme == ElementTheme.Dark;
@@ -410,13 +442,17 @@ public sealed class GP4BrowserPlatformView : Grid
             : Microsoft.UI.Colors.White;
     }
 
-    /// <summary>Refreshes colors when the effective theme changes.</summary>
+    /// <summary>
+    /// Refreshes Colors When the Effective Theme Changes
+    /// </summary>
     private void OnThemeChanged(FrameworkElement sender, object args)
     {
         ApplyTheme();
     }
 
-    /// <summary>Shows browser errors only while a message is present.</summary>
+    /// <summary>
+    /// Shows Browser Errors Only While a Message Is Present
+    /// </summary>
     /// <param name="sender">Status Element</param>
     /// <param name="property">Changed Property</param>
     private void OnStatusTextChanged(DependencyObject sender, DependencyProperty property)
@@ -424,7 +460,9 @@ public sealed class GP4BrowserPlatformView : Grid
         _status.Visibility = string.IsNullOrEmpty(_status.Text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    /// <summary>Detaches and removes native rows.</summary>
+    /// <summary>
+    /// Detaches and Removes Native Rows
+    /// </summary>
     private void ClearRows()
     {
         foreach (GP4BrowserRow row in _rows.Values)
@@ -437,7 +475,9 @@ public sealed class GP4BrowserPlatformView : Grid
         _rows.Clear();
     }
 
-    /// <summary>Creates a native directory subtree.</summary>
+    /// <summary>
+    /// Creates a Native Directory Subtree
+    /// </summary>
     /// <param name="directory">Directory Model</param>
     /// <param name="expanded">Previously Expanded Directories</param>
     /// <returns>Native Node</returns>
@@ -460,7 +500,9 @@ public sealed class GP4BrowserPlatformView : Grid
         return node;
     }
 
-    /// <summary>Selects and reveals the current tree node.</summary>
+    /// <summary>
+    /// Selects and Reveals the Current Tree Node
+    /// </summary>
     private void SelectTreeDirectoryCore()
     {
         if (_owner is null || _root is null)
@@ -484,7 +526,9 @@ public sealed class GP4BrowserPlatformView : Grid
         _tree.SelectedNode = node;
     }
 
-    /// <summary>Selects native rows for the current model selection.</summary>
+    /// <summary>
+    /// Selects Native Rows for the Current Model Selection
+    /// </summary>
     private void RefreshSelectionCore()
     {
         if (_owner is null)
@@ -503,7 +547,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Proposes navigation from the tree.</summary>
+    /// <summary>
+    /// Proposes Navigation From the Tree
+    /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="args">Selection Change</param>
     private void OnTreeSelectionChanged(TreeView sender, TreeViewSelectionChangedEventArgs args)
@@ -523,7 +569,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Proposes native list selection changes.</summary>
+    /// <summary>
+    /// Proposes Native List Selection Changes
+    /// </summary>
     /// <param name="sender">Native List</param>
     /// <param name="args">Selection Change</param>
     private void OnListSelectionChanged(object sender, SelectionChangedEventArgs args)
@@ -549,7 +597,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Handles list keyboard commands.</summary>
+    /// <summary>
+    /// Handles List Keyboard Commands
+    /// </summary>
     /// <param name="sender">Native List</param>
     /// <param name="args">Keyboard Event</param>
     private void OnListKeyDown(object sender, KeyRoutedEventArgs args)
@@ -580,7 +630,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Copies the selected tree node with Control+C.</summary>
+    /// <summary>
+    /// Copies the Selected Tree Node with Control+C
+    /// </summary>
     private void OnTreeKeyDown(object sender, KeyRoutedEventArgs args)
     {
         if (
@@ -595,7 +647,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Copies a directory name and reports clipboard errors.</summary>
+    /// <summary>
+    /// Copies a Directory Name and Reports Clipboard Errors
+    /// </summary>
     private void CopyTreeText(string text)
     {
         try
@@ -611,7 +665,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Shows directory commands after navigating to the requested tree node.</summary>
+    /// <summary>
+    /// Shows Directory Commands After Navigating to the Requested Tree Node
+    /// </summary>
     /// <param name="sender">Native Tree</param>
     /// <param name="args">Context Request</param>
     private void OnTreeContextRequested(UIElement sender, ContextRequestedEventArgs args)
@@ -668,7 +724,9 @@ public sealed class GP4BrowserPlatformView : Grid
         ShowMenu(menu, _tree, args);
     }
 
-    /// <summary>Shows file commands for a row or directory commands for empty list space.</summary>
+    /// <summary>
+    /// Shows File Commands for a Row or Directory Commands for Empty List Space
+    /// </summary>
     /// <param name="sender">Native List</param>
     /// <param name="args">Context Request</param>
     private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
@@ -717,7 +775,9 @@ public sealed class GP4BrowserPlatformView : Grid
         ShowMenu(menu, _list, args);
     }
 
-    /// <summary>Adds commands that operate on the current tree directory.</summary>
+    /// <summary>
+    /// Adds Commands That Operate on the Current Tree Directory
+    /// </summary>
     /// <param name="menu">Context Menu</param>
     private void AddDirectoryMenuItems(MenuFlyout menu)
     {
@@ -726,7 +786,9 @@ public sealed class GP4BrowserPlatformView : Grid
         AddMenuItem(menu, "Import Directory", () => RequestAction(GP4_BROWSER_ACTION.ImportDirectory));
     }
 
-    /// <summary>Shows a menu at the pointer or focused element.</summary>
+    /// <summary>
+    /// Shows a Menu at the Pointer or Focused Element
+    /// </summary>
     /// <param name="menu">Context Menu</param>
     /// <param name="element">Target Element</param>
     /// <param name="args">Context Request</param>
@@ -748,7 +810,9 @@ public sealed class GP4BrowserPlatformView : Grid
         args.Handled = true;
     }
 
-    /// <summary>Adds an action to a context menu.</summary>
+    /// <summary>
+    /// Adds an Action to a Context Menu
+    /// </summary>
     /// <param name="menu">Context Menu</param>
     /// <param name="text">Menu Text</param>
     /// <param name="action">Action Callback</param>
@@ -765,7 +829,9 @@ public sealed class GP4BrowserPlatformView : Grid
         menu.Items.Add(item);
     }
 
-    /// <summary>Requests an action from the caller.</summary>
+    /// <summary>
+    /// Requests an Action From the Caller
+    /// </summary>
     /// <param name="action">Requested Action</param>
     private void RequestAction(GP4_BROWSER_ACTION action)
     {
@@ -775,7 +841,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Copies selected names and source paths.</summary>
+    /// <summary>
+    /// Copies Selected Names and Source Paths
+    /// </summary>
     private void CopySelection()
     {
         if (_owner is null || _owner.SelectedItems.Count == 0)
@@ -800,7 +868,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Starts a user-initiated rename and reports an immediate failure.</summary>
+    /// <summary>
+    /// Starts a User-Initiated Rename and Reports an Immediate Failure
+    /// </summary>
     private void BeginRenameFromUser()
     {
         if (!BeginRename())
@@ -809,7 +879,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Focuses the pending editor after the row is realized.</summary>
+    /// <summary>
+    /// Focuses the Pending Editor After the Row Is Realized
+    /// </summary>
     private void FocusRenameEditor()
     {
         if (_editing is not GP4BrowserRow row)
@@ -832,7 +904,9 @@ public sealed class GP4BrowserPlatformView : Grid
         row.Editor.SelectAll();
     }
 
-    /// <summary>Handles rename commit and cancellation keys.</summary>
+    /// <summary>
+    /// Handles Rename Commit and Cancellation Keys
+    /// </summary>
     /// <param name="sender">Rename Editor</param>
     /// <param name="args">Keyboard Event</param>
     private void OnEditorKeyDown(object sender, KeyRoutedEventArgs args)
@@ -849,7 +923,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Commits a rename when the editor loses focus.</summary>
+    /// <summary>
+    /// Commits a Rename When the Editor Loses Focus
+    /// </summary>
     /// <param name="sender">Rename Editor</param>
     /// <param name="args">Focus Event</param>
     private void OnEditorLostFocus(object sender, RoutedEventArgs args)
@@ -857,7 +933,9 @@ public sealed class GP4BrowserPlatformView : Grid
         FinishRename(true);
     }
 
-    /// <summary>Applies or cancels an inline rename.</summary>
+    /// <summary>
+    /// Applies or Cancels an Inline Rename
+    /// </summary>
     /// <param name="commit">Whether To Commit</param>
     private void FinishRename(bool commit)
     {
@@ -900,7 +978,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Accepts filesystem storage-item drags.</summary>
+    /// <summary>
+    /// Accepts Filesystem Storage-Item Drags
+    /// </summary>
     /// <param name="sender">Native List</param>
     /// <param name="args">Drag Event</param>
     private void OnDragOver(object sender, DragEventArgs args)
@@ -912,7 +992,9 @@ public sealed class GP4BrowserPlatformView : Grid
         }
     }
 
-    /// <summary>Reports dropped filesystem paths asynchronously.</summary>
+    /// <summary>
+    /// Reports Dropped Filesystem Paths Asynchronously
+    /// </summary>
     /// <param name="sender">Native List</param>
     /// <param name="args">Drop Event</param>
     private async void OnDrop(object sender, DragEventArgs args)

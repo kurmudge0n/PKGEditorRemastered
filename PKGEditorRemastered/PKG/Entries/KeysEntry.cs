@@ -8,7 +8,7 @@ using System.Text;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The ENTRY_KEYS entry.
+/// The ENTRY_KEYS Entry
 /// </summary>
 public class KeysEntry : Entry
 {
@@ -22,7 +22,7 @@ public class KeysEntry : Entry
     /// <param name="keys">Keys</param>
     public KeysEntry(byte[] digest, PKGEntryKeyModel[] keys)
     {
-        seedDigest = digest;
+        SeedDigest = digest;
         Keys = keys;
     }
 
@@ -34,20 +34,20 @@ public class KeysEntry : Entry
     public KeysEntry(string contentID, string passcode)
     {
         Keys = new PKGEntryKeyModel[7];
-        seedDigest = SHA256.HashData(Encoding.ASCII.GetBytes(contentID.PadRight(48, '\0')));
+        SeedDigest = SHA256.HashData(Encoding.ASCII.GetBytes(contentID.PadRight(48, '\0')));
 
         for (uint i = 0; i < 7; i++)
         {
-            byte[] passcodeKey = Crypto.ComputeKeys(contentID, passcode, i);
+            byte[] passcodeKey = Utilities.ComputeKeys(contentID, passcode, i);
 
             Keys[i] = new PKGEntryKeyModel
             {
-                digest = SHA256.HashData(passcodeKey).Xor(passcodeKey),
-                key = Crypto.RSA2048EncryptKey(PKGEditorRemastered.Helpers.Cryptography.Keys.PKGPublicKeys[i], passcodeKey)
+                Digest = SHA256.HashData(passcodeKey).XOR(passcodeKey),
+                Key = Utilities.GenerateRSA2048EncryptKey(PKGEditorRemastered.Helpers.Cryptography.Keys.PKGPublicKeys[i], passcodeKey)
             };
         }
 
-        Keys[0].key = Crypto.RSA2048EncryptKey(
+        Keys[0].Key = Utilities.GenerateRSA2048EncryptKey(
             PKGEditorRemastered.Helpers.Cryptography.Keys.PKGPublicKeys[0],
             Encoding.ASCII.GetBytes(passcode)
         );
@@ -60,7 +60,7 @@ public class KeysEntry : Entry
     /// <summary>
     /// Seed Digest
     /// </summary>
-    public byte[] seedDigest;
+    public byte[] SeedDigest;
 
     /// <summary>
     /// Keys
@@ -72,7 +72,7 @@ public class KeysEntry : Entry
     #region Properties
 
     /// <summary>
-    /// Gets the entry identifier.
+    /// Gets the Entry Identifier
     /// </summary>
     /// <value>The entry keys identifier.</value>
     public override ENTRY_ID ID => ENTRY_ID.EntryKeys;
@@ -84,7 +84,7 @@ public class KeysEntry : Entry
     public override string? Name => null;
 
     /// <summary>
-    /// Gets the serialized entry length.
+    /// Gets the Serialized Entry Length
     /// </summary>
     /// <value>The length in bytes.</value>
     public override uint Length => 2048;
@@ -99,16 +99,16 @@ public class KeysEntry : Entry
     /// <param name="s">S</param>
     public override void Write(Stream s)
     {
-        s.Write(seedDigest, 0, 32);
+        s.Write(SeedDigest, 0, 32);
 
         foreach (PKGEntryKeyModel key in Keys)
         {
-            s.Write(key.digest, 0, 32);
+            s.Write(key.Digest, 0, 32);
         }
 
         foreach (PKGEntryKeyModel key in Keys)
         {
-            s.Write(key.key, 0, 256);
+            s.Write(key.Key, 0, 256);
         }
     }
 
@@ -135,8 +135,8 @@ public class KeysEntry : Entry
         {
             keys[x] = new PKGEntryKeyModel
             {
-                digest = digests[x],
-                key = pkg.ReadBytes(256)
+                Digest = digests[x],
+                Key = pkg.ReadBytes(256)
             };
         }
 

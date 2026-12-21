@@ -5,30 +5,40 @@ using PKGEditorRemastered.SFO.Models;
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
 /// <summary>
-/// Deferred Display Of Read-Only Package SFO Metadata
+/// Deferred Display of Read-Only Package SFO Metadata
 /// </summary>
 public partial class DocumentView
 {
 
     #region Fields
 
-    /// <summary>Package SFO Rows Awaiting Display</summary>
+    /// <summary>
+    /// Package SFO Rows Awaiting Display
+    /// </summary>
     private List<object>? _preparedPackageSFO;
 
-    /// <summary>Whether Package SFO Preparation Or Display Is Active</summary>
+    /// <summary>
+    /// Whether Package SFO Preparation or Display Is Active
+    /// </summary>
     private bool _packageSFOPreparing;
 
-    /// <summary>Whether Package SFO Rows Have Been Published</summary>
+    /// <summary>
+    /// Whether Package SFO Rows Have Been Published
+    /// </summary>
     private bool _packageSFODisplayed;
 
-    /// <summary>Identifies The Current Document Summary</summary>
+    /// <summary>
+    /// Identifies the Current Document Summary
+    /// </summary>
     private int _packageSFOGeneration;
 
     #endregion Fields
 
     #region Private Methods
 
-    /// <summary>Clears Package SFO Rows And Invalidates Previous Preparation</summary>
+    /// <summary>
+    /// Clears Package SFO Rows and Invalidates Previous Preparation
+    /// </summary>
     private void ResetPackageSFO()
     {
         _packageSFOGeneration++;
@@ -46,7 +56,9 @@ public partial class DocumentView
         SFOActivityIndicator.IsRunning = false;
     }
 
-    /// <summary>Prepares Package SFO Rows After The Empty Panel Has Started Rendering</summary>
+    /// <summary>
+    /// Prepares Package SFO Rows After the Empty Panel Has Started Rendering
+    /// </summary>
     private async void EnsurePackageSFODisplayed()
     {
         if (_packageSFOPreparing || _packageSFODisplayed || _loadedPkg is null)
@@ -170,7 +182,9 @@ public partial class DocumentView
         }
     }
 
-    /// <summary>Creates Read-Only Field Rows Without Accessing UI Controls</summary>
+    /// <summary>
+    /// Creates Read-Only Field Rows Without Accessing UI Controls
+    /// </summary>
     /// <param name="sfo">Package SFO Or Null</param>
     /// <param name="progress">Completed Field Reporter</param>
     /// <returns>Prepared Field Rows</returns>

@@ -7,7 +7,7 @@ using PKGEditorRemastered.PFS.Builders;
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// A data structure representing everything configurable in a PFS image which gets fed to a PFSBuilder.
+/// A Data Structure Representing Everything Configurable in a PFS Image Which Gets Fed to a PFSBuilder
 /// </summary>
 public class PFSPropertiesModel
 {
@@ -43,12 +43,12 @@ public class PFSPropertiesModel
     public bool Encrypt { get; set; }
 
     /// <summary>
-    /// Indicates Item is Signed
+    /// Indicates Item Is Signed
     /// </summary>
     public bool Sign { get; set; }
 
     /// <summary>
-    /// PFS Encryption Key
+    /// PlayStation File System Encryption Key
     /// </summary>
     public byte[]? EKPFS { get; set; }
 
@@ -62,9 +62,10 @@ public class PFSPropertiesModel
     #region Public Static Methods
 
     /// <summary>
-    /// Generates a <see cref="PFSPropertiesModel"/> object for the inner PFS image of a PKG with the given properties.
+    /// Generates a <see cref="PFSPropertiesModel"/> Object for the Inner PlayStation File System Image of a
+    /// PKG with the Given Properties
     /// </summary>
-    /// <param name="props">PKG Properties/param>
+    /// <param name="props">PKG Properties</param>
     /// <returns>Inner PFS Properties</returns>
     public static PFSPropertiesModel MakeInnerPFSProps(PKG.Models.PKGPropertiesModel props)
     {
@@ -78,7 +79,7 @@ public class PFSPropertiesModel
                 props.RootDirectory,
                 Constants.DIRECTORY_SCE_SYS,
                 Constants.FILE_KEYSTONE,
-                Crypto.CreateKeystone(props.Passcode)
+                Utilities.CreateKeystone(props.Passcode)
             );
         }
 
@@ -99,13 +100,14 @@ public class PFSPropertiesModel
     }
 
     /// <summary>
-    /// Generates a <see cref="PFSPropertiesModel"/> object for the outer PFS image of a PKG with the given properties.
+    /// Generates a <see cref="PFSPropertiesModel"/> Object for the Outer PlayStation File System Image of a PKG
+    /// with the Given Properties
     /// </summary>
     /// <param name="props">PKG Properties</param>
-    /// <param name="innerPFSImage">Inner PFS Image</param>
-    /// <param name="ekpfs">PFS Encryption Key</param>
-    /// <param name="encrypt">Encrypt PFS Flag</param>
-    /// <returns>Outer PFS Properties</returns>
+    /// <param name="innerPFSImage">Inner PlayStation File System Image</param>
+    /// <param name="ekpfs">PlayStation File System Encryption Key</param>
+    /// <param name="encrypt">Encrypt PlayStation File System Flag</param>
+    /// <returns>Outer PlayStation File System Properties</returns>
     public static PFSPropertiesModel MakeOuterPFSProps(
         PKG.Models.PKGPropertiesModel props,
         PFSBuilder innerPFSImage,
@@ -138,16 +140,16 @@ public class PFSPropertiesModel
     }
 
     /// <summary>
-    /// Builds a <see cref="PFSDirectory"/> tree from a GP4 project.
+    /// Builds a PlayStation File System Tree From a GP4 Project
     /// </summary>
     /// <param name="proj">GP4 Project</param>
     /// <param name="projDir">GP4 Project Directory</param>
     /// <returns>The root <see cref="PFSDirectory"/> containing the project directories and files.</returns>
-    public static PFSDirectory BuildFSTree(GP4.GP4Project proj, string projDir)
+    public static PFSDirectory BuildPFSTree(GP4.GP4Project proj, string projDir)
     {
-        PFSDirectory pfsRoot = new();
+        PFSDirectory retVal = new();
 
-        AddDirectories(pfsRoot, proj.RootDirectory);
+        AddDirectories(retVal, proj.RootDirectory);
 
         foreach (GP4FileModel f in proj.Files.Files)
         {
@@ -156,8 +158,8 @@ public class PFSPropertiesModel
             string source = Path.Combine(projDir, f.SourcePath);
 
             PFSDirectory parent = lastSlash == 0
-                ? pfsRoot
-                : ResolveDirectory(f.TargetPath[..(lastSlash - 1)], pfsRoot);
+                ? retVal
+                : ResolveDirectory(f.TargetPath[..(lastSlash - 1)], retVal);
 
             parent.Files.Add(
                 new PFSFile(source)
@@ -168,7 +170,7 @@ public class PFSPropertiesModel
             );
         }
 
-        return pfsRoot;
+        return retVal;
     }
 
     #endregion Public Static Methods
@@ -176,7 +178,7 @@ public class PFSPropertiesModel
     #region Private Static Methods
 
     /// <summary>
-    /// Gets the Unix timestamp from the specified package properties.
+    /// Gets the Unix Timestamp From the Specified Package Properties
     /// </summary>
     /// <param name="props">PKG Properties</param>
     /// <returns>The timestamp represented as the number of seconds since the Unix epoch.</returns>
@@ -186,9 +188,9 @@ public class PFSPropertiesModel
     }
 
     /// <summary>
-    /// Adds a file with the specified name and data to the directory resolved from the supplied path.
+    /// Adds a File with the Specified Name and Data to the Directory Resolved From the Supplied Path
     /// </summary>
-    /// <param name="pfsRoot">PFS Root Directory</param>
+    /// <param name="pfsRoot">PlayStation File System Root Directory</param>
     /// <param name="path">Target Directory Path</param>
     /// <param name="name">File Name</param>
     /// <param name="data">File Contents</param>
@@ -214,28 +216,28 @@ public class PFSPropertiesModel
     }
 
     /// <summary>
-    /// Resolves a slash-separated directory path to a <see cref="PFSDirectory"/> object starting from the
-    /// specified root directory.
+    /// Resolves a Slash-Separated Directory Path to a <see cref="PFSDirectory"/> Object Starting From the
+    /// Specified Root Directory
     /// </summary>
     /// <param name="name">Slash-Separated Directory Path</param>
-    /// <param name="pfsRoot">PFS Root Directory</param>
+    /// <param name="pfsRoot">PlayStation File System Root Directory</param>
     /// <returns>The <see cref="PFSDirectory"/> identified by the specified path.</returns>
     private static PFSDirectory ResolveDirectory(string name, PFSDirectory pfsRoot)
     {
-        PFSDirectory dir = pfsRoot;
+        PFSDirectory retVal = pfsRoot;
 
         foreach (string crumb in name.Split('/'))
         {
-            dir = dir.Dirs.First(directory => directory.Name == crumb);
+            retVal = retVal.Dirs.First(directory => directory.Name == crumb);
         }
 
-        return dir;
+        return retVal;
     }
 
     /// <summary>
-    /// Recursively adds GP4 directories and their descendants to the specified PFS parent directory.
+    /// Recursively Adds GP4 Directories and Their Descendants to the Specified PlayStation File System Parent Directory
     /// </summary>
-    /// <param name="pfsParentDirectory">PFS Parent Directory</param>
+    /// <param name="pfsParentDirectory">PlayStation File System Parent Directory</param>
     /// <param name="gp4Directories">GP4 Directory Models</param>
     private static void AddDirectories(PFSDirectory pfsParentDirectory, List<DirectoryModel> gp4Directories)
     {

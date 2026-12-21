@@ -1,9 +1,11 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
+using PKGEditorRemastered.PFS.Structures;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.MemoryMappedFiles;
 using System.Security.Cryptography;
@@ -11,7 +13,7 @@ using System.Security.Cryptography;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Contains the functionality to construct a PlayStation file system disk image.
+/// Contains the Functionality to Construct a PlayStation File System Disk Image
 /// </summary>
 public class PFSBuilder
 {
@@ -19,67 +21,67 @@ public class PFSBuilder
     #region Private Fields
 
     /// <summary>
-    /// Stores the PFS header model.
+    /// Stores the PFS Header Model
     /// </summary>
     private PFSHeaderModel _header;
 
     /// <summary>
-    /// The PFS inode models managed by the builder.
+    /// The PFS Inode Models Managed by the Builder
     /// </summary>
     private List<PFSInodeModel> _inodes;
 
     /// <summary>
-    ///The directory entries for the PFS super root.
+    /// The PFS Superroot Directory
     /// </summary>
-    private List<PFSDirectoryEntryModel> _srdEntries;
+    private PFSDirectory _superRoot;
 
     /// <summary>
-    /// The inode model for the PFS super-root directory.
+    /// The Inode Model for the PFS Super-Root Directory
     /// </summary>
     private PFSInodeModel _srdInode;
 
     /// <summary>
-    /// Stores the PFS inode model used for the flat path table inode.
+    /// Stores the PFS Inode Model Used for the Flat Path Table Inode
     /// </summary>
     private PFSInodeModel _fptInode;
 
     /// <summary>
-    /// Stores the collision resolver PFS inode model.
+    /// Stores the Collision Resolver PFS Inode Model
     /// </summary>
     private PFSInodeModel? _crInode;
 
     /// <summary>
-    /// All PFS directories in the filesystem structure.
+    /// All PFS Directories in the Filesystem Structure
     /// </summary>
     private List<PFSDirectory> _allDirs;
 
     /// <summary>
-    /// All PFS files in the filesystem structure.
+    /// All PFS Files in the Filesystem Structure
     /// </summary>
     private List<PFSFile> _allFiles;
 
     /// <summary>
-    /// All PFS nodes in the filesystem structure.
+    /// All PFS Nodes in the Filesystem Structure
     /// </summary>
     private List<PFSNode> _allNodes;
 
     /// <summary>
-    /// The flat path table used for resolving file paths in the PFS filesystem.
+    /// The Flat Path Table Used for Resolving File Paths in the PFS Filesystem
     /// </summary>
     private FlatPathTable _fpt;
 
     /// <summary>
-    /// The collision resolver used for handling hash collisions in the PFS filesystem.
+    /// The Collision Resolver Used for Handling Hash Collisions in the PFS Filesystem
     /// </summary>
     private CollisionResolver? _colResolver;
 
     /// <summary>
-    /// The properties for the PFS image being built.
+    /// The Properties for the PFS Image Being Built
     /// </summary>
     private readonly PFSPropertiesModel _properties;
 
     /// <summary>
-    /// The empty block index, updated when the PFS layout assigns its final location.
+    /// The Empty Block Index, Updated When the PFS Layout Assigns Its Final Location
     /// </summary>
     private int _emptyBlock = Constants.HEX_4;
 
@@ -88,32 +90,51 @@ public class PFSBuilder
     #region Private Readonly Fields
 
     /// <summary>
-    /// Stores the final PFS block signature information.
+    /// Stores the Final PFS Block Signature Information
     /// </summary>
     private readonly Stack<PFSBlockSignatureInfoStruct> _finalSignatures = new();
 
     /// <summary>
-    /// Stores PFS block signature information.
+    /// Stores PFS Block Signature Information
     /// </summary>
     private readonly Stack<PFSBlockSignatureInfoStruct> _dataSignatures = new();
 
     /// <summary>
-    /// Optional callback used to report messages.
+    /// Optional Callback Used to Report Messages
     /// </summary>
     private readonly Action<string>? _logger;
+
+    /// <summary>
+    /// Token Used to Cancel Image Generation
+    /// </summary>
+    private readonly CancellationToken _cancellationToken;
+
+    /// <summary>
+    /// Reports File-Level Image-Writing Progress
+    /// </summary>
+    private readonly IProgress<(int Completed, int Total, string Message)>? _progress;
 
     #endregion Private Readonly Fields
 
     #region Constructors
 
     /// <summary>
-    /// Constructs a PFSBuilder with the given properties and logger.
+    /// Constructs a PFSBuilder with the Given Properties and Logger
     /// </summary>
     /// <param name="p">Properties for the image to be built</param>
     /// <param name="logger">Function that is called to report realtime PFS build status.</param>
-    public PFSBuilder(PFSPropertiesModel p, Action<string>? logger = null)
+    /// <param name="progress">File-Level Progress Callback</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    public PFSBuilder(
+        PFSPropertiesModel p,
+        Action<string>? logger = null,
+        IProgress<(int Completed, int Total, string Message)>? progress = null,
+        CancellationToken cancellationToken = default
+    )
     {
         _logger = logger;
+        _cancellationToken = cancellationToken;
+        _progress = progress;
 
         _properties = p;
 
@@ -125,7 +146,7 @@ public class PFSBuilder
     #region Public Methods
 
     /// <summary>
-    /// Computes the final size of this image as it will be written to disk.
+    /// Computes the Final Size of This Image as It Will Be Written to Disk
     /// </summary>
     /// <returns>PFS Image size</returns>
     public long CalculatePFSSize()
@@ -134,12 +155,17 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Writes the PFS image using a memory mapped file. This allows for parallelization of signing and encrypting.
+    /// Writes the PFS Image Using a Memory Mapped File
     /// </summary>
+    /// <remarks>
+    /// This allows for parallelization of signing and encrypting.
+    /// </remarks>
     /// <param name="file">Memory Mapped File</param>
     /// <param name="offset">Zero-Based Starting Offset</param>
     public void WriteImage(MemoryMappedFile file, long offset)
     {
+        _cancellationToken.ThrowIfCancellationRequested();
+
         using (
             MemoryMappedViewStream viewStream = file.CreateViewStream(
                 offset,
@@ -148,7 +174,7 @@ public class PFSBuilder
             )
         )
         {
-            WriteData(viewStream);
+            WriteData(viewStream, _cancellationToken);
         }
 
         using MemoryMappedViewAccessor view = file.CreateViewAccessor(
@@ -157,22 +183,24 @@ public class PFSBuilder
             MemoryMappedFileAccess.ReadWrite
         );
 
-        if (_header.Mode.HasFlag(PFS_MODE.Signed))
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Signed))
         {
             Log("Signing in parallel...");
 
             (byte[] ekpfs, byte[] seed) = GetCryptographicMaterial();
 
-            byte[] signKey = Crypto.PFSGenSignKey(ekpfs, seed);
+            byte[] signKey = Utilities.PFSGenSignKey(ekpfs, seed);
 
             // The data blocks can be signed in parallel, since they don't depend on each other.
             _ = Parallel.ForEach(
                 _dataSignatures,
-
+                new ParallelOptions { CancellationToken = _cancellationToken },
                 () => new byte[_properties.BlockSize],
 
                 (sig, status, signatureBuffer) =>
                 {
+                    _cancellationToken.ThrowIfCancellationRequested();
+
                     long position = sig.Block * signatureBuffer.Length;
 
                     _ = view.ReadArray(position, signatureBuffer, 0, signatureBuffer.Length);
@@ -192,6 +220,8 @@ public class PFSBuilder
             // The indirect blocks must be done after, since they rely on data block signatures
             foreach (PFSBlockSignatureInfoStruct sig in _finalSignatures)
             {
+                _cancellationToken.ThrowIfCancellationRequested();
+
                 byte[] signatureBuffer = new byte[sig.Size];
                 long position = sig.Block * _properties.BlockSize;
 
@@ -204,18 +234,19 @@ public class PFSBuilder
             }
         }
 
-        if (_header.Mode.HasFlag(PFS_MODE.Encrypted))
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
         {
             Log("Encrypting in parallel...");
 
             (byte[] ekpfs, byte[] seed) = GetCryptographicMaterial();
 
-            (byte[] tweakKey, byte[] dataKey) = Crypto.PFSGenEncKey(ekpfs, seed);
+            (byte[] dataKey, byte[] tweakKey) = Utilities.GeneratePFSEncryptionKey(ekpfs, seed);
 
             _ = Parallel.ForEach(
 
                 // generates sector indices for each sector to be encrypted
                 XTSSectorGen(),
+                new ParallelOptions { CancellationToken = _cancellationToken },
 
                 // generates thread-local data
                 () => Tuple.Create(new XTSBlockTransform(dataKey, tweakKey), new byte[Constants.HEX_1000]),
@@ -223,6 +254,8 @@ public class PFSBuilder
                 // Loop body
                 (xtsSector, loopState, localData) =>
                 {
+                    _cancellationToken.ThrowIfCancellationRequested();
+
                     (XTSBlockTransform transformer, byte[] sectorBuffer) = localData;
 
                     long sectorOffset = xtsSector * Constants.HEX_1000;
@@ -242,22 +275,34 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Writes the PFS image to the given stream
+    /// Writes the PFS Image to the Given Stream
     /// </summary>
-    public void WriteImage(Stream stream)
+    public void WriteImage(Stream stream, CancellationToken cancellationToken = default)
     {
-        WriteData(stream);
+        using CancellationTokenSource? linkedCancellation = cancellationToken.CanBeCanceled
+            && _cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cancellationToken)
+                : null;
 
-        if (_header.Mode.HasFlag(PFS_MODE.Signed))
+        CancellationToken token = linkedCancellation?.Token
+            ?? (cancellationToken.CanBeCanceled ? cancellationToken : _cancellationToken);
+
+        token.ThrowIfCancellationRequested();
+
+        WriteData(stream, token);
+
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Signed))
         {
             Log("Signing...");
 
             (byte[] ekpfs, byte[] seed) = GetCryptographicMaterial();
 
-            byte[] signKey = Crypto.PFSGenSignKey(ekpfs, seed);
+            byte[] signKey = Utilities.PFSGenSignKey(ekpfs, seed);
 
             foreach (PFSBlockSignatureInfoStruct sig in _dataSignatures.Concat(_finalSignatures))
             {
+                token.ThrowIfCancellationRequested();
+
                 byte[] signatureBuffer = new byte[sig.Size];
 
                 stream.Position = sig.Block * _properties.BlockSize;
@@ -267,23 +312,25 @@ public class PFSBuilder
                 stream.Position = sig.Offset;
 
                 stream.Write(HMACSHA256.HashData(signKey, signatureBuffer), 0, 32);
-                stream.WriteLE((int)sig.Block);
+                stream.WriteSignedInt((int)sig.Block, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
             }
         }
 
-        if (_header.Mode.HasFlag(PFS_MODE.Encrypted))
+        if (_header.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
         {
             Log("Encrypting...");
 
             (byte[] ekpfs, byte[] seed) = GetCryptographicMaterial();
 
-            (byte[] tweakKey, byte[] dataKey) = Crypto.PFSGenEncKey(ekpfs, seed);
+            (byte[] dataKey, byte[] tweakKey) = Utilities.GeneratePFSEncryptionKey(ekpfs, seed);
 
             XTSBlockTransform transformer = new(dataKey, tweakKey);
             byte[] sectorBuffer = new byte[Constants.HEX_1000];
 
             foreach (long xtsSector in XTSSectorGen())
             {
+                token.ThrowIfCancellationRequested();
+
                 stream.Position = xtsSector * Constants.HEX_1000;
 
                 // Preserve existing output when the final sector is shorter than the buffer.
@@ -303,15 +350,12 @@ public class PFSBuilder
     #region Private Methods
 
     /// <summary>
-    /// This gets called by the constructor.
+    /// This Gets Called by the Constructor
     /// </summary>
-    [MemberNotNull(nameof(_header), nameof(_inodes), nameof(_srdEntries), nameof(_srdInode), nameof(_fptInode))]
+    [MemberNotNull(nameof(_header), nameof(_inodes), nameof(_superRoot), nameof(_srdInode), nameof(_fptInode))]
     [MemberNotNull(nameof(_allDirs), nameof(_allFiles), nameof(_allNodes), nameof(_fpt))]
     private void Setup()
     {
-        // TODO: Combine the superroot-specific stuff with the rest of the data block writing.
-        // I think this is as simple as adding superroot and flat_path_table to allNodes
-
         // Insert header digest to be calculated with the rest of the digests
         _finalSignatures.Push(new PFSBlockSignatureInfoStruct(0, 0x380, 0x5A0));
 
@@ -321,9 +365,9 @@ public class PFSBuilder
 
             ReadOnly = 1,
 
-            Mode = (_properties.Sign ? PFS_MODE.Signed: 0)
-                | (_properties.Encrypt ? PFS_MODE.Encrypted : 0)
-                | PFS_MODE.UnknownFlagAlwaysSet,
+            Mode = (_properties.Sign ? PFS_MODE_FLAGS.Signed: 0)
+                | (_properties.Encrypt ? PFS_MODE_FLAGS.Encrypted : 0)
+                | PFS_MODE_FLAGS.CaseInsensitiveFilenames,
 
             UnknownIndex = 1,
 
@@ -385,29 +429,30 @@ public class PFSBuilder
     /// Write Data
     /// </summary>
     /// <param name="stream">Stream</param>
-    private void WriteData(Stream stream)
+    private void WriteData(Stream stream, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Log("Writing data...");
 
         _header.WriteToStream(stream);
-        WriteInodes(stream);
-        WriteSuperRootDirectoryEntries(stream);
+        WriteInodes(stream, cancellationToken);
 
-        _allNodes.Insert(
-            0,
+        List<PFSNode> writeNodes =
+        [
+            _superRoot,
+
             new PFSFile(_fpt.WriteToStream, Constants.FILE_FLAT_PATH_TABLE, _fpt.Size)
             {
                 Inode = _fptInode
             }
-        );
+        ];
 
         if (_colResolver is not null)
         {
             PFSInodeModel collisionInode = _crInode
                 ?? throw new InvalidOperationException("The collision resolver inode is missing.");
 
-            _allNodes.Insert(
-                1,
+            writeNodes.Add(
                 new PFSFile(_colResolver.WriteToStream, Constants.FILE_COLLISION_RESOLVER, _colResolver.Size)
                 {
                     Inode = collisionInode
@@ -415,18 +460,47 @@ public class PFSBuilder
             );
         }
 
-        for (int x = 0; x < _allNodes.Count; x++)
+        writeNodes.AddRange(_allNodes);
+
+        int completedFiles = 0;
+        HashSet<PFSNode> trackedFiles = [.. _allFiles];
+
+        foreach (PFSNode f in writeNodes)
         {
-            PFSNode f = _allNodes[x];
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (f is PFSFile && trackedFiles.Contains(f))
+            {
+                _progress?.Report(
+                    (
+                        completedFiles,
+                        _allFiles.Count,
+                        $"Writing file {completedFiles + 1} of {_allFiles.Count}: {f.FullPath()}"
+                    )
+                );
+            }
 
             stream.Position = f.Inode.StartBlock * _header.BlockSize;
 
-            WriteFSNode(stream, f);
+            WriteFSNode(stream, f, cancellationToken);
+
+            if (f is PFSFile && trackedFiles.Contains(f))
+            {
+                completedFiles++;
+
+                _progress?.Report(
+                        (
+                        completedFiles,
+                        _allFiles.Count,
+                        $"Wrote file {completedFiles} of {_allFiles.Count}: {f.FullPath()}"
+                    )
+                );
+            }
         }
     }
 
     /// <summary>
-    /// Enumerates the sectors that should be encrypted with AES-XTS
+    /// Enumerates the Sectors That Should Be Encrypted with AES-XTS
     /// </summary>
     /// <returns>Sector indices</returns>
     private IEnumerable<long> XTSSectorGen()
@@ -448,7 +522,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Adds inodes for each dir.
+    /// Adds Inodes for Each Dir
     /// </summary>
     private void AddDirInodes()
     {
@@ -469,7 +543,7 @@ public class PFSBuilder
 
                 sizeUncompressed: 65536,
 
-                inodeFlags: INODE_FLAGS.Readonly,
+                inodeFlags: INODE_FLAG.Readonly,
 
                 hardLinkCount: 2 // 1 link each for its own dirent and its . dirent
             );
@@ -480,7 +554,7 @@ public class PFSBuilder
                 new PFSDirectoryEntryModel
                 {
                     Name = Constants.DOT,
-                    InodeNumber = ino.Number,
+                    InodeNumber = ino.Index,
                     Type = DIRECTORY_ENTRY_TYPE.Dot
                 }
             );
@@ -489,7 +563,7 @@ public class PFSBuilder
                 new PFSDirectoryEntryModel
                 {
                     Name = Constants.DOT_DOT,
-                    InodeNumber = parent.Inode.Number,
+                    InodeNumber = parent.Inode.Index,
                     Type = DIRECTORY_ENTRY_TYPE.DotDot
                 }
             );
@@ -503,14 +577,14 @@ public class PFSBuilder
 
             parent.DirectoryEntries.Add(directoryEntry);
 
-            parent.Inode.Nlink++;
+            parent.Inode.NumberOfLinks++;
 
             _inodes.Add(ino);
         }
     }
 
     /// <summary>
-    /// Adds an inode and directory entry for each file, assigning it to its parent directory.
+    /// Adds an Inode and Directory Entry for Each File, Assigning It to Its Parent Directory
     /// </summary>
     /// <exception cref="InvalidDataException">A file has no parent or its name is missing.</exception>
     private void AddFileInodes()
@@ -531,8 +605,8 @@ public class PFSBuilder
 
                 allocBlockCount: (uint)DivideRoundUp(file.Size, _header.BlockSize),
 
-                inodeFlags: (_properties.Sign ? 0 : INODE_FLAGS.Readonly)
-                    | (file.Compress ? INODE_FLAGS.Compressed : 0)
+                inodeFlags: (_properties.Sign ? 0 : INODE_FLAG.Readonly)
+                    | (file.Compress ? INODE_FLAG.Compressed : 0)
             );
 
             file.Inode = ino;
@@ -550,7 +624,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Round Up Size To Block
+    /// Round up Size to Block
     /// </summary>
     /// <param name="size">Size</param>
     /// <returns>Long Integer Result</returns>
@@ -560,7 +634,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Calculates the number of indirect blocks required for the specified size.
+    /// Calculates the Number of Indirect Blocks Required for the Specified Size
     /// </summary>
     /// <remarks>
     /// Accounts for direct blocks, a single indirect block, and any additional double-indirect blocks.
@@ -591,18 +665,18 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Converts an inode number to its offset within the file system.
+    /// Converts an Inode Number to Its Offset Within the File System
     /// </summary>
     /// <param name="number">Inode Number</param>
     /// <param name="db">Database Index</param>
     /// <returns>The calculated byte offset.</returns>
     private long InodeNumberToOffset(uint number, int db = 0)
     {
-        return _header.BlockSize + (Signed32BitInodeModel.SIZE_OF * number) + 0x64 + (36 * db);
+        return _header.BlockSize + (Signed32BitInodeModel.SIGNED_32BIT_INODE_SIZE * number) + 0x64 + (36 * db);
     }
 
     /// <summary>
-    /// Calculates the data block layout for the PFS header, inodes, path table, collision resolver, and nodes.
+    /// Calculates the Data Block Layout for the PFS Header, Inodes, Path Table, Collision Resolver, and Nodes
     /// </summary>
     /// <remarks>
     /// Updates the header block count and applies the minimum block requirement.
@@ -616,8 +690,8 @@ public class PFSBuilder
         _header.TotalBlockCount = 1;
 
         long inodeSize = _properties.Sign
-            ? Signed32BitInodeModel.SIZE_OF
-            : Unsigned32BitInodeModel.SIZE_OF;
+            ? Signed32BitInodeModel.SIGNED_32BIT_INODE_SIZE
+            : Unsigned32BitInodeModel.UNSIGNED_32BIT_INODE_SIZE;
 
         long inodesPerBlock = _header.BlockSize / inodeSize;
 
@@ -647,7 +721,7 @@ public class PFSBuilder
 
         if (_properties.Sign)
         {
-            _header.InodeBlockSignature.Flags = 0;
+            _header.InodeBlockSignature.Flag = 0;
 
             for (int i = 0; i < _header.DiskInodeBlockCount; i++)
             {
@@ -660,7 +734,7 @@ public class PFSBuilder
             _srdInode.SetDirectBlock(0, (int)(_header.DiskInodeBlockCount + 1));
 
             _finalSignatures.Push(
-                new PFSBlockSignatureInfoStruct(_srdInode.StartBlock, InodeNumberToOffset(_srdInode.Number))
+                new PFSBlockSignatureInfoStruct(_srdInode.StartBlock, InodeNumberToOffset(_srdInode.Index))
             );
 
             _header.TotalBlockCount += _srdInode.Blocks;
@@ -669,7 +743,7 @@ public class PFSBuilder
             _fptInode.SetDirectBlock(0, _srdInode.StartBlock + 1);
 
             _finalSignatures.Push(
-                new PFSBlockSignatureInfoStruct(_fptInode.StartBlock, InodeNumberToOffset(_fptInode.Number))
+                new PFSBlockSignatureInfoStruct(_fptInode.StartBlock, InodeNumberToOffset(_fptInode.Index))
             );
 
             // The flat path table can have multiple blocks, so we need to iterate through the remaining blocks
@@ -681,7 +755,7 @@ public class PFSBuilder
                 _finalSignatures.Push(
                     new PFSBlockSignatureInfoStruct(
                         _fptInode.StartBlock,
-                        InodeNumberToOffset(_fptInode.Number, i)
+                        InodeNumberToOffset(_fptInode.Index, i)
                     )
                 );
             }
@@ -707,7 +781,7 @@ public class PFSBuilder
                     _crInode.SetDirectBlock(i, block);
 
                     _finalSignatures.Push(
-                        new PFSBlockSignatureInfoStruct(block, InodeNumberToOffset(_crInode.Number, i))
+                        new PFSBlockSignatureInfoStruct(block, InodeNumberToOffset(_crInode.Index, i))
                     );
                 }
             }
@@ -717,7 +791,8 @@ public class PFSBuilder
 
             _header.TotalBlockCount++;
 
-            // Calculate the number of indirect blocks needed for each node and update the total block count accordingly.
+            // Calculate the number of indirect blocks needed for each node and update the total block
+            // count accordingly.
             long ibStartBlock = _header.TotalBlockCount;
 
             _header.TotalBlockCount += _allNodes.Sum(node => CalculateIndirectBlocks(node.Size));
@@ -735,7 +810,7 @@ public class PFSBuilder
                     _dataSignatures.Push(
                         new PFSBlockSignatureInfoStruct(
                             (int)_header.TotalBlockCount++,
-                            InodeNumberToOffset(node.Inode.Number, i)
+                            InodeNumberToOffset(node.Inode.Index, i)
                         )
                     );
                 }
@@ -745,7 +820,7 @@ public class PFSBuilder
                     // More than 12 blocks -> use 1 indirect block
                     // ib[0]
                     _finalSignatures.Push(
-                        new PFSBlockSignatureInfoStruct(ibStartBlock, InodeNumberToOffset(node.Inode.Number, 12))
+                        new PFSBlockSignatureInfoStruct(ibStartBlock, InodeNumberToOffset(node.Inode.Index, 12))
                     );
 
                     // The indirect block can hold signatures for a limited number of data blocks, so we need to
@@ -777,7 +852,7 @@ public class PFSBuilder
                     // indirect blocks.
                     // ib[1] = signature for block of signatures for block of signatures for data blocks
                     _finalSignatures.Push(
-                        new PFSBlockSignatureInfoStruct(ibStartBlock, InodeNumberToOffset(node.Inode.Number, 13))
+                        new PFSBlockSignatureInfoStruct(ibStartBlock, InodeNumberToOffset(node.Inode.Index, 13))
                     );
 
                     long ib1Block = ibStartBlock;
@@ -869,7 +944,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Initializes a node's starting data block and inode sizes without allocating its remaining blocks.
+    /// Initializes a Node's Starting Data Block and Inode Sizes Without Allocating Its Remaining Blocks
     /// </summary>
     /// <param name="node">PFS Node</param>
     /// <returns>The number of data blocks required by the node.</returns>
@@ -893,7 +968,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Creates an inode model configured for the current PFS properties.
+    /// Creates an Inode Model Configured for the Current PFS Properties
     /// </summary>
     /// <param name="inodeMode">Inode Mode</param>
     /// <param name="allocBlockCount">Allocated Block Count</param>
@@ -912,7 +987,7 @@ public class PFSBuilder
         long sizeCompressed = 0,
         ushort hardLinkCount = 1,
         uint iNodeNumber = 0,
-        INODE_FLAGS inodeFlags = 0
+        INODE_FLAG inodeFlags = 0
     )
     {
         PFSInodeModel retVal;
@@ -925,9 +1000,9 @@ public class PFSBuilder
                 Blocks = allocBlockCount,
                 Size = sizeUncompressed,
                 SizeCompressed = sizeCompressed,
-                Nlink = hardLinkCount,
-                Number = iNodeNumber,
-                Flags = inodeFlags | INODE_FLAGS.Unknown2 | INODE_FLAGS.Unknown3,
+                NumberOfLinks = hardLinkCount,
+                Index = iNodeNumber,
+                Flag = inodeFlags | INODE_FLAG.Unknown2 | INODE_FLAG.Unknown3,
             };
         }
         else
@@ -938,9 +1013,9 @@ public class PFSBuilder
                 Blocks = allocBlockCount,
                 Size = sizeUncompressed,
                 SizeCompressed = sizeCompressed,
-                Nlink = hardLinkCount,
-                Number = iNodeNumber,
-                Flags = inodeFlags
+                NumberOfLinks = hardLinkCount,
+                Index = iNodeNumber,
+                Flag = inodeFlags
             };
         }
 
@@ -950,7 +1025,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Creates the root filesystem structure and initializes the associated inodes and directory entries.
+    /// Creates the Root Filesystem Structure and Initializes the Associated Inodes and Directory Entries
     /// </summary>
     /// <remarks>
     /// Adds the flat path table and uroot entries, and removes read-only flags from internal inodes when signing.
@@ -959,7 +1034,7 @@ public class PFSBuilder
     /// <exception cref="InvalidOperationException">
     /// The collision resolver inode is missing while collision handling is enabled.
     /// </exception>
-    [MemberNotNull(nameof(_srdInode), nameof(_fptInode), nameof(_srdEntries))]
+    [MemberNotNull(nameof(_srdInode), nameof(_fptInode), nameof(_superRoot))]
     private void SetupRootStructure(bool hasCollision)
     {
         uint inodeNum = Constants.UINT32_ZERO;
@@ -971,7 +1046,7 @@ public class PFSBuilder
             sizeCompressed: 65536,
             hardLinkCount: 1,
             iNodeNumber: inodeNum++,
-            inodeFlags: INODE_FLAGS.Internal | INODE_FLAGS.Readonly
+            inodeFlags: INODE_FLAG.Internal | INODE_FLAG.Readonly
         );
 
         _inodes.Add(_srdInode);
@@ -980,7 +1055,7 @@ public class PFSBuilder
             inodeMode: INODE_MODE.File | PFSInodeModel.RX_ONLY,
             allocBlockCount: 1,
             iNodeNumber: inodeNum++,
-            inodeFlags: INODE_FLAGS.Internal | INODE_FLAGS.Readonly
+            inodeFlags: INODE_FLAG.Internal | INODE_FLAG.Readonly
         );
 
         _inodes.Add(_fptInode);
@@ -991,7 +1066,7 @@ public class PFSBuilder
                 inodeMode: INODE_MODE.File | PFSInodeModel.RX_ONLY,
                 allocBlockCount: 1,
                 iNodeNumber: inodeNum++,
-                inodeFlags: INODE_FLAGS.Internal | INODE_FLAGS.Readonly
+                inodeFlags: INODE_FLAG.Internal | INODE_FLAG.Readonly
             );
 
             _inodes.Add(_crInode);
@@ -1003,39 +1078,44 @@ public class PFSBuilder
             sizeUncompressed: 65536,
             sizeCompressed: 65536,
             allocBlockCount: 1,
-            inodeFlags: INODE_FLAGS.Readonly,
+            inodeFlags: INODE_FLAG.Readonly,
             hardLinkCount: 3
         );
 
-        _srdEntries =
-        [
-            new()
-            {
-                InodeNumber = _fptInode.Number,
-                Name = Constants.FILE_FLAT_PATH_TABLE,
-                Type = DIRECTORY_ENTRY_TYPE.File
-            },
-        ];
+        _superRoot = new PFSDirectory
+        {
+            Inode = _srdInode,
+
+            DirectoryEntries =
+            [
+                new()
+                {
+                    InodeNumber = _fptInode.Index,
+                    Name = Constants.FILE_FLAT_PATH_TABLE,
+                    Type = DIRECTORY_ENTRY_TYPE.File
+                }
+            ]
+        };
 
         if (hasCollision)
         {
             PFSInodeModel collisionInode = _crInode
                 ?? throw new InvalidOperationException("The collision resolver inode is missing.");
 
-            _srdEntries.Add(
+            _superRoot.DirectoryEntries.Add(
                 new PFSDirectoryEntryModel
                 {
-                    InodeNumber = collisionInode.Number,
+                    InodeNumber = collisionInode.Index,
                     Name = Constants.FILE_COLLISION_RESOLVER,
                     Type = DIRECTORY_ENTRY_TYPE.File
                 }
             );
         }
 
-        _srdEntries.Add(
+        _superRoot.DirectoryEntries.Add(
             new PFSDirectoryEntryModel
             {
-                InodeNumber = rootInode.Number,
+                InodeNumber = rootInode.Index,
                 Name = Constants.DIRECTORY_UROOT,
                 Type = DIRECTORY_ENTRY_TYPE.Directory
             }
@@ -1051,42 +1131,43 @@ public class PFSBuilder
             {
                 Name = Constants.DOT,
                 Type = DIRECTORY_ENTRY_TYPE.Dot,
-                InodeNumber = rootInode.Number
+                InodeNumber = rootInode.Index
             },
             new()
             {
                 Name = Constants.DOT_DOT,
                 Type = DIRECTORY_ENTRY_TYPE.DotDot,
-                InodeNumber = rootInode.Number
+                InodeNumber = rootInode.Index
             }
         ];
 
         if (_properties.Sign) // Note: Outer PFS lacks readonly flags
         {
-            _srdInode.Flags &= ~INODE_FLAGS.Readonly;
-            _fptInode.Flags &= ~INODE_FLAGS.Readonly;
-            rootInode.Flags &= ~INODE_FLAGS.Readonly;
+            _srdInode.Flag &= ~INODE_FLAG.Readonly;
+            _fptInode.Flag &= ~INODE_FLAG.Readonly;
+            rootInode.Flag &= ~INODE_FLAG.Readonly;
         }
     }
 
     /// <summary>
-    /// Writes all the inodes to the image file.
+    /// Writes All the Inodes to the Image File
     /// </summary>
     /// <param name="s">Output Stream</param>
-    private void WriteInodes(Stream s)
+    /// <param name="cancellationToken">Cancellation Token</param>
+    private void WriteInodes(Stream s, CancellationToken cancellationToken)
     {
         s.Position = _header.BlockSize;
 
         foreach (PFSInodeModel di in _inodes)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             di.WriteToStream(s);
 
             // If the current position is not aligned to the block size, move the position to the next block boundary.
             if (
-                s.Position % _header.BlockSize >
-                    _header.BlockSize - (
-                        _properties.Sign ? Signed32BitInodeModel.SIZE_OF : Unsigned32BitInodeModel.SIZE_OF
-                    )
+                s.Position % _header.BlockSize > _header.BlockSize - (
+                    _properties.Sign ? Signed32BitInodeModel.SIGNED_32BIT_INODE_SIZE : Unsigned32BitInodeModel.UNSIGNED_32BIT_INODE_SIZE
+                )
             )
             {
                 s.Position += _header.BlockSize - (s.Position % _header.BlockSize);
@@ -1095,29 +1176,13 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Writes the superroot directory entries to the stream.
-    /// </summary>
-    /// <remarks>
-    /// The stream position is set to the superroot directory-entry offset before each entry is written.
-    /// </remarks>
-    /// <param name="stream">Stream</param>
-    private void WriteSuperRootDirectoryEntries(Stream stream)
-    {
-        stream.Position = _header.BlockSize * (_header.DiskInodeBlockCount + 1);
-
-        foreach (PFSDirectoryEntryModel d in _srdEntries)
-        {
-            d.WriteToStream(stream);
-        }
-    }
-
-    /// <summary>
-    /// Writes a file-system node to the specified stream.
+    /// Writes a File-System Node to the Specified Stream
     /// </summary>
     /// <remarks>Writes directory entries or file content based on the node type.</remarks>
     /// <param name="s">Stream</param>
     /// <param name="f">File-System Node</param>
-    private void WriteFSNode(Stream s, PFSNode f)
+    /// <param name="cancellationToken">Cancellation Token</param>
+    private void WriteFSNode(Stream s, PFSNode f, CancellationToken cancellationToken)
     {
         // Write the directory entries if the node is a directory, or write the file content if it's a file.
         if (f is PFSDirectory dir)
@@ -1126,6 +1191,8 @@ public class PFSBuilder
 
             foreach (PFSDirectoryEntryModel d in dir.DirectoryEntries)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 d.WriteToStream(s);
 
                 if (s.Position % _header.BlockSize > _header.BlockSize - PFSDirectoryEntryModel.MaxSize)
@@ -1136,12 +1203,12 @@ public class PFSBuilder
         }
         else if (f is PFSFile file)
         {
-            file.Write(s);
+            file.WriteToStream(s, cancellationToken);
         }
     }
 
     /// <summary>
-    /// Divides a non-negative dividend by a positive divisor, rounding up to the nearest integer.
+    /// Divides a Non-Negative Dividend by a Positive Divisor, Rounding up to the Nearest Integer
     /// </summary>
     /// <param name="n">Non-Negative Dividend</param>
     /// <param name="d">Positive Divisor</param>
@@ -1153,7 +1220,7 @@ public class PFSBuilder
     }
 
     /// <summary>
-    /// Sends a message to the configured logger if the logger is available.
+    /// Sends a Message to the Configured Logger If the Logger Is Available
     /// </summary>
     /// <param name="msg">Log Message</param>
     private void Log(string msg)

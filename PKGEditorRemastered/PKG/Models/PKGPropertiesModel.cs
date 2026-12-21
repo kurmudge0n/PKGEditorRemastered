@@ -3,7 +3,7 @@ using PKGEditorRemastered.GP4.Enums;
 namespace PKGEditorRemastered.PKG.Models;
 
 /// <summary>
-/// Collection of data to use when building a PKG.
+/// Collection of Data to Use When Building a PKG
 /// </summary>
 public class PKGPropertiesModel
 {
@@ -11,7 +11,7 @@ public class PKGPropertiesModel
     #region Properties
 
     /// <summary>
-    /// The volume type (should be one of the pkg_* types)
+    /// The Volume Type (Should Be One of the pkg_* Types)
     /// </summary>
     public VOLUME_TYPE VolumeType;
 
@@ -26,27 +26,30 @@ public class PKGPropertiesModel
     public required string Passcode;
 
     /// <summary>
-    /// The volume timestamp.
+    /// The Volume Timestamp
     /// </summary>
     public DateTime TimeStamp;
 
     /// <summary>
-    /// 32 Hex Character Entitlement Key (For AC, AL only)
+    /// 32 Hex Character Entitlement Key (for AC, AL Only)
     /// </summary>
     public string? EntitlementKey;
 
     /// <summary>
-    /// The creation date/time. Leave as default(DateTime) to disable
+    /// The Creation date/time
     /// </summary>
+    /// <remarks>
+    /// Leave as default(DateTime) to disable
+    /// </remarks>
     public DateTime CreationDate;
 
     /// <summary>
-    /// Set to true to use the creation time in addition to the date
+    /// Set to True to Use the Creation Time in Addition to the Date
     /// </summary>
     public bool UseCreationTime;
 
     /// <summary>
-    /// The root of the directory tree for the PFS image.
+    /// The Root of the Directory Tree for the PFS Image
     /// </summary>
     public required PFS.Builders.PFSDirectory RootDirectory;
 
@@ -60,26 +63,26 @@ public class PKGPropertiesModel
     /// <returns>PKG Properties Model Result</returns>
     public static PKGPropertiesModel FromGP4(GP4.GP4Project project, string projDir)
     {
-        DateTime CreationDate;
-        bool UseCreationTime = false;
+        DateTime creationDate;
+        bool useCreationTime = false;
 
         if (string.IsNullOrWhiteSpace(project.Volume.Package.CreationDate))
         {
-            CreationDate = default;
+            creationDate = default;
         }
         else if (project.Volume.Package.CreationDate == "actual_datetime")
         {
-            CreationDate = default;
+            creationDate = default;
 
-            UseCreationTime = true;
+            useCreationTime = true;
         }
         else
         {
             string[] split = project.Volume.Package.CreationDate.Split(' ');
 
-            UseCreationTime = split.Length == 2; // Date and time specified
+            useCreationTime = split.Length == 2; // Date and time specified
 
-            CreationDate = DateTime.Parse(project.Volume.Package.CreationDate).ToUniversalTime();
+            creationDate = DateTime.Parse(project.Volume.Package.CreationDate).ToUniversalTime();
         }
 
         return new PKGPropertiesModel
@@ -91,9 +94,9 @@ public class PKGPropertiesModel
                 ?? throw new InvalidDataException("The GP4 package passcode is missing."),
             TimeStamp = project.Volume.Timestamp,
             EntitlementKey = project.Volume.Package.EntitlementKey,
-            CreationDate = CreationDate,
-            UseCreationTime = UseCreationTime,
-            RootDirectory = PFS.Models.PFSPropertiesModel.BuildFSTree(project, projDir)
+            CreationDate = creationDate,
+            UseCreationTime = useCreationTime,
+            RootDirectory = PFS.Models.PFSPropertiesModel.BuildPFSTree(project, projDir)
         };
     }
 }

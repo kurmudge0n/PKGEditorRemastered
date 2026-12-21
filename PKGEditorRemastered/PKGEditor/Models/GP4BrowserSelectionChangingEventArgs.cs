@@ -1,6 +1,8 @@
 namespace PKGEditorRemastered.PKGEditor.Models;
 
-/// <summary>Cancelable list selection transition.</summary>
+/// <summary>
+/// Cancelable List Selection Transition
+/// </summary>
 /// <param name="current">Current Selection</param>
 /// <param name="proposed">Proposed Selection</param>
 public sealed class GP4BrowserSelectionChangingEventArgs(
@@ -11,13 +13,19 @@ public sealed class GP4BrowserSelectionChangingEventArgs(
 
     #region Properties
 
-    /// <summary>Previously selected items.</summary>
+    /// <summary>
+    /// Previously Selected Items
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> Current { get; } = current;
 
-    /// <summary>Proposed selected items.</summary>
+    /// <summary>
+    /// Proposed Selected Items
+    /// </summary>
     public IReadOnlyList<GP4BrowserItem> Proposed { get; } = proposed;
 
-    /// <summary>Set to reject the transition.</summary>
+    /// <summary>
+    /// Set to Reject the Transition
+    /// </summary>
     public bool Cancel { get; set; }
 
     #endregion Properties

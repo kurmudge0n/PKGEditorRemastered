@@ -1,9 +1,10 @@
+using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Views.Documents;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Main;
 
 /// <summary>
-/// Command-Line Opening And Native File Drag-And-Drop
+/// Command-Line Opening and Native File Drag-and-Drop
 /// </summary>
 public partial class MainPage
 {
@@ -11,7 +12,7 @@ public partial class MainPage
     #region Fields
 
     /// <summary>
-    /// Extensions Accepted By The Document Reader
+    /// Extensions Accepted by the Document Reader
     /// </summary>
     private static readonly string[] s_supportedDocumentExtensions = [".pkg", ".gp4", ".sfo", ".pfs", ".dat"];
 
@@ -25,7 +26,7 @@ public partial class MainPage
     #region Protected Methods
 
     /// <summary>
-    /// Opens Supported Files Passed On The Command Line Once The Window Is Ready
+    /// Opens Supported Files Passed on the Command Line Once the Window Is Ready
     /// </summary>
     protected override async void OnAppearing()
     {
@@ -65,7 +66,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Removes Native File Drop Subscriptions Before Disconnecting The Page
+    /// Removes Native File Drop Subscriptions Before Disconnecting the Page
     /// </summary>
     /// <param name="args">Handler Change</param>
     protected override void OnHandlerChanging(HandlerChangingEventArgs args)
@@ -103,7 +104,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Opens Dropped Supported Files As Independent Documents
+    /// Opens Dropped Supported Files as Independent Documents
     /// </summary>
     /// <param name="sender">Native Page</param>
     /// <param name="e">Drop Event</param>
@@ -153,7 +154,7 @@ public partial class MainPage
     }
 
     /// <summary>
-    /// Opens A Supported Local Document Or Focuses Its Existing Tab
+    /// Opens a Supported Local Document or Focuses Its Existing Tab
     /// </summary>
     /// <param name="path">Local Document Path</param>
     private async Task OpenDocumentPathAsync(string path)
@@ -167,6 +168,8 @@ public partial class MainPage
 
             return;
         }
+
+        LastUsedPathPreference.Remember(LastUsedPathKeys.DOCUMENT_OPEN, fullPath);
 
         DocumentView? existing = _documents.FirstOrDefault(document =>
             string.Equals(document.FilePath, fullPath, StringComparison.OrdinalIgnoreCase)

@@ -11,7 +11,7 @@ public partial class App : MauiWinUIApplication
     #region Constructors
 
     /// <summary>
-    /// Initializes the Windows application.
+    /// Initializes the Windows Application
     /// </summary>
     public App()
     {
@@ -23,7 +23,7 @@ public partial class App : MauiWinUIApplication
     #region Protected Methods
 
     /// <summary>
-    /// Creates the MAUI application for Windows.
+    /// Creates the MAUI Application for Windows
     /// </summary>
     /// <returns>The configured MAUI application.</returns>
     protected override MauiApp CreateMauiApp()

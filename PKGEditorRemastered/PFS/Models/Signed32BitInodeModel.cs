@@ -1,10 +1,12 @@
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
+using PKGEditorRemastered.PFS.Structures;
 
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Signed 32-bit Inode
+/// Signed 32-Bit Inode
 /// </summary>
 public class Signed32BitInodeModel : PFSInodeModel
 {
@@ -12,167 +14,168 @@ public class Signed32BitInodeModel : PFSInodeModel
     #region Constants
 
     /// <summary>
-    /// Size Of
+    /// Size of a Signed 32-Bit Inode in Bytes
     /// </summary>
-    public const long SIZE_OF = 0x2C8;
+    public const long SIGNED_32BIT_INODE_SIZE = 0x2C8;
 
     #endregion Constants
 
+    #region Properties
+
+    /// <summary>
+    /// Direct Block Signatures
+    /// </summary>
+    public BlockSignature32Struct[] DirectBlocks;
+
+    /// <summary>
+    /// Indirect Block Signatures
+    /// </summary>
+    public BlockSignature32Struct[] IndirectBlocks;
+
+    /// <summary>
+    /// The First Direct Block Number
+    /// </summary>
+    public override int StartBlock => DirectBlocks[0].Block;
+
+    /// <summary>
+    /// The Block Numbers of the Direct Blocks
+    /// </summary>
+    public override IList<int> DirectBlockNumbers => [.. DirectBlocks.Select(d => d.Block)];
+
+    /// <summary>
+    /// The Block Numbers of the Indirect Blocks
+    /// </summary>
+    public override IList<int> IndirectBlockNumbers => [.. IndirectBlocks.Select(d => d.Block)];
+
+    #endregion Properties
 
     #region Constructors
 
     /// <summary>
-    /// Initializes a new instance of the Signed32BitInodeModel class.
+    /// Initializes a New Instance of the Signed32BitInodeModel Class
     /// </summary>
     /// <remarks>Initializes the direct and indirect block signature arrays.</remarks>
     public Signed32BitInodeModel()
     {
-        db = new BlockSigModel[12];
+        DirectBlocks = new BlockSignature32Struct[12];
 
-        ib = new BlockSigModel[5];
+        IndirectBlocks = new BlockSignature32Struct[5];
 
         for (int i = 0; i < 12; i++)
         {
-            db[i].sig = new byte[32];
+            DirectBlocks[i].Signature = new byte[32];
 
             if (i < 5)
             {
-                ib[i].sig = new byte[32];
+                IndirectBlocks[i].Signature = new byte[32];
             }
         }
     }
 
     #endregion Constructors
 
-    #region Properties
+    #region Public Methods
 
     /// <summary>
-    /// Db
+    /// Sets the Direct Block Number at the Specified Index
     /// </summary>
-    public BlockSigModel[] db;
-
-    /// <summary>
-    /// Ib
-    /// </summary>
-    public BlockSigModel[] ib;
-
-    /// <summary>
-    /// Gets the first direct block number.
-    /// </summary>
-    /// <value>The first block number.</value>
-    public override int StartBlock => db[0].block;
-
-    /// <summary>
-    /// Gets the direct block numbers.
-    /// </summary>
-    /// <value>The direct block numbers.</value>
-    public override IList<int> DirectBlocks => [.. db.Select(d => d.block)];
-
-    /// <summary>
-    /// Gets the indirect block numbers.
-    /// </summary>
-    /// <value>The indirect block numbers.</value>
-    public override IList<int> IndirectBlocks => [.. ib.Select(d => d.block)];
-
-    #endregion Properties
-
-    /// <summary>
-    /// Set Direct Block
-    /// </summary>
-    /// <param name="idx">Idx</param>
+    /// <param name="index">Idx</param>
     /// <param name="block">Block</param>
-    public override void SetDirectBlock(int idx, int block)
+    public override void SetDirectBlock(int index, int block)
     {
-        db[idx].block = block;
+        DirectBlocks[index].Block = block;
     }
 
     /// <summary>
-    /// Write To Stream
+    /// Writes the Signed32BitInodeModel to the Specified Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public override void WriteToStream(Stream s)
+    /// <param name="stream">S</param>
+    public override void WriteToStream(Stream stream)
     {
-        s.WriteLE((ushort)Mode);
-        s.WriteLE(Nlink);
-        s.WriteLE((uint)Flags);
-        s.WriteLE(Size);
-        s.WriteLE(SizeCompressed);
-        s.WriteLE(Time1_sec);
-        s.WriteLE(Time2_sec);
-        s.WriteLE(Time3_sec);
-        s.WriteLE(Time4_sec);
-        s.WriteLE(Time1_nsec);
-        s.WriteLE(Time2_nsec);
-        s.WriteLE(Time3_nsec);
-        s.WriteLE(Time4_nsec);
-        s.WriteLE(Uid);
-        s.WriteLE(Gid);
-        s.WriteLE(Unk1);
-        s.WriteLE(Unk2);
-        s.WriteLE(Blocks);
+        stream.WriteUnsignedInt((ushort)Mode, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(NumberOfLinks, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt((uint)Flag, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Size, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(SizeCompressed, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Time1Seconds, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Time2Seconds, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Time3Seconds, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Time4Seconds, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Time1Nanoseconds, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Time2Nanoseconds, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Time3Nanoseconds, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Time4Nanoseconds, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(UserID, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(GroupID, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Unknown1, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Unknown2, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Blocks, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
-        foreach (BlockSigModel x in db)
+        foreach (BlockSignature32Struct directBlock in DirectBlocks)
         {
-            s.Write(x.sig, 0, 32);
-            s.WriteLE(x.block);
+            stream.Write(directBlock.Signature, 0, 32);
+            stream.WriteSignedInt(directBlock.Block, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         }
 
-        foreach (BlockSigModel x in ib)
+        foreach (BlockSignature32Struct indirectBlock in IndirectBlocks)
         {
-            s.Write(x.sig, 0, 32);
-            s.WriteLE(x.block);
+            stream.Write(indirectBlock.Signature, 0, 32);
+            stream.WriteSignedInt(indirectBlock.Block, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         }
     }
 
     /// <summary>
-    /// Read From Stream
+    /// Reads a Signed32BitInodeModel from the Specified Stream
     /// </summary>
-    /// <param name="s">S</param>
-    /// <returns>Dinode S32 Model Result</returns>
-    public static Signed32BitInodeModel ReadFromStream(Stream s)
+    /// <param name="stream">S</param>
+    /// <returns>A Signed 32-Bit Inode</returns>
+    public static Signed32BitInodeModel ReadFromStream(Stream stream)
     {
-        Signed32BitInodeModel di = new()
+        Signed32BitInodeModel retVal = new()
         {
-            Mode = (INODE_MODE)s.ReadUInt16LE(),
-            Nlink = s.ReadUInt16LE(),
-            Flags = (INODE_FLAGS)s.ReadUInt32LE(),
-            Size = s.ReadInt64LE(),
-            SizeCompressed = s.ReadInt64LE(),
-            Time1_sec = s.ReadInt64LE(),
-            Time2_sec = s.ReadInt64LE(),
-            Time3_sec = s.ReadInt64LE(),
-            Time4_sec = s.ReadInt64LE(),
-            Time1_nsec = s.ReadUInt32LE(),
-            Time2_nsec = s.ReadUInt32LE(),
-            Time3_nsec = s.ReadUInt32LE(),
-            Time4_nsec = s.ReadUInt32LE(),
-            Uid = s.ReadUInt32LE(),
-            Gid = s.ReadUInt32LE(),
-            Unk1 = s.ReadUInt64LE(),
-            Unk2 = s.ReadUInt64LE(),
-            Blocks = s.ReadUInt32LE(),
-            db = new BlockSigModel[12],
-            ib = new BlockSigModel[5],
+            Mode = (INODE_MODE)stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
+            NumberOfLinks = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
+            Flag = (INODE_FLAG)stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Size = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            SizeCompressed = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Time1Seconds = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Time2Seconds = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Time3Seconds = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Time4Seconds = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Time1Nanoseconds = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Time2Nanoseconds = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Time3Nanoseconds = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Time4Nanoseconds = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            UserID = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            GroupID = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            Unknown1 = stream.ReadUnsignedInt<ulong>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Unknown2 = stream.ReadUnsignedInt<ulong>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Blocks = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            DirectBlocks = new BlockSignature32Struct[12],
+            IndirectBlocks = new BlockSignature32Struct[5],
         };
 
         for (int i = 0; i < 12; i++)
         {
-            di.db[i] = new BlockSigModel
+            retVal.DirectBlocks[i] = new BlockSignature32Struct
             {
-                sig = s.ReadBytes(32),
-                block = s.ReadInt32LE()
+                Signature = stream.ReadBytes(32),
+                Block = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE)
             };
         }
 
         for (int i = 0; i < 5; i++)
         {
-            di.ib[i] = new BlockSigModel
+            retVal.IndirectBlocks[i] = new BlockSignature32Struct
             {
-                sig = s.ReadBytes(32),
-                block = s.ReadInt32LE()
+                Signature = stream.ReadBytes(32),
+                Block = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE)
             };
         }
 
-        return di;
+        return retVal;
     }
+
+    #endregion Public Methods
+
 }

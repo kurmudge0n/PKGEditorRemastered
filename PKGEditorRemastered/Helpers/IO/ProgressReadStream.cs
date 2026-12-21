@@ -1,10 +1,10 @@
 namespace PKGEditorRemastered.Helpers.IO;
 
 /// <summary>
-/// Provides a read-only file stream that reports the number of bytes returned by each read operation.
+/// Provides a Read-Only File Stream That Reports the Number of Bytes Returned by Each Read Operation
 /// </summary>
-/// <param name="path">The path of the file to open.</param>
-/// <param name="onRead">The action invoked with the number of bytes returned by each read operation.</param>
+/// <param name="path">File Path</param>
+/// <param name="onRead">Action Invoked with the Number of Bytes Returned by Each Read Operation</param>
 public sealed partial class ProgressReadStream(string path, Action<int> onRead)
     : FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
 {
@@ -12,11 +12,11 @@ public sealed partial class ProgressReadStream(string path, Action<int> onRead)
     #region Public Methods
 
     /// <summary>
-    /// Reads data into a byte array and reports the actual number of bytes returned.
+    /// Reads Data Into a Byte Array and Reports the Actual Number of Bytes Returned
     /// </summary>
-    /// <param name="buffer">Destination Buffer</param>
-    /// <param name="offset">Buffer Offset</param>
-    /// <param name="count">Maximum Byte Count</param>
+    /// <param name="buffer">Source Buffer</param>
+    /// <param name="offset">Starting Offset in the Buffer</param>
+    /// <param name="count">Byte Count</param>
     /// <returns>The total number of bytes read into the buffer.</returns>
     public override int Read(
         byte[] buffer,
@@ -32,9 +32,9 @@ public sealed partial class ProgressReadStream(string path, Action<int> onRead)
     }
 
     /// <summary>
-    /// Reads data into a span and reports the actual number of bytes returned.
+    /// Reads Data Into a Span and Reports the Actual Number of Bytes Returned
     /// </summary>
-    /// <param name="buffer">Destination Buffer</param>
+    /// <param name="buffer">Source Buffer</param>
     /// <returns>The total number of bytes read into the buffer.</returns>
     public override int Read(Span<byte> buffer)
     {

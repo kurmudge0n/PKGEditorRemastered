@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// A directory model that represents a directory in a file system.
+/// A Directory Model That Represents a Directory in a File System
 /// </summary>
 [XmlType(TypeName = "Dir")]
 public class DirectoryModel
@@ -12,19 +12,19 @@ public class DirectoryModel
     #region Properties
 
     /// <summary>
-    /// The name of the target directory.
+    /// The Name of the Target Directory
     /// </summary>
     [XmlAttribute("targ_name")]
     public required string TargetName;
 
     /// <summary>
-    /// The list of child directories contained within this directory.
+    /// The List of Child Directories Contained Within This Directory
     /// </summary>
     [XmlElement(ElementName = "dir")]
     public List<DirectoryModel> Children = [];
 
     /// <summary>
-    /// The parent directory of this directory.
+    /// The Parent Directory of This Directory
     /// </summary>
     /// <remarks>
     /// This property is ignored during XML serialization.
@@ -33,22 +33,22 @@ public class DirectoryModel
     public DirectoryModel? Parent;
 
     /// <summary>
-    /// The full path of the directory by traversing its parent directories.
+    /// The Full Path of the Directory by Traversing Its Parent Directories
     /// </summary>
     public string Path
     {
         get
         {
-            string prefix = string.Empty;
+            string retVal = string.Empty;
             DirectoryModel? dir = this;
 
             while (dir is not null)
             {
-                prefix = dir.TargetName + "/" + prefix;
+                retVal = dir.TargetName + "/" + retVal;
                 dir = dir.Parent;
             }
 
-            return prefix;
+            return retVal;
         }
     }
 

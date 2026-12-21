@@ -6,10 +6,14 @@ using PKGEditorRemastered.PKGEditor.Views.Tools;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Main;
 
-/// <summary>Provides the original package tools.</summary>
+/// <summary>
+/// Provides the Original Package Tools
+/// </summary>
 public partial class MainPage
 {
-    /// <summary>Opens The Merge Workspace Without Starting A File Picker</summary>
+    /// <summary>
+    /// Opens the Merge Workspace Without Starting a File Picker
+    /// </summary>
     /// <param name="sender">Menu Item</param>
     /// <param name="e">Click Event</param>
     private async void OnCombinePKGPartsClicked(object? sender, EventArgs e)
@@ -52,7 +56,9 @@ public partial class MainPage
         }
     }
 
-    /// <summary>Restores Shell Interaction After The Merge Tool Closes</summary>
+    /// <summary>
+    /// Restores Shell Interaction After the Merge Tool Closes
+    /// </summary>
     /// <param name="sender">Merge View</param>
     /// <param name="e">Event Arguments</param>
     private void OnMergeClosed(object? sender, EventArgs e)
@@ -69,7 +75,9 @@ public partial class MainPage
         SetInteractionBusy(false);
     }
 
-    /// <summary>Gets The Window Handle For Native File Pickers</summary>
+    /// <summary>
+    /// Gets the Window Handle for Native File Pickers
+    /// </summary>
     /// <returns>Window Handle</returns>
     private nint GetToolsWindowHandle()
     {
@@ -81,7 +89,9 @@ public partial class MainPage
         return WinRT.Interop.WindowNative.GetWindowHandle(nativeWindow);
     }
 
-    /// <summary>Applies PFS creation timestamps to selected PKG and DAT files.</summary>
+    /// <summary>
+    /// Applies PFS Creation Timestamps to Selected PKG and DAT Files
+    /// </summary>
     /// <param name="sender">Menu Item</param>
     /// <param name="e">Click Event</param>
     private async void OnSetFileMetadataClicked(object? sender, EventArgs e)
@@ -100,7 +110,8 @@ public partial class MainPage
             List<string> selected = await PackagePartsPicker.PickFilesAsync(
                 GetToolsWindowHandle(),
                 "PKG/PFS Files (*.pkg, *.dat)\0*.pkg;*.dat\0\0",
-                "Select files"
+                "Select files",
+                LastUsedPathKeys.METADATA_INPUT
             );
 
             string[] paths = [.. selected];
@@ -162,7 +173,9 @@ public partial class MainPage
         }
     }
 
-    /// <summary>Shows a progress overlay independent of the document host.</summary>
+    /// <summary>
+    /// Shows a Progress Overlay Independent of the Document Host
+    /// </summary>
     /// <param name="status">Status Label</param>
     /// <param name="bar">Progress Bar</param>
     /// <returns>Overlay</returns>
@@ -198,7 +211,9 @@ public partial class MainPage
         return overlay;
     }
 
-    /// <summary>Updates each file separately and records every failure.</summary>
+    /// <summary>
+    /// Updates Each File Separately and Records Every Failure
+    /// </summary>
     /// <param name="paths">Selected Paths</param>
     /// <param name="progress">Progress Callback</param>
     /// <returns>Per-File Failures</returns>
@@ -244,7 +259,7 @@ public partial class MainPage
 
                     PFSHeaderModel header = PFSHeaderModel.ReadFromStream(stream);
 
-                    timestamp = DateTimeOffset.FromUnixTimeSeconds(header.InodeBlockSignature.Time1_sec).UtcDateTime;
+                    timestamp = DateTimeOffset.FromUnixTimeSeconds(header.InodeBlockSignature.Time1Seconds).UtcDateTime;
                 }
 
                 File.SetCreationTimeUtc(path, timestamp);

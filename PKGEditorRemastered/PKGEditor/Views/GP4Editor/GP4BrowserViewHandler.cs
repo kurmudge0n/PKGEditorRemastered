@@ -2,13 +2,17 @@ using Microsoft.Maui.Handlers;
 
 namespace PKGEditorRemastered.PKGEditor.Views.GP4Editor;
 
-/// <summary>Hosts the native GP4 browser.</summary>
+/// <summary>
+/// Hosts the Native GP4 Browser
+/// </summary>
 public sealed class GP4BrowserViewHandler : ViewHandler<GP4BrowserView, GP4BrowserPlatformView>
 {
 
     #region Constructors
 
-    /// <summary>Creates a GP4 browser handler.</summary>
+    /// <summary>
+    /// Creates a GP4 Browser Handler
+    /// </summary>
     public GP4BrowserViewHandler() : base(ViewMapper)
     {
     }
@@ -17,14 +21,18 @@ public sealed class GP4BrowserViewHandler : ViewHandler<GP4BrowserView, GP4Brows
 
     #region Protected Methods
 
-    /// <summary>Creates the native control.</summary>
+    /// <summary>
+    /// Creates the Native Control
+    /// </summary>
     /// <returns>Native Browser</returns>
     protected override GP4BrowserPlatformView CreatePlatformView()
     {
         return new();
     }
 
-    /// <summary>Connects the native event handlers.</summary>
+    /// <summary>
+    /// Connects the Native Event Handlers
+    /// </summary>
     /// <param name="platformView">Native Browser</param>
     protected override void ConnectHandler(GP4BrowserPlatformView platformView)
     {
@@ -33,7 +41,9 @@ public sealed class GP4BrowserViewHandler : ViewHandler<GP4BrowserView, GP4Brows
         platformView.Connect(VirtualView);
     }
 
-    /// <summary>Disconnects native event handlers.</summary>
+    /// <summary>
+    /// Disconnects Native Event Handlers
+    /// </summary>
     /// <param name="platformView">Native Browser</param>
     protected override void DisconnectHandler(GP4BrowserPlatformView platformView)
     {

@@ -1,9 +1,9 @@
 using PKGEditorRemastered.Helpers;
 
-namespace PKGEditorRemastered.PFS.Builders;
+namespace PKGEditorRemastered.PFS.Structures;
 
 /// <summary>
-/// Describes a PlayStation file system block region to sign and the location where its signature is written.
+/// Describes a PlayStation File System Block Region to Sign and the Location Where Its Signature Is Written
 /// </summary>
 /// <param name="block">Block Index</param>
 /// <param name="offset">Signature Byte Offset</param>
@@ -18,17 +18,17 @@ internal struct PFSBlockSignatureInfoStruct(
     #region Fields
 
     /// <summary>
-    /// The zero-based block index identifying the start of the data to sign.
+    /// The Zero-Based Block Index Identifying the Start of the Data to Sign
     /// </summary>
     public long Block = block;
 
     /// <summary>
-    /// The absolute byte offset where the signature and block index are written in the PFS image.
+    /// The Absolute Byte Offset Where the Signature and Block Index Are Written in the PFS Image
     /// </summary>
     public long Offset = offset;
 
     /// <summary>
-    /// The number of bytes to sign, starting at the beginning of the specified block.
+    /// The Number of Bytes to Sign, Starting at the Beginning of the Specified Block
     /// </summary>
     public int Size = size;
 

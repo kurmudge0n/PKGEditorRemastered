@@ -6,7 +6,7 @@ using TableView = WinUI.TableView.TableView;
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 
 /// <summary>
-/// Hosts A Standard Windows Data Grid With Built-In Sorting And Selection
+/// Hosts a Standard Windows Data Grid with Built-in Sorting and Selection
 /// </summary>
 public sealed partial class StandardDataGridView : View
 {
@@ -26,7 +26,7 @@ public sealed partial class StandardDataGridView : View
     #region Properties
 
     /// <summary>
-    /// Selected Entries Used By Browser Actions
+    /// Selected Entries Used by Browser Actions
     /// </summary>
     public IList<object> SelectedItems => _grid?.SelectedItems ?? _detachedSelection;
 
@@ -40,7 +40,7 @@ public sealed partial class StandardDataGridView : View
     #region Public Methods
 
     /// <summary>
-    /// Configures Columns And Selection Without Reimplementing Grid Layout
+    /// Configures Columns and Selection Without Reimplementing Grid Layout
     /// </summary>
     /// <param name="columns">Column Definitions</param>
     /// <param name="multiple">Whether File Selection Is Enabled</param>
@@ -64,7 +64,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Replaces The Current Folder Or Package Entries
+    /// Replaces the Current Folder or Package Entries
     /// </summary>
     /// <param name="items">Original Entries</param>
     public void SetItems(IEnumerable<object> items)
@@ -90,7 +90,7 @@ public sealed partial class StandardDataGridView : View
     #region Internal Methods
 
     /// <summary>
-    /// Attaches The Native Grid
+    /// Attaches the Native Grid
     /// </summary>
     /// <param name="grid">Native Grid</param>
     internal void Connect(TableView grid)
@@ -149,7 +149,7 @@ public sealed partial class StandardDataGridView : View
     #region Private Methods
 
     /// <summary>
-    /// Uses Native Columns And The Native Select-All Corner Checkbox
+    /// Uses Native Columns and the Native Select-All Corner Checkbox
     /// </summary>
     /// <param name="grid">Native Grid</param>
     private void ConfigureGrid(TableView grid)
@@ -243,7 +243,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Applies The Browser Palette When The System Theme Changes
+    /// Applies the Browser Palette When the System Theme Changes
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Theme Event</param>
@@ -256,7 +256,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Shares The PFS Browser Blue-Gray Palette Across All Native Grids
+    /// Shares the PFS Browser Blue-Gray Palette Across All Native Grids
     /// </summary>
     /// <param name="grid">Native Grid</param>
     private static void ConfigureTheme(TableView grid)
@@ -321,7 +321,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Forwards Native Selection Changes To Browser Actions
+    /// Forwards Native Selection Changes to Browser Actions
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Selection Change</param>
@@ -334,7 +334,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Preserves Selection Before Built-In Column Sorting
+    /// Preserves Selection Before Built-in Column Sorting
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Sort Request</param>
@@ -347,7 +347,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Preserves Selection Before Clearing A Native Sort
+    /// Preserves Selection Before Clearing a Native Sort
     /// </summary>
     /// <param name="sender">Native Grid</param>
     /// <param name="e">Clear Sort Request</param>
@@ -360,7 +360,7 @@ public sealed partial class StandardDataGridView : View
     }
 
     /// <summary>
-    /// Restores Row Identities After The Grid Reorders Its Collection View
+    /// Restores Row Identities After the Grid Reorders Its Collection View
     /// </summary>
     /// <param name="grid">Native Grid</param>
     private void PreserveSortSelection(TableView grid)

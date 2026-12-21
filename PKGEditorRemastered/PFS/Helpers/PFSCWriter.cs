@@ -1,10 +1,11 @@
 using PKGEditorRemastered.Helpers;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Writes PlayStation file system container headers and block offset tables to streams.
+/// Writes PlayStation File System Container Headers and Block Offset Tables to Streams
 /// </summary>
 /// <remarks>
 /// PFSC Header Details (NUM_BLOCKS = CEIL(size / BLOCK_SIZE).
@@ -26,7 +27,7 @@ internal class PFSCWriter
     #region Constants
 
     /// <summary>
-    /// The block size used by the PFS writer.
+    /// The Block Size Used by the PFS Writer
     /// </summary>
     private const int BLOCK_SIZE = Constants.HEX_10000;
 
@@ -35,7 +36,7 @@ internal class PFSCWriter
     #region Fields
 
     /// <summary>
-    /// The number of blocks.
+    /// The Number of Blocks
     /// </summary>
     private readonly long _numBlocks;
 
@@ -44,7 +45,7 @@ internal class PFSCWriter
     #region Properties
 
     /// <summary>
-    /// The size of the header.
+    /// The Size of the Header
     /// </summary>
     public long HeaderSize { get; private set; }
 
@@ -53,7 +54,7 @@ internal class PFSCWriter
     #region Constructors
 
     /// <summary>
-    /// Constructor.
+    /// Constructor
     /// </summary>
     /// <param name="size">Data Size</param>
     public PFSCWriter(long size)
@@ -80,7 +81,7 @@ internal class PFSCWriter
     #region Public Methods
 
     /// <summary>
-    /// Writes the PlayStation File System Container header and block offset table to the provided stream.
+    /// Writes the PlayStation File System Container Header and Block Offset Table to the Provided Stream
     /// </summary>
     /// <param name="stream">Stream</param>
     public void WritePFSCHeader(Stream stream)
@@ -88,28 +89,28 @@ internal class PFSCWriter
         long start = stream.Position;
 
         // Write the PlayStation File System Container (PFSC) magic number (4 bytes).
-        stream.WriteInt32BE(Constants.MAGIC_PSFC_BE);
+        stream.WriteSignedInt(Constants.MAGIC_PSFC_BE, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
 
         // Write the unknown value (8 bytes) as two 32-bit integers.
-        stream.WriteLE(0);
+        stream.WriteSignedInt(0, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the block size (4 bytes) and block size (8 bytes).
-        stream.WriteLE(6);
+        stream.WriteSignedInt(6, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the block offsets pointer (4 bytes) and data start (8 bytes).
-        stream.WriteLE(BLOCK_SIZE);
+        stream.WriteSignedInt(BLOCK_SIZE, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the data length (8 bytes).
-        stream.WriteLE((long)BLOCK_SIZE);
+        stream.WriteSignedInt(BLOCK_SIZE, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the block offsets pointer (8 bytes) and data start (8 bytes).
-        stream.WriteLE((long)Constants.HEX_400);
+        stream.WriteSignedInt(Constants.HEX_400, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the data length (8 bytes).
-        stream.WriteLE(HeaderSize);
+        stream.WriteSignedInt(HeaderSize, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
 
         // Write the number of blocks (8 bytes).
-        stream.WriteLE(_numBlocks * BLOCK_SIZE);
+        stream.WriteSignedInt(_numBlocks * BLOCK_SIZE, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
 
         // Move the stream position to the start of the block offset table.
         stream.Position = start + Constants.HEX_400;
@@ -117,7 +118,7 @@ internal class PFSCWriter
         // Write the block offsets for each block in the container.
         for (long i = 0; i <= _numBlocks; i++)
         {
-            stream.WriteLE(HeaderSize + (i * BLOCK_SIZE));
+            stream.WriteSignedInt(HeaderSize + (i * BLOCK_SIZE), BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
         }
 
         // Move the stream position to the end of the header.

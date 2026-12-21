@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Identifies the source used to build a detached browser snapshot.
+/// Identifies the Source Used to Build a Detached Browser Snapshot
 /// </summary>
 /// <param name="Path">Canonical Source Path</param>
 /// <param name="Length">Source Length In Bytes</param>

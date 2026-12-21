@@ -12,8 +12,8 @@ using PKGData = PKGEditorRemastered.PKG.PKG;
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Provides operations for capturing and verifying PlayStation file system source identity and exporting
-/// individual files safely.
+/// Provides Operations for Capturing and Verifying PlayStation File System Source Identity and Extracting
+/// Individual Files Safely
 /// </summary>
 /// <remarks>
 ///     Notes: <list type="bullet">
@@ -23,13 +23,13 @@ namespace PKGEditorRemastered.PFS.Helpers;
 ///         <item>Source and destination paths through symbolic links or junctions are deliberately rejected.</item>
 ///     </list>
 /// </remarks>
-public static class PFSFileExporter
+public static class PFSFileExtractor
 {
 
     #region Public Methods
 
     /// <summary>
-    /// Captures the identity metadata of the file at the specified path.
+    /// Captures the Identity Metadata of the File at the Specified Path
     /// </summary>
     /// <remarks>The path must identify a regular file.</remarks>
     /// <param name="filePath">File Path</param>
@@ -50,11 +50,11 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Ensures that a snapshot still refers to the same source length and timestamp.
+    /// Ensures That a Snapshot Still Refers to the Same Source Length and Timestamp
     /// </summary>
     /// <param name="source">Captured Source Identity</param>
     /// <exception cref="IOException">
-    /// The source changed; reopen the browser before exporting.
+    /// The source changed; reopen the browser before extracting.
     /// </exception>
     public static void EnsureSourceUnchanged(PFSSourceModel source)
     {
@@ -64,12 +64,12 @@ public static class PFSFileExporter
 
         if (current != source)
         {
-            throw new IOException("The source image changed. Reopen the browser before exporting.");
+            throw new IOException("The source image changed. Reopen the browser before extracting.");
         }
     }
 
     /// <summary>
-    /// Asynchronously exports one file from a selected PFS image to the specified destination.
+    /// Asynchronously Extracts One File From a Selected PFS Image to the Specified Destination
     /// </summary>
     /// <param name="sourcePath">Source PKG or Standalone PFS/PFSC Image Path</param>
     /// <param name="isPKG">Whether The Source is a PKG</param>
@@ -90,7 +90,7 @@ public static class PFSFileExporter
     ///         A standalone PFSC image is decoded to read its filesystem regardless of <paramref name="decompress"/>.
     ///     </item>
     ///     <item>
-    ///         Exported file data is decrypted by the filesystem reader; disabling decompression preserves the stored
+    ///         Extracted file data is decrypted by the filesystem reader; disabling decompression preserves the stored
     ///         compressed data, not ciphertext.
     ///     </item>
     ///     <item>Selecting the inner PFS image or supplying a passcode requires a PKG.</item>
@@ -100,19 +100,19 @@ public static class PFSFileExporter
     ///         the operation fails if the destination already exists.
     ///     </item>
     ///     <item>The destination is written only after the complete file has been copied.</item>
-    ///     <item>Cancellation after commit cannot undo export.</item>
+    ///     <item>Cancellation after commit cannot undo extraction.</item>
     /// </list>
     /// </remarks>
     /// <returns>
     /// A warning if an embedded key was used or the passcode was ignored; otherwise, <see langword="null"/>.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// The source path, destination, or export options are invalid.
+    /// The source path, destination, or extraction options are invalid.
     /// </exception>
     /// <exception cref="IOException">
     /// The source changed, the selected file is missing, or an I/O operation failed.
     /// </exception>
-    public static Task<string?> ExportAsync(
+    public static Task<string?> ExtractAsync(
         string sourcePath,
         bool isPKG,
         byte[]? ekpfs,
@@ -153,7 +153,7 @@ public static class PFSFileExporter
             throw new ArgumentException("The captured source does not match the requested image.", nameof(source));
         }
 
-        // If the source path is the same as the destination, then the export would overwrite the source.
+        // If the source path is the same as the destination, then the extraction would overwrite the source.
         if (string.Equals(fullPath, target, StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("The destination must not be the source image.", nameof(destination));
@@ -164,7 +164,7 @@ public static class PFSFileExporter
         byte[]? tweakCopy = tweakKey?.ToArray();
 
         return Task.Run(
-            () => Export(
+            () => Extract(
                 fullPath,
                 isPKG,
                 ekpfsCopy,
@@ -188,7 +188,7 @@ public static class PFSFileExporter
     #region Private Methods
 
     /// <summary>
-    /// Rejects ambiguous filesystem selection paths instead of normalizing them into another selection.
+    /// Rejects Ambiguous Filesystem Selection Paths Instead of Normalizing Them Into Another Selection
     /// </summary>
     /// <param name="path">PFS Relative File Path</param>
     private static void ValidateSelection(string path)
@@ -212,7 +212,7 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Validates mutually exclusive key and passcode inputs without including secrets in diagnostics.
+    /// Validates Mutually Exclusive Key and Passcode Inputs Without Including Secrets in Diagnostics
     /// </summary>
     /// <param name="ekpfs"><i>(Optional)</i> EKPFS Key</param>
     /// <param name="data"><i>(Optional)</i> XTS Data Key</param>
@@ -266,7 +266,7 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Rejects reparse points in existing path components to prevent source aliases and redirected destinations.
+    /// Rejects Reparse Points in Existing Path Components to Prevent Source Aliases and Redirected Destinations
     /// </summary>
     /// <param name="path">Canonical Local Path</param>
     private static void RejectLinks(string path)
@@ -287,7 +287,7 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Exports one file from a selected PFS image to the specified destination, returning an optional warning.
+    /// Extracts One File From a Selected PFS Image to the Specified Destination, Returning an Optional Warning
     /// </summary>
     /// <param name="sourcePath">Canonical Source Path</param>
     /// <param name="isPKG">Whether The Source is a PKG</param>
@@ -305,7 +305,7 @@ public static class PFSFileExporter
     /// <returns>
     /// A warning if an embedded key was used or the passcode was ignored; otherwise, <see langword="null"/>.
     /// </returns>
-    private static string? Export(
+    private static string? Extract(
         string sourcePath,
         bool isPKG,
         byte[]? ekpfs,
@@ -400,7 +400,7 @@ public static class PFSFileExporter
             PFSHeaderModel header = PFSHeaderModel.ReadFromStream(headerStream);
 
             // If the outer PFS is encrypted, then attempt to recover an embedded key or derive one from the passcode.
-            if (header.Mode.HasFlag(PFS_MODE.Encrypted))
+            if (header.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
             {
                 PKGData package = new PKGReader(file).ReadPKG();
                 string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
@@ -409,7 +409,7 @@ public static class PFSFileExporter
                 // an embedded key.
                 if (package.CheckPasscode(candidate))
                 {
-                    ekpfs = Crypto.ComputeKeys(package.Header.content_id, candidate, 1);
+                    ekpfs = Utilities.ComputeKeys(package.Header.ContentID, candidate, 1);
                 }
                 else
                 {
@@ -447,14 +447,15 @@ public static class PFSFileExporter
         string directory = Path.GetDirectoryName(targetPath)
             ?? throw new ArgumentException("The destination must identify a file.", nameof(targetPath));
 
-        string sibling = Path.Combine(directory, $".pfs-export-{Guid.NewGuid():N}.tmp");
+        string sibling = Path.Combine(directory, $".pfs-extract-{Guid.NewGuid():N}.tmp");
         bool ownsSibling = false;
 
-        // If the sibling file already exists, then the export operation will fail; otherwise, it will be deleted
+        // If the sibling file already exists, then the extraction operation will fail; otherwise, it will be deleted
         // in the finally block.
         try
         {
-            // Create the sibling file with exclusive access to prevent other processes from interfering with the export.
+            // Create the sibling file with exclusive access to prevent other processes from interfering with
+            // the extraction.
             using (FileStream output = new(sibling, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 ownsSibling = true;
@@ -490,8 +491,8 @@ public static class PFSFileExporter
     }
 
     /// <summary>
-    /// Copies the contents of the selected PFS file (without padded output tails) to the output stream, optionally
-    /// decompressing PFSC content.
+    /// Copies the Contents of the Selected PFS File (Without Padded Output Tails) to the Output Stream, Optionally
+    /// Decompressing PFSC Content
     /// </summary>
     /// <param name="file">Selected PFS File</param>
     /// <param name="stream">New Destination Stream</param>

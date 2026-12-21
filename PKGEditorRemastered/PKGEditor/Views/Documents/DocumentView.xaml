@@ -45,7 +45,6 @@
 
                 <Grid x:Name="PackageExportPanel" Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="False">
                     <Button x:Name="ExtractButton" Text="Export to GP4 Project" Padding="12,4,12,4" Clicked="OnExtractClicked" ToolTipProperties.Text="Extract the package into a GP4 project and its files." />
-                    <ProgressBar x:Name="GP4ProgressBar" Grid.Column="1" Progress="0" VerticalOptions="Center" />
                 </Grid>
 
                 <Grid x:Name="PKGHeaderPanel" Grid.Row="2" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="8">
@@ -164,7 +163,7 @@
                 <VerticalStackLayout Spacing="4">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                         <Label Text="Output folder or file path" FontAttributes="Bold" VerticalOptions="Center" />
-                        <Entry x:Name="OutputPathEntry" Grid.Column="1" HeightRequest="32" Placeholder="Enter an output folder or output file path" />
+                        <Entry x:Name="OutputPathEntry" Grid.Column="1" HeightRequest="32" Placeholder="Enter an output folder or output file path" Unfocused="OnOutputPathUnfocused" />
                         <Button x:Name="BrowseOutputButton" Grid.Column="2" Padding="12,4" Text="Browse..." Clicked="OnBrowseOutputClicked" ToolTipProperties.Text="Choose the output folder or file for the current operation." />
                     </Grid>
                     <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center">

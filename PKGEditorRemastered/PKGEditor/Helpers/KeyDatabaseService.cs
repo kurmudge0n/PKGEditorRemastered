@@ -5,38 +5,55 @@ using System.Text.Json;
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
 /// <summary>
-/// Stores plaintext passcodes and hexadecimal encryption keys in the legacy JSON dictionary format.
+/// Stores Plaintext Passcodes and Hexadecimal Encryption Keys in the Legacy JSON Dictionary Format
 /// </summary>
 /// <remarks>
 /// Use <see cref="Shared"/> for concurrent documents, or <see cref="Load"/> for an isolated snapshot.
 /// Lookups return null when absent; updates affect memory only until <see cref="Save"/> succeeds.
 /// Save merges only this instance's pending updates into the latest file, preserving unrelated entries.
 /// Calls and saves to the same path are serialized within this process; conflicting updates use the
-/// last successful save. External writers must coordinate separately. No legacy database is imported.
-/// Missing files load as empty; malformed JSON, invalid schema and I/O errors propagate to the caller.
-/// Keys are not logged or encrypted. Callers must handle errors without logging secret values.
+/// last successful save. An existing database in the previous default location is copied once when the
+/// new default file does not exist. Missing files load as empty; malformed JSON, invalid schema and I/O
+/// errors propagate to the caller. Keys are not logged or encrypted; callers must not log secret values.
 /// </remarks>
 public sealed class KeyDatabaseService
 {
 
     #region Fields
 
-    /// <summary>Locks Shared By Database Paths Within This Process</summary>
+    /// <summary>
+    /// Locks Shared by Database Paths Within This Process
+    /// </summary>
     private static readonly ConcurrentDictionary<string, object> s_pathLocks = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Lazily Loaded Default Service</summary>
+    /// <summary>
+    /// Lazily Loaded Default Service
+    /// </summary>
     private static readonly Lazy<KeyDatabaseService> s_sharedInstance = new(() => Load());
 
-    /// <summary>Legacy JSON Serialization Options</summary>
+    /// <summary>
+    /// Synchronizes Default Database Path Initialization
+    /// </summary>
+    private static readonly Lock s_defaultPathLock = new();
+
+    /// <summary>
+    /// Legacy JSON Serialization Options
+    /// </summary>
     private static readonly JsonSerializerOptions s_serializerOptions = new() { WriteIndented = true };
 
-    /// <summary>Synchronization Lock For This Database Path</summary>
+    /// <summary>
+    /// Synchronization Lock for This Database Path
+    /// </summary>
     private readonly object _sync;
 
-    /// <summary>Current Database Snapshot</summary>
+    /// <summary>
+    /// Current Database Snapshot
+    /// </summary>
     private KeyDatabaseModel _database;
 
-    /// <summary>Updates Awaiting Successful Persistence</summary>
+    /// <summary>
+    /// Updates Awaiting Successful Persistence
+    /// </summary>
     private readonly KeyDatabaseModel _pending = new();
 
     #endregion Fields
@@ -44,27 +61,30 @@ public sealed class KeyDatabaseService
     #region Properties
 
     /// <summary>
-    /// Gets the default location: %APPDATA%\PKG Editor Remastered\keydb.json.
+    /// Gets the Default Location Beside the MAUI Preferences File
     /// </summary>
-    public static string DefaultPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "PKG Editor Remastered",
-        "keydb.json");
+    public static string DefaultPath { get; } = ResolveDefaultPath();
 
     /// <summary>
-    /// Gets the lazily loaded, thread-safe default service shared by all documents.
-    /// The first access can throw the same errors as <see cref="Load"/>.
+    /// Gets the Lazily Loaded, Thread-Safe Default Service Shared by All Documents
     /// </summary>
+    /// <remarks>
+    /// The first access can throw the same errors as <see cref="Load"/>.
+    /// </remarks>
     public static KeyDatabaseService Shared => s_sharedInstance.Value;
 
-    /// <summary>Gets the absolute file path used by this instance.</summary>
+    /// <summary>
+    /// Gets the Absolute File Path Used by This Instance
+    /// </summary>
     public string FilePath { get; }
 
     #endregion Properties
 
     #region Constructors
 
-    /// <summary>Initializes An Isolated Snapshot Sharing Its Path's Synchronization Lock</summary>
+    /// <summary>
+    /// Initializes an Isolated Snapshot Sharing Its Path's Synchronization Lock
+    /// </summary>
     /// <param name="path">Database Path</param>
     /// <param name="pathLock">Shared Path Lock</param>
     /// <param name="initial">Initial Snapshot</param>
@@ -86,8 +106,8 @@ public sealed class KeyDatabaseService
     #region Public Methods
 
     /// <summary>
-    /// Loads a new service snapshot from path, or <see cref="DefaultPath"/> when path is null.
-    /// A missing file returns an empty service without creating directories or files.
+    /// Loads a New Service Snapshot From Path, or <see cref="DefaultPath"/> When Path Is Null.
+    /// A Missing File Returns an Empty Service Without Creating Directories or Files
     /// </summary>
     /// <param name="path">Optional JSON database path; relative paths are resolved at load time.</param>
     /// <returns>A new service containing all valid entries from the file.</returns>
@@ -106,7 +126,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Returns the plaintext passcode for contentId, or null if absent.</summary>
+    /// <summary>
+    /// Returns the Plaintext Passcode for contentId, or Null If Absent
+    /// </summary>
     public string? GetPasscode(string contentId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contentId);
@@ -117,7 +139,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Returns the stored hexadecimal EKPFS key for contentId, or null if absent.</summary>
+    /// <summary>
+    /// Returns the Stored Hexadecimal EKPFS Key for contentId, or Null If Absent
+    /// </summary>
     public string? GetEKPFS(string contentId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contentId);
@@ -129,9 +153,11 @@ public sealed class KeyDatabaseService
     }
 
     /// <summary>
-    /// Returns the digest-specific XTS pair, falling back to the legacy content-ID entry,
-    /// or null when neither exists. The returned pair is immutable.
+    /// Returns the Digest-Specific XTS Pair, Falling Back to the Legacy Content-ID Entry, or Null When Neither Exists
     /// </summary>
+    /// <remarks>
+    /// The returned pair is immutable.
+    /// </remarks>
     /// <param name="contentId">Package content ID, matched ordinally and case-sensitively.</param>
     /// <param name="pfsImageDigest">PFS image digest containing at least four bytes.</param>
     /// <returns>The Data/Tweak hexadecimal strings, or null.</returns>
@@ -145,7 +171,12 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Sets a plaintext passcode in memory. Call Save to persist it.</summary>
+    /// <summary>
+    /// Sets a Plaintext Passcode in Memory
+    /// </summary>
+    /// <remarks>
+    /// Call Save to persist it.
+    /// </remarks>
     public void SetPasscode(string contentId, string passcode)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contentId);
@@ -159,7 +190,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Sets a hexadecimal EKPFS string in memory. Call Save to persist it.</summary>
+    /// <summary>
+    /// Sets a Hexadecimal EKPFS String in Memory. Call Save to Persist It
+    /// </summary>
     /// <remarks>Strings are stored verbatim, without imposing new restrictions on legacy values.</remarks>
     public void SetEKPFS(string contentId, string ekpfs)
     {
@@ -175,9 +208,11 @@ public sealed class KeyDatabaseService
     }
 
     /// <summary>
-    /// Sets a digest-specific hexadecimal XTS pair in memory, leaving any legacy fallback intact.
-    /// Call Save to persist it. Strings are stored verbatim.
+    /// Sets a Digest-Specific Hexadecimal XTS Pair in Memory, Leaving Any Legacy Fallback Intact
     /// </summary>
+    /// <remarks>
+    /// Call Save to persist it. Strings are stored verbatim.
+    /// </remarks>
     public void SetXTS(
         string contentId,
         ReadOnlySpan<byte> pfsImageDigest,
@@ -200,7 +235,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Returns contentId + '-' + the first four digest bytes as uppercase hexadecimal.</summary>
+    /// <summary>
+    /// Returns contentId + '-' + the First Four Digest Bytes as Uppercase Hexadecimal
+    /// </summary>
     /// <exception cref="ArgumentException">The content ID is blank or the digest is shorter than four bytes.</exception>
     public static string GetXTSEntryId(string contentId, ReadOnlySpan<byte> pfsImageDigest)
     {
@@ -218,8 +255,8 @@ public sealed class KeyDatabaseService
     }
 
     /// <summary>
-    /// Merges pending updates with the latest on-disk entries and atomically replaces the JSON file.
-    /// Creates the destination directory if needed. A successful save refreshes this instance's snapshot.
+    /// Merges Pending Updates with the Latest on-Disk Entries and Atomically Replaces the JSON File.
+    /// Creates the Destination Directory If Needed. A Successful Save Refreshes This Instance's Snapshot
     /// </summary>
     /// <remarks>
     /// Malformed existing files are never overwritten. A failed save retains pending updates for retry.
@@ -296,7 +333,62 @@ public sealed class KeyDatabaseService
 
     #region Private Methods
 
-    /// <summary>Reads And Validates A Legacy JSON Key Database</summary>
+    /// <summary>
+    /// Resolves the Database Path Beside MAUI's Preferences File and Preserves Existing Key Databases
+    /// </summary>
+    /// <returns>Default Key Database Path</returns>
+    private static string ResolveDefaultPath()
+    {
+        string appDataDirectory = FileSystem.AppDataDirectory;
+        string settingsDirectory = Path.GetFullPath(Path.Combine(appDataDirectory, "..", "Settings"));
+        string destination = Path.Combine(settingsDirectory, "keydb.json");
+        string legacyPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "PKG Editor Remastered",
+            "keydb.json"
+        );
+
+        lock (s_defaultPathLock)
+        {
+            if (File.Exists(destination) || !File.Exists(legacyPath))
+            {
+                return destination;
+            }
+
+            _ = Directory.CreateDirectory(settingsDirectory);
+
+            string stagingPath = Path.Combine(settingsDirectory, $".keydb-{Guid.NewGuid():N}.json");
+
+            try
+            {
+                File.Copy(legacyPath, stagingPath);
+                File.Move(stagingPath, destination);
+            }
+            catch (Exception migrationError)
+            {
+                try
+                {
+                    File.Delete(stagingPath);
+                }
+                catch (Exception cleanupError)
+                {
+                    throw new AggregateException(
+                        "Key database migration and staging-file cleanup failed.",
+                        migrationError,
+                        cleanupError
+                    );
+                }
+
+                throw;
+            }
+        }
+
+        return destination;
+    }
+
+    /// <summary>
+    /// Reads and Validates a Legacy JSON Key Database
+    /// </summary>
     /// <param name="path">Database Path</param>
     /// <returns>Validated Snapshot Or An Empty Snapshot When The File Does Not Exist</returns>
     private static KeyDatabaseModel ReadDatabase(string path)
@@ -369,7 +461,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Enumerates An Object's Unique, Nonblank JSON Members</summary>
+    /// <summary>
+    /// Enumerates an Object's Unique, Nonblank JSON Members
+    /// </summary>
     /// <param name="element">JSON Object</param>
     /// <returns>Validated JSON Members</returns>
     private static IEnumerable<JsonProperty> GetMembers(JsonElement element)
@@ -392,7 +486,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Reads A Validated JSON Object Into A String Dictionary</summary>
+    /// <summary>
+    /// Reads a Validated JSON Object Into a String Dictionary
+    /// </summary>
     /// <param name="element">JSON Object</param>
     /// <param name="destination">Destination Dictionary</param>
     private static void ReadStrings(JsonElement element, Dictionary<string, string> destination)
@@ -403,7 +499,9 @@ public sealed class KeyDatabaseService
         }
     }
 
-    /// <summary>Reads A Required JSON String Without Accepting Null Or Other Value Types</summary>
+    /// <summary>
+    /// Reads a Required JSON String Without Accepting Null or Other Value Types
+    /// </summary>
     /// <param name="element">JSON Value</param>
     /// <returns>Validated String</returns>
     private static string ReadString(JsonElement element)
@@ -416,14 +514,18 @@ public sealed class KeyDatabaseService
         return element.GetString() ?? throw InvalidSchema();
     }
 
-    /// <summary>Creates A Key Database Schema Validation Error</summary>
+    /// <summary>
+    /// Creates a Key Database Schema Validation Error
+    /// </summary>
     /// <returns>Schema Validation Error</returns>
     private static InvalidDataException InvalidSchema()
     {
         return new("The key database has an invalid JSON dictionary schema.");
     }
 
-    /// <summary>Merges Only Pending Entries Into The Latest Database Snapshot</summary>
+    /// <summary>
+    /// Merges Only Pending Entries Into the Latest Database Snapshot
+    /// </summary>
     /// <typeparam name="T">Stored Value Type</typeparam>
     /// <param name="destination">Latest Stored Entries</param>
     /// <param name="updates">Pending Entries</param>

@@ -1,12 +1,13 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
+using PKGEditorRemastered.PFS.Structures;
 using System.IO.Compression;
 using System.IO.MemoryMappedFiles;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 
 /// <summary>
-/// Reads uncompressed and compressed sectors from a PlayStation file system container file.
+/// Reads Uncompressed and Compressed Sectors From a PlayStation File System Container File
 /// </summary>
 /// <remarks>
 /// Provides access to PlayStation file system container data through stream or byte-array reads and manages
@@ -18,7 +19,7 @@ public partial class PFSCReader : IMemoryReader
     #region Fields
 
     /// <summary>
-    /// Provides access to memory for PFS operations.
+    /// Provides Access to Memory for PFS Operations
     /// </summary>
     private readonly IMemoryAccessor _accessor;
 
@@ -37,7 +38,7 @@ public partial class PFSCReader : IMemoryReader
     #region Properties
 
     /// <summary>
-    /// The size of each sector in bytes.
+    /// The Size of Each Sector in Bytes
     /// </summary>
     public int SectorSize
     {
@@ -107,7 +108,7 @@ public partial class PFSCReader : IMemoryReader
     #region Public Methods
 
     /// <summary>
-    /// Reads and decompresses a sector into the specified buffer.
+    /// Reads and Decompresses a Sector Into the Specified Buffer
     /// </summary>
     /// <param name="index">Zero-Based Sector Index</param>
     /// <param name="output">Output Buffer</param>
@@ -149,7 +150,7 @@ public partial class PFSCReader : IMemoryReader
     }
 
     /// <summary>
-    /// Reads data from the specified source offset and writes it to the destination stream.
+    /// Reads Data From the Specified Source Offset and Writes It to the Destination Stream
     /// </summary>
     /// <param name="startOffset">Starting Offset</param>
     /// <param name="byteCount">Byte Count</param>
@@ -164,7 +165,7 @@ public partial class PFSCReader : IMemoryReader
     }
 
     /// <summary>
-    /// Reads a specified number of bytes from the source at the given offset.
+    /// Reads a Specified Number of Bytes From the Source at the Given Offset
     /// </summary>
     /// <param name="startOffset">Starting Offset</param>
     /// <param name="targetBuffer">Read Buffer</param>
@@ -186,7 +187,7 @@ public partial class PFSCReader : IMemoryReader
     }
 
     /// <summary>
-    /// Copies a buffered source sector data into an output target buffer and advances the output offset.
+    /// Copies a Buffered Source Sector Data Into an Output Target Buffer and Advances the Output Offset
     /// </summary>
     /// <param name="sourceBuffer">Source Buffer</param>
     /// <param name="sourceStartOffset">Source Zero-Based Offset</param>
@@ -211,7 +212,7 @@ public partial class PFSCReader : IMemoryReader
     #region Private Methods
 
     /// <summary>
-    /// Reads a range of data from the source and writes it through the supplied callback.
+    /// Reads a Range of Data From the Source and Writes It Through the Supplied Callback
     /// </summary>
     /// <param name="startOffset">Start Offset</param>
     /// <param name="byteCount">Byte Count</param>

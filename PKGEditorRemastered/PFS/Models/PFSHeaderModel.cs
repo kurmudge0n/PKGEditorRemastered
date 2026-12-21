@@ -1,11 +1,12 @@
 using PKGEditorRemastered.Helpers;
+using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
 
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>
-/// Represents a PFS image suberblock.
+/// Represents a PlayStation File System Image Superblock (Header)
 /// </summary>
 public class PFSHeaderModel
 {
@@ -13,187 +14,258 @@ public class PFSHeaderModel
     #region Properties
 
     /// <summary>
-    /// Version
+    /// Format Version Number of the PlayStation File System Structure
+    /// <para/>(0x00, Int64)
     /// </summary>
-    public long Version = 1; // 1
+    /// <remarks>
+    /// Standard PS4 PFS images use version 1.
+    /// </remarks>
+    public long Version = 1;
 
     /// <summary>
-    /// Magic
+    /// Format Signature Used to Identify a Valid PFS Superblock
+    /// <para/>(0x08, Int64)
     /// </summary>
-    public long Magic = 20130315; // 20130315 (march 15 2013???)
+    /// <remarks>
+    /// Set to 20130315 (representing March 15, 2013, the date the format was finalized).
+    /// </remarks>
+    public long Magic = 20130315;
 
     /// <summary>
-    /// ID
+    /// Unique Identifier for the PFS Volume/Image
+    /// <para/>(0x10, Int64)
     /// </summary>
+    /// <remarks>
+    /// Typically set to 0 in retail and fake .pkg containers, or populated with a volume ID in writable
+    /// containers like save data.
+    /// </remarks>
     public long ID = 0;
 
     /// <summary>
-    /// Fmode
+    /// General File-Level Mode Attributes for the File System Container
+    /// <para/>(0x18, Byte / fmode)
     /// </summary>
-    public byte Fmode = 0;
+    /// <remarks>
+    /// Usually 0 in standard images.
+    /// </remarks>
+    public byte FileMode = 0;
 
     /// <summary>
-    /// Clean
+    /// Filesystem state flag indicating if the volume was cleanly unmounted.
+    /// <para/>(0x19, Byte / clean)
     /// </summary>
+    /// <remarks>
+    /// 0 for static read-only PKG images; updated during mount/unmount on writable volumes like save data.
+    /// </remarks>
     public byte Clean = 0;
 
     /// <summary>
-    /// Read Only
+    /// Indicates if the Filesystem is Strictly Read-Only
+    /// <para/>(0x1A, Byte / ronly)
     /// </summary>
+    /// <remarks>
+    /// 1 for read-only PKG images, 0 for writable volumes
+    /// </remarks>
     public byte ReadOnly = 0;
 
     /// <summary>
-    /// Rsv
+    /// Unused 1-Byte Padding Field
+    /// <para/>(0x1B, Byte / rsv)
     /// </summary>
-    public byte Rsv = 0;
+    /// <remarks>
+    /// Placed after ReadOnly to maintain 2-byte/4-byte memory alignment for the Mode field that follows.
+    /// </remarks>
+    public byte Reserved = 0;
 
     /// <summary>
-    /// Mode
+    /// Bitmask Specifying Core Filesystem Capabilities and Security Flags
+    /// <para/>(0x1C, UInt16 / mode)
     /// </summary>
-    public PFS_MODE Mode = PFS_MODE.UnknownFlagAlwaysSet;
+    public PFS_MODE_FLAGS Mode = PFS_MODE_FLAGS.CaseInsensitiveFilenames;
 
     /// <summary>
-    /// Unk1
+    /// Unmapped 2-byte Field (or Padding)
+    /// <para/>(0x1E, UInt16)
     /// </summary>
+    /// <remarks>
+    /// Immediately follows Mode to align the 32-bit BlockSize field on offset 0x20; value is usually 0.
+    /// </remarks>
     public ushort Unknown1 = 0;
 
     /// <summary>
-    /// Block Size
+    /// Size of a Single Filesystem Allocation Block in Bytes
+    /// <para/>(0x20, UInt32 / blocksz)
     /// </summary>
+    /// <remarks>
+    /// Standard PS4 PKG PFS images use 0x10000 (65,536 bytes / 64 KB), while save data images commonly
+    /// use 0x4000 (16 KB) or 0x8000 (32 KB).
+    /// </remarks>
     public uint BlockSize = Constants.HEX_10000;
 
     /// <summary>
-    /// N Backup
+    /// Number of Redundant Backup Copies of the PFS Superblock Stored in the Image
+    /// <para/>(0x24, UInt32 / nbackup)
     /// </summary>
-    public uint NBackup = 0;
+    /// <remarks>
+    /// 0 in read-only game PKG files, typically 1 in writable save data.
+    /// </remarks>
+    public uint NumBackups = 0;
 
     /// <summary>
-    /// This is always 1 for some reason.
+    /// Total Count of Primary Superblocks in the Image
+    /// <para/>(0x28, Int64 / nblock)
     /// </summary>
-    public long NBlock = 1;
+    /// <remarks>
+    /// Typically 1.
+    /// </remarks>
+    public long NumSuperblocks = 1;
 
     /// <summary>
-    /// Disk Inode Count
+    /// Total Number of Disk Inodes (Dinode) Allocated Across the Entire PFS Filesystem
+    /// <para/>(0x30, Int64 / ndinode)
     /// </summary>
+    /// <remarks>
+    /// One per file and directory.
+    /// </remarks>
     public long DiskInodeCount = 0;
 
     /// <summary>
-    /// The total number of blocks in the PFS image. This is used to calculate the size of the PFS image.
+    /// Total Number of Data Blocks in the PFS Image
+    /// <para/>(0x38, Int64 / ndblock)
     /// </summary>
+    /// <remarks>
+    /// Multiplying TotalBlockCount * BlockSize gives the total byte size of the PFS partition.
+    /// </remarks>
     public long TotalBlockCount = 0;
 
     /// <summary>
-    /// Disk Inode Block Count
+    /// Number of Filesystem Blocks Reserved Specifically for Storing the Disk Inode Table
+    /// <para/>(0x40, Int64 / ndinodeblock)
     /// </summary>
     public long DiskInodeBlockCount = 0;
 
     /// <summary>
-    /// Inode Block Signature
+    /// Embedded Superroot Disk Inode Structure (Dinode)
+    /// <para/>(0x48, Signed64BitDiskInodeModel / superroot_ino)
     /// </summary>
+    /// <remarks>
+    /// Rather than just a signature, this inline inode points directly to the block(s) containing the
+    /// root directory (/), acting as the entry point for traversing the entire filesystem hierarchy.
+    /// </remarks>
     public Signed64BitDiskInodeModel InodeBlockSignature = new()
     {
         Mode = 0,
-        Nlink = 1,
-        Flags = INODE_FLAGS.Readonly,
+        NumberOfLinks = 1,
+        Flag = INODE_FLAG.Readonly,
         Size = Constants.HEX_10000,
         SizeCompressed = Constants.HEX_10000,
         Blocks = 1,
     };
 
     /// <summary>
-    /// Unknown Index
+    /// An Unmapped 4-Byte Integer Field Located in the Extended Header Region After the Superroot Inode
+    /// <para/>(0x36C / Trailing Metadata)
     /// </summary>
+    /// <remarks>
+    /// Commonly 0 in standard PKG images; may be used for additional metadata or flags in writable volumes.
+    /// </remarks>
     public int UnknownIndex = 0;
 
     /// <summary>
-    /// Seed
+    /// A 16-byte Cryptographic Random Seed/Salt
+    /// <para/>(0x370, Byte[16] / seed)
     /// </summary>
+    /// <remarks>
+    /// Used alongside the volume passcode or EKPFS (PlayStation File System Encryption Key) to derive the
+    /// XTS encryption and HMAC signing keys for the PFS image.
+    /// </remarks>
     public byte[]? Seed;
 
     #endregion Properties
 
     /// <summary>
-    /// Write To Stream
+    /// Writes the PFS Header To a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public void WriteToStream(Stream s)
+    /// <param name="stream">Stream</param>
+    public void WriteToStream(Stream stream)
     {
-        long start = s.Position;
+        long start = stream.Position;
 
-        s.WriteInt64LE(Version);
-        s.WriteInt64LE(Magic);
-        s.WriteInt64LE(ID);
-        s.WriteByte(Fmode);
-        s.WriteByte(Clean);
-        s.WriteByte(ReadOnly);
-        s.WriteByte(Rsv);
-        s.WriteUInt16LE((ushort)Mode);
-        s.WriteUInt16LE(Unknown1);
-        s.WriteUInt32LE(BlockSize);
-        s.WriteUInt32LE(NBackup);
-        s.WriteInt64LE(NBlock);
-        s.WriteInt64LE(DiskInodeCount);
-        s.WriteInt64LE(TotalBlockCount);
-        s.WriteInt64LE(DiskInodeBlockCount);
-        s.WriteInt64LE(0);
-        InodeBlockSignature.WriteToStream(s);
+        stream.WriteSignedInt(Version, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(Magic, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(ID, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteByte(FileMode);
+        stream.WriteByte(Clean);
+        stream.WriteByte(ReadOnly);
+        stream.WriteByte(Reserved);
+        stream.WriteUnsignedInt((ushort)Mode, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(Unknown1, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(BlockSize, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteUnsignedInt(NumBackups, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(NumSuperblocks, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(DiskInodeCount, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(TotalBlockCount, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(DiskInodeBlockCount, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+        stream.WriteSignedInt(0L, BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE);
+
+        InodeBlockSignature.WriteToStream(stream);
 
         if (Seed is not null)
         {
-            s.Position = start + 0x36C;
+            stream.Position = start + 0x36C;
 
-            s.WriteInt32LE(UnknownIndex);
-            s.Write(Seed, 0, Seed.Length);
+            stream.WriteSignedInt(UnknownIndex, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
+            stream.Write(Seed, 0, Seed.Length);
         }
         else
         {
-            s.Position = start + 0x368;
+            stream.Position = start + 0x368;
 
-            s.WriteInt32LE(1);
+            stream.WriteSignedInt(1, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         }
     }
 
     /// <summary>
-    /// Read From Stream
+    /// Reads a PFS Header From a Stream
     /// </summary>
-    /// <param name="s">S</param>
+    /// <param name="stream">Stream</param>
     /// <returns>PFS Header Model Result</returns>
-    public static PFSHeaderModel ReadFromStream(Stream s)
+    public static PFSHeaderModel ReadFromStream(Stream stream)
     {
-        long start = s.Position;
+        long start = stream.Position;
 
-        PFSHeaderModel hdr = new()
+        PFSHeaderModel retVal = new()
         {
-            Version = s.ReadInt64LE(),
-            Magic = s.ReadInt64LE(),
-            ID = s.ReadInt64LE(),
-            Fmode = s.ReadUInt8(),
-            Clean = s.ReadUInt8(),
-            ReadOnly = s.ReadUInt8(),
-            Rsv = s.ReadUInt8(),
-            Mode = (PFS_MODE)s.ReadUInt16LE(),
-            Unknown1 = s.ReadUInt16LE(),
-            BlockSize = s.ReadUInt32LE(),
-            NBackup = s.ReadUInt32LE(),
-            NBlock = s.ReadInt64LE(),
-            DiskInodeCount = s.ReadInt64LE(),
-            TotalBlockCount = s.ReadInt64LE(),
-            DiskInodeBlockCount = s.ReadInt64LE(),
+            Version = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            Magic = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            ID = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            FileMode = stream.ReadUnsignedInt<byte>(BIT_DEPTH.EIGHT_BIT, ENDIAN_TYPE.LITTLE),
+            Clean = stream.ReadUnsignedInt<byte>(BIT_DEPTH.EIGHT_BIT, ENDIAN_TYPE.LITTLE),
+            ReadOnly = stream.ReadUnsignedInt<byte>(BIT_DEPTH.EIGHT_BIT, ENDIAN_TYPE.LITTLE),
+            Reserved = stream.ReadUnsignedInt<byte>(BIT_DEPTH.EIGHT_BIT, ENDIAN_TYPE.LITTLE),
+            Mode = (PFS_MODE_FLAGS)stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
+            Unknown1 = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
+            BlockSize = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            NumBackups = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
+            NumSuperblocks = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            DiskInodeCount = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            TotalBlockCount = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
+            DiskInodeBlockCount = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
         };
 
-        s.Position += 8; // skip a 64-bit zero
+        stream.Position += 8; // Skip a 64-bit zero
 
-        hdr.InodeBlockSignature = Signed64BitDiskInodeModel.ReadFromStream(s);
+        retVal.InodeBlockSignature = Signed64BitDiskInodeModel.ReadFromStream(stream);
 
-        if (hdr.Version != 1 || hdr.Magic != 20130315)
+        if (retVal.Version != 1 || retVal.Magic != 20130315)
         {
-            throw new InvalidDataException($"Invalid PFS superblock version ({hdr.Version}) or magic ({hdr.Magic})");
+            throw new InvalidDataException($"Invalid PFS superblock version ({retVal.Version}) or magic ({retVal.Magic})");
         }
 
-        s.Position = start + 0x370;
+        stream.Position = start + 0x370;
 
-        hdr.Seed = s.ReadBytes(16);
+        retVal.Seed = stream.ReadBytes(16);
 
-        return hdr;
+        return retVal;
     }
 }

@@ -5,7 +5,7 @@ using PKGEditorRemastered.PFS.Helpers;
 namespace PKGEditorRemastered.PFS.Builders;
 
 /// <summary>
-/// Represents a file in a PlayStation file system image builder.
+/// Represents a File in a PlayStation File System Image Builder
 /// </summary>
 public class PFSFile : PFSNode
 {
@@ -13,18 +13,23 @@ public class PFSFile : PFSNode
     #region Properties
 
     /// <summary>
-    /// Gets the compressed file size.
+    /// Gets the Compressed File Size
     /// </summary>
     /// <value>The compressed size in bytes.</value>
     public override long CompressedSize { get; }
 
     /// <summary>
-    /// Gets the action that writes this file to a stream.
+    /// Gets the Action That Writes This File to a Stream
     /// </summary>
     public Action<Stream> Write { get; }
 
     /// <summary>
-    /// Gets or sets whether the file is PFSC encoded.
+    /// Token-Aware Writer for Operations That Support Cancellation
+    /// </summary>
+    private readonly Action<Stream, CancellationToken> _writeWithCancellation;
+
+    /// <summary>
+    /// Gets or Sets Whether the File Is PFSC Encoded
     /// </summary>
     public bool Compress { get; set; } = false;
 
@@ -33,7 +38,7 @@ public class PFSFile : PFSNode
     #region Constructors
 
     /// <summary>
-    /// Creates a <see cref="PFSFile"/> from a real physical file.
+    /// Creates a <see cref="PFSFile"/> From a Real Physical File
     /// </summary>
     /// <remarks>
     /// The name, inode, and parent must be set.
@@ -41,19 +46,18 @@ public class PFSFile : PFSNode
     /// <param name="filePath">Absolute File Path</param>
     public PFSFile(string filePath)
     {
-        Write = s =>
-        {
-            using FileStream f = File.OpenRead(filePath);
+        Write = s => CopyFile(filePath, s, CancellationToken.None);
 
-            f.CopyTo(s);
+        _writeWithCancellation = (stream, cancellationToken) => {
+            CopyFile(filePath, stream, cancellationToken);
         };
 
         CompressedSize = Size = new FileInfo(filePath).Length;
     }
 
     /// <summary>
-    /// Creates a <see cref="PFSFile"/> that represents the PFS image that will be created by the given PFSBuilder;
-    /// useful for creating the <b>pfs_image.dat</b> file within an outer PFS.
+    /// Creates a <see cref="PFSFile"/> That Represents the PFS Image That Will Be Created by the Given PFSBuilder;
+    /// Useful for Creating the <b>pfs_image.dat</b> File Within an Outer PFS
     /// </summary>
     /// <remarks>
     /// The name, inode, and parent must be set.
@@ -63,10 +67,15 @@ public class PFSFile : PFSNode
     {
         PFSCWriter pfsc = new(b.CalculatePFSSize());
 
-        Write = s =>
-        {
+        Write = s => {
             pfsc.WritePFSCHeader(s);
             b.WriteImage(new OffsetStream(s, s.Position));
+        };
+
+        _writeWithCancellation = (stream, cancellationToken) => {
+            cancellationToken.ThrowIfCancellationRequested();
+            pfsc.WritePFSCHeader(stream);
+            b.WriteImage(new OffsetStream(stream, stream.Position), cancellationToken);
         };
 
         CompressedSize = b.CalculatePFSSize();
@@ -76,7 +85,7 @@ public class PFSFile : PFSNode
     }
 
     /// <summary>
-    /// A generic constructor for anything that can be written to a stream.
+    /// A Generic Constructor for Anything That Can Be Written to a Stream
     /// </summary>
     /// <remarks>
     /// The name, inode, and parent must be set.
@@ -91,11 +100,61 @@ public class PFSFile : PFSNode
     )
     {
         Write = writer;
+
+        _writeWithCancellation = (stream, cancellationToken) => {
+            cancellationToken.ThrowIfCancellationRequested();
+            writer(stream);
+            cancellationToken.ThrowIfCancellationRequested();
+        };
+
         Name = name;
         Size = size;
         CompressedSize = Size;
     }
 
     #endregion Constructors
+
+    #region Public Methods
+
+    /// <summary>
+    /// Writes File Data While Honoring Cancellation Between Copy Chunks
+    /// </summary>
+    /// <param name="stream">Destination Stream</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    public void WriteToStream(Stream stream, CancellationToken cancellationToken)
+    {
+        _writeWithCancellation(stream, cancellationToken);
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Copies a Physical File to the Destination Stream in Cancellable Chunks
+    /// </summary>
+    /// <param name="filePath">Source File Path</param>
+    /// <param name="destination">Destination Stream</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    private static void CopyFile(string filePath, Stream destination, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        byte[] buffer = new byte[Constants.HEX_10000];
+
+        using FileStream source = File.OpenRead(filePath);
+
+        int bytesRead;
+
+        while (
+            (bytesRead = source.Read(buffer, 0, buffer.Length)) > 0
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            destination.Write(buffer, 0, bytesRead);
+        }
+    }
+
+    #endregion Private Methods
 
 }

@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4.Models;
 
 /// <summary>
-/// A class representing a chunk model with properties for ID, layer number, and label, used for XML serialization.
+/// A Class Representing a Chunk Model with Properties for ID, Layer Number, and Label, Used for XML Serialization
 /// </summary>
 [XmlType(TypeName = "Chunk")]
 public class ChunkModel
@@ -12,20 +12,23 @@ public class ChunkModel
     #region Properties
 
     /// <summary>
-    /// The unique identifier for the chunk model.
+    /// The Unique Identifier for the Chunk Model
     /// </summary>
     [XmlAttribute(AttributeName = "id")]
     public int ID;
 
     /// <summary>
-    /// The layer number of the chunk model.
+    /// The Layer Number of the Chunk Model
     /// </summary>
     [XmlAttribute(AttributeName = "layer_no")]
     public int LayerNumber;
 
     /// <summary>
-    /// The label associated with the chunk model. This property is optional and can be null.
+    /// The Label Associated with the Chunk Model
     /// </summary>
+    /// <remarks>
+    /// This property is optional and can be null.
+    /// </remarks>
     [XmlAttribute(AttributeName = "label")]
     public string? Label;
 

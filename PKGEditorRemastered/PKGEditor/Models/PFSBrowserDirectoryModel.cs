@@ -3,7 +3,7 @@ using System.ComponentModel;
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// A directory in a detached browser snapshot.
+/// A Directory in a Detached Browser Snapshot
 /// </summary>
 /// <param name="name">Directory name.</param>
 /// <param name="path">Display path, including the image name.</param>
@@ -24,7 +24,7 @@ internal sealed partial class PFSBrowserDirectoryModel(
     #region Fields
 
     /// <summary>
-    /// Whether The Directory Is Expanded
+    /// Whether the Directory Is Expanded
     /// </summary>
     private bool _isExpanded;
 
@@ -48,12 +48,12 @@ internal sealed partial class PFSBrowserDirectoryModel(
     public PFSBrowserDirectoryModel? Parent { get; } = parent;
 
     /// <summary>
-    /// Path Relative To The Image Root
+    /// Path Relative to the Image Root
     /// </summary>
     public string RelativePath { get; } = relativePath;
 
     /// <summary>
-    /// Whether This Directory Belongs To The Inner Image
+    /// Whether This Directory Belongs to the Inner Image
     /// </summary>
     public bool IsInnerImage { get; } = isInnerImage;
 
@@ -63,7 +63,7 @@ internal sealed partial class PFSBrowserDirectoryModel(
     public List<PFSBrowserDirectoryModel> Children { get; } = [];
 
     /// <summary>
-    /// Whether The Directory Contains Subdirectories
+    /// Whether the Directory Contains Subdirectories
     /// </summary>
     public bool HasChildren => Children.Count > 0;
 
@@ -96,13 +96,13 @@ internal sealed partial class PFSBrowserDirectoryModel(
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
-    /// Display path.
+    /// Display Path
     /// </summary>
     /// <value>The display path.</value>
     public string Path { get; } = path;
 
     /// <summary>
-    /// Files and immediate subdirectories.
+    /// Files and Immediate Subdirectories
     /// </summary>
     /// <value>The immediate child rows.</value>
     public List<PFSBrowserEntryModel> Entries { get; } = [];

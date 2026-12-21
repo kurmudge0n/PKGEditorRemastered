@@ -22,13 +22,13 @@ public class IntegerValueModel : ValueModel
     #region Properties
 
     /// <summary>
-    /// Gets the serialized integer length.
+    /// Gets the Serialized Integer Length
     /// </summary>
     /// <value>Four bytes.</value>
     public override int Length => 4;
 
     /// <summary>
-    /// Gets the maximum integer length.
+    /// Gets the Maximum Integer Length
     /// </summary>
     /// <value>Four bytes.</value>
     public override int MaxLength => 4;
@@ -44,7 +44,10 @@ public class IntegerValueModel : ValueModel
     /// To Byte Array
     /// </summary>
     /// <returns>Byte[] Result</returns>
-    public override byte[] ToByteArray() => BitConverter.GetBytes(Value);
+    public override byte[] ToByteArray()
+    {
+        return BitConverter.GetBytes(Value);
+    }
 
     /// <summary>
     /// To String

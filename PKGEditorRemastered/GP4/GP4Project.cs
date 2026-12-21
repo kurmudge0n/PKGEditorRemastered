@@ -6,8 +6,8 @@ using System.Xml.Serialization;
 namespace PKGEditorRemastered.GP4;
 
 /// <summary>
-/// Represents a GP4 project, which is an XML file used to describe the contents and structure of
-/// a PlayStation package (PKG) file.
+/// Represents a GP4 Project, Which Is an XML File Used to Describe the Contents and Structure of
+/// a PlayStation Package (PKG) File
 /// </summary>
 [XmlRoot(ElementName = "psproject")]
 public class GP4Project
@@ -16,7 +16,7 @@ public class GP4Project
     #region Properties
 
     /// <summary>
-    /// The format of the GP4 project.
+    /// The Format of the GP4 Project
     /// </summary>
     /// <remarks>
     /// This is typically "gp4" for GP4 projects.
@@ -25,7 +25,7 @@ public class GP4Project
     public string? Format;
 
     /// <summary>
-    /// The version of the GP4 project.
+    /// The Version of the GP4 Project
     /// </summary>
     /// <remarks>
     /// This is typically an integer value representing the version of the GP4 format.
@@ -34,19 +34,19 @@ public class GP4Project
     public int Version;
 
     /// <summary>
-    /// The volume information for the GP4 project, which includes details about the package type,
+    /// The Volume Information for the GP4 Project, Which Includes Details About the Package Type,
     /// </summary>
     [XmlElement(ElementName = "volume")]
     public required VolumeModel Volume;
 
     /// <summary>
-    /// The list of files included in the GP4 project, represented by a FilesModel object.
+    /// The List of Files Included in the GP4 Project, Represented by a FilesModel Object
     /// </summary>
     [XmlElement(ElementName = "files")]
     public required FilesModel Files;
 
     /// <summary>
-    /// The root directories of the GP4 project, represented as a list of DirectoryModel objects.
+    /// The Root Directories of the GP4 Project, Represented as a List of DirectoryModel Objects
     /// </summary>
     [XmlArrayItem(Type = typeof(DirectoryModel), ElementName = "dir")]
     [XmlArray(ElementName = "rootdir")]
@@ -59,7 +59,7 @@ public class GP4Project
     #region GP4Project Utilities
 
     /// <summary>
-    /// Creates a new blank <see cref="GP4Project"/> with default values for the specified <see cref="VOLUME_TYPE"/>.
+    /// Creates a New Blank <see cref="GP4Project"/> with Default Values for the Specified <see cref="VOLUME_TYPE"/>
     /// </summary>
     /// <param name="type">Volume Type</param>
     /// <returns>
@@ -67,15 +67,17 @@ public class GP4Project
     /// </returns>
     public static GP4Project Create(VOLUME_TYPE type)
     {
-        GP4Project proj = new()
+        GP4Project retVal = new()
         {
             Files = new FilesModel(),
             Format = "gp4",
             RootDirectory = [],
             Version = 1000,
+
             Volume = new VolumeModel
             {
                 VolumeTimestamp = DateTime.UtcNow.ToString("s").Replace('T', ' '),
+
                 Package = new PackageInfoModel
                 {
                     ContentID = "XXXXXX-CUSA00000_00-ZZZZZZZZZZZZZZZZ",
@@ -84,54 +86,54 @@ public class GP4Project
             }
         };
 
-        proj.SetType(type);
+        retVal.SetType(type);
 
-        return proj;
+        return retVal;
     }
 
     /// <summary>
-    /// Writes the given <see cref="GP4Project"/> to the specified <see cref="Stream"/> in XML format.
+    /// Writes the Given <see cref="GP4Project"/> to the Specified <see cref="Stream"/> in XML Format
     /// </summary>
-    /// <param name="proj">GP4 Project</param>
-    /// <param name="s">Stream</param>
-    public static void WriteTo(GP4Project proj, Stream s)
+    /// <param name="project">GP4 Project</param>
+    /// <param name="stream">Stream</param>
+    public static void WriteTo(GP4Project project, Stream stream)
     {
         XmlSerializer mySerializer = new(typeof(GP4Project));
 
-        mySerializer.Serialize(s, proj);
+        mySerializer.Serialize(stream, project);
     }
 
     /// <summary>
-    /// Reads a <see cref="GP4Project"/> from the specified <see cref="Stream"/>.
+    /// Reads a <see cref="GP4Project"/> From the Specified <see cref="Stream"/>
     /// </summary>
-    /// <param name="s">Stream</param>
+    /// <param name="stream">Stream</param>
     /// <returns>A deserialized <see cref="GP4Project"/> object.</returns>
-    public static GP4Project ReadFrom(Stream s)
+    public static GP4Project ReadFrom(Stream stream)
     {
         XmlSerializer mySerializer = new(typeof(GP4Project));
 
-        GP4Project proj = mySerializer.Deserialize(s) as GP4Project
+        GP4Project retVal = mySerializer.Deserialize(stream) as GP4Project
             ?? throw new InvalidDataException("The GP4 project is missing.");
 
         if (
-            proj.Volume is null
-            || proj.Volume.Package is null
-            || proj.Files is null
+            retVal.Volume is null
+            || retVal.Volume.Package is null
+            || retVal.Files is null
         )
         {
             throw new InvalidDataException("The GP4 project is missing its volume, package, or file list.");
         }
 
-        if (proj.Volume.ChunkInfo is { ScenariosInfo.Count: 0 } chunkInfo)
+        if (retVal.Volume.ChunkInfo is { ScenariosInfo.Count: 0 } chunkInfo)
         {
             chunkInfo.ScenariosInfo = null;
         }
 
         // Fix up the directory tree by linking each child to its parent.
-        SetParent(proj.RootDirectory, null);
+        SetParentForDirectories(retVal.RootDirectory, null);
 
         // We want each file entry to have an explicit path to simplify later code.
-        foreach (GP4FileModel file in proj.Files.Files)
+        foreach (GP4FileModel file in retVal.Files.Files)
         {
             if (file.TargetPath is null)
             {
@@ -143,17 +145,17 @@ public class GP4Project
 
         // An entitlement key is required for AC PKGs. So here we ensure that one exists.
         if (
-            proj.Volume.Package.EntitlementKey is null
+            retVal.Volume.Package.EntitlementKey is null
             && (
-                proj.Volume.Type == VOLUME_TYPE.PKGPS4ACData
-                || proj.Volume.Type == VOLUME_TYPE.PKGPS4ACNoData
+                retVal.Volume.Type == VOLUME_TYPE.PKGPS4ACData
+                || retVal.Volume.Type == VOLUME_TYPE.PKGPS4ACNoData
             )
         )
         {
-            proj.Volume.Package.EntitlementKey = Constants.DEFAULT_CODE_KEY;
+            retVal.Volume.Package.EntitlementKey = Constants.DEFAULT_CODE_KEY;
         }
 
-        return proj;
+        return retVal;
     }
 
     #endregion GP4Project Utilities
@@ -161,22 +163,22 @@ public class GP4Project
     #region File Management
 
     /// <summary>
-    /// Renames the given <see cref="GP4FileModel"/> and updates its target path accordingly.
+    /// Renames the Given <see cref="GP4FileModel"/> and Updates Its Target Path Accordingly
     /// </summary>
-    /// <param name="f">File</param>
+    /// <param name="file">File</param>
     /// <param name="newName">New Name</param>
-    public static void RenameFile(GP4FileModel f, string newName)
+    public static void RenameFile(GP4FileModel file, string newName)
     {
-        f.TargetPath = f.DirName + newName;
+        file.TargetPath = file.DirName + newName;
     }
 
     /// <summary>
-    /// Deletes the given <see cref="GP4FileModel"/> from the project.
+    /// Deletes the Given <see cref="GP4FileModel"/> From the Project
     /// </summary>
-    /// <param name="f">File</param>
-    public void DeleteFile(GP4FileModel f)
+    /// <param name="file">File</param>
+    public void DeleteFile(GP4FileModel file)
     {
-        _ = Files.Files.Remove(f);
+        _ = Files.Files.Remove(file);
     }
 
     #endregion File Management
@@ -184,14 +186,14 @@ public class GP4Project
     #region Directory Management
 
     /// <summary>
-    /// Creates a new <see cref="DirectoryModel"/> under the given parent directory with the given name.
+    /// Creates a New <see cref="DirectoryModel"/> Under the Given Parent Directory with the Given Name
     /// </summary>
     /// <param name="parent">Parent Directory</param>
     /// <param name="name">New Directory Name</param>
     /// <returns>The new directory</returns>
     public DirectoryModel AddDirectory(DirectoryModel? parent, string name)
     {
-        // Idempotence
+        // Check if a directory with the same name already exists under the parent directory
         DirectoryModel? existingDir = (parent?.Children ?? RootDirectory)
             .FirstOrDefault(d => d.TargetName == name);
 
@@ -200,29 +202,29 @@ public class GP4Project
             return existingDir;
         }
 
-        DirectoryModel newDir = new()
+        DirectoryModel retVal = new()
         {
             TargetName = name,
             Parent = parent,
             Children = [],
         };
 
-        (parent?.Children ?? RootDirectory).Add(newDir);
+        (parent?.Children ?? RootDirectory).Add(retVal);
 
-        return newDir;
+        return retVal;
     }
 
     /// <summary>
-    /// Renames the given <see cref="DirectoryModel"/> and updates the target paths of all files within that
-    /// directory and its subdirectories accordingly.
+    /// Renames the Given <see cref="DirectoryModel"/> and Updates the Target Paths of All Files Within That
+    /// Directory and Its Subdirectories Accordingly
     /// </summary>
-    /// <param name="d">Directory to rename</param>
+    /// <param name="directory">Directory to rename</param>
     /// <param name="newName">New name for the directory.</param>
-    public void RenameDirectory(DirectoryModel d, string newName)
+    public void RenameDirectory(DirectoryModel directory, string newName)
     {
-        string origPath = d.Path;
-        d.TargetName = newName;
-        string newPath = d.Path;
+        string origPath = directory.Path;
+        directory.TargetName = newName;
+        string newPath = directory.Path;
 
         foreach (GP4FileModel file in Files.Files)
         {
@@ -234,20 +236,20 @@ public class GP4Project
     }
 
     /// <summary>
-    /// Deletes the given <see cref="DirectoryModel"/> and all its child directories and files from the project.
+    /// Deletes the Given <see cref="DirectoryModel"/> and All Its Child Directories and Files From the Project
     /// </summary>
-    /// <param name="d">Directory</param>
-    public void DeleteDirectory(DirectoryModel d)
+    /// <param name="directory">Directory</param>
+    public void DeleteDirectoryAndChildren(DirectoryModel directory)
     {
-        string path = d.Path;
+        string path = directory.Path;
         List<GP4FileModel> deleteQueue = [];
 
         // This covers all children files, too.
-        foreach (GP4FileModel f in Files.Files)
+        foreach (GP4FileModel file in Files.Files)
         {
-            if (f.TargetPath.StartsWith(path))
+            if (file.TargetPath.StartsWith(path))
             {
-                deleteQueue.Add(f);
+                deleteQueue.Add(file);
             }
         }
 
@@ -256,27 +258,27 @@ public class GP4Project
             _ = Files.Files.Remove(f);
         }
 
-        _ = RootDirectory.Remove(d);
-        DeleteDirectories(d);
+        _ = RootDirectory.Remove(directory);
+        DeleteDirectoryAndChildDirectories(directory);
     }
 
     /// <summary>
-    /// Recursively deletes the given <see cref="DirectoryModel"/> and all its child directories from the project.
+    /// Recursively Deletes the Given <see cref="DirectoryModel"/> and All Its Child Directories From the Project
     /// </summary>
-    /// <param name="dir">Directory</param>
-    private static void DeleteDirectories(DirectoryModel dir)
+    /// <param name="directory">Directory</param>
+    private static void DeleteDirectoryAndChildDirectories(DirectoryModel directory)
     {
-        _ = dir.Parent?.Children.Remove(dir);
+        _ = directory.Parent?.Children.Remove(directory);
 
-        dir.Parent = null;
+        directory.Parent = null;
 
         // Work on a copy of the children so we can modify the original list
-        foreach (DirectoryModel d2 in dir.Children.ToList())
+        foreach (DirectoryModel childDirectory in directory.Children.ToList())
         {
-            DeleteDirectories(d2);
+            DeleteDirectoryAndChildDirectories(childDirectory);
         }
 
-        dir.Children.Clear();
+        directory.Children.Clear();
     }
 
     #endregion Directory Management
@@ -284,7 +286,7 @@ public class GP4Project
     #region Project Type Management
 
     /// <summary>
-    /// Sets the volume type of the project to the specified <see cref="VOLUME_TYPE"/>.
+    /// Sets the Volume Type of the Project to the Specified <see cref="VOLUME_TYPE"/>
     /// </summary>
     /// <remarks>
     ///     Notes:
@@ -379,22 +381,22 @@ public class GP4Project
     #region Private Static Methods
 
     /// <summary>
-    /// Recursively sets the parent directory for each directory in the given list of directories.
+    /// Recursively Sets the Parent Directory for Each Directory in the Given List of Directories
     /// </summary>
-    /// <param name="dirs">Directories To Link</param>
+    /// <param name="directories">Directories To Link</param>
     /// <param name="parent">Parent Directory</param>
-    private static void SetParent(List<DirectoryModel> dirs, DirectoryModel? parent)
+    private static void SetParentForDirectories(List<DirectoryModel> directories, DirectoryModel? parent)
     {
-        foreach (DirectoryModel dir in dirs)
+        foreach (DirectoryModel directory in directories)
         {
-            if (dir.TargetName is null)
+            if (directory.TargetName is null)
             {
                 throw new InvalidDataException("A GP4 directory is missing its target name.");
             }
 
-            dir.Parent = parent;
+            directory.Parent = parent;
 
-            SetParent(dir.Children, dir);
+            SetParentForDirectories(directory.Children, directory);
         }
     }
 

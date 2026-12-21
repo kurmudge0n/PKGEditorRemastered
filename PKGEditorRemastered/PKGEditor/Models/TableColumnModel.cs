@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>
-/// Defines A Read-Only Grid Column And Its Typed Sort Property
+/// Defines a Read-Only Grid Column and Its Typed Sort Property
 /// </summary>
 /// <param name="title">Column Title</param>
 /// <param name="property">Display Property</param>
@@ -20,27 +20,27 @@ public sealed class TableColumnModel(
     #region Properties
 
     /// <summary>
-    /// Column title.
+    /// Column Title
     /// </summary>
     public string Title { get; } = title;
 
     /// <summary>
-    /// Display property name.
+    /// Display Property Name
     /// </summary>
     public string Property { get; } = property;
 
     /// <summary>
-    /// Column width.
+    /// Column Width
     /// </summary>
     public GridLength Width { get; } = width;
 
     /// <summary>
-    /// Property Used By Built-In Sorting
+    /// Property Used by Built-in Sorting
     /// </summary>
     public string SortProperty { get; } = sortProperty;
 
     /// <summary>
-    /// Optional display format.
+    /// Optional Display Format
     /// </summary>
     public string? Format { get; } = format;
 

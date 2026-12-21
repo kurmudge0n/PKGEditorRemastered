@@ -9,7 +9,7 @@ using System.Text;
 namespace PKGEditorRemastered.PKGEditor.Views.SFOEditor;
 
 /// <summary>
-/// Edits the entries of a caller-owned <see cref="ParamSFO"/> without performing file I/O.
+/// Edits the Entries of a Caller-Owned <see cref="ParamSFO"/> Without Performing File I/O
 /// </summary>
 public partial class SFOEditorView : ContentView
 {
@@ -17,52 +17,52 @@ public partial class SFOEditorView : ContentView
     #region Fields
 
     /// <summary>
-    /// UTF-8 encoder that rejects invalid Unicode.
+    /// UTF-8 Encoder That Rejects Invalid Unicode
     /// </summary>
     private static readonly UTF8Encoding s_strictUtf8 = new(false, true);
 
     /// <summary>
-    /// Rows displayed by the list.
+    /// Rows Displayed by the List
     /// </summary>
     private readonly ObservableCollection<SFOEditorRowModel> _entries = [];
 
     /// <summary>
-    /// The caller-owned SFO.
+    /// The Caller-Owned SFO
     /// </summary>
     private ParamSFO? _sfo;
 
     /// <summary>
-    /// The currently edited entry, if any.
+    /// The Currently Edited Entry, If Any
     /// </summary>
     private ValueModel? _selected;
 
     /// <summary>
-    /// Prevents changes to a signed or otherwise protected SFO.
+    /// Prevents Changes to a Signed or Otherwise Protected SFO
     /// </summary>
     private bool _isReadOnly;
 
     /// <summary>
-    /// Suppresses handlers during initialization and programmatic changes.
+    /// Suppresses Handlers During Initialization and Programmatic Changes
     /// </summary>
     private bool _changing = true;
 
     /// <summary>
-    /// The key at the last editor reset.
+    /// The Key at the Last Editor Reset
     /// </summary>
     private string _initialKey = string.Empty;
 
     /// <summary>
-    /// The type at the last editor reset.
+    /// The Type at the Last Editor Reset
     /// </summary>
     private int _initialType;
 
     /// <summary>
-    /// The maximum length at the last editor reset.
+    /// The Maximum Length at the Last Editor Reset
     /// </summary>
     private string _initialMaxLength = string.Empty;
 
     /// <summary>
-    /// The value at the last editor reset.
+    /// The Value at the Last Editor Reset
     /// </summary>
     private string _initialValue = string.Empty;
 
@@ -71,7 +71,7 @@ public partial class SFOEditorView : ContentView
     #region Events
 
     /// <summary>
-    /// Raised after an add, update, delete, guided apply, or template load changes the supplied SFO.
+    /// Raised After an Add, Update, Delete, Guided Apply, or Template Load Changes the Supplied SFO
     /// </summary>
     public event EventHandler? Changed;
 
@@ -80,7 +80,7 @@ public partial class SFOEditorView : ContentView
     #region Properties
 
     /// <summary>
-    /// Gets whether either editor contains uncommitted changes.
+    /// Gets Whether Either Editor Contains Uncommitted Changes
     /// </summary>
     /// <value>True when table or guided changes still need to be applied.</value>
     public bool HasPendingEdits
@@ -92,7 +92,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Gets whether either editor contains changes that have not been applied.
+    /// Gets Whether Either Editor Contains Changes That Have Not Been Applied
     /// </summary>
     /// <value>True when table or guided changes still need to be applied.</value>
     public bool HasPendingChanges
@@ -108,8 +108,11 @@ public partial class SFOEditorView : ContentView
     #region Constructors
 
     /// <summary>
-    /// Creates an editor. Call <see cref="Load"/> before editing.
+    /// Creates an Editor
     /// </summary>
+    /// <remarks>
+    /// Call <see cref="Load"/> before editing.
+    /// </remarks>
     public SFOEditorView()
     {
         InitializeComponent();
@@ -132,10 +135,13 @@ public partial class SFOEditorView : ContentView
     #region Public Methods
 
     /// <summary>
-    /// Displays and edits the supplied instance. Loading does not raise <see cref="Changed"/>.
+    /// Displays and Edits the Supplied Instance
+    /// </summary>
+    /// <remarks>
+    /// Loading does not raise <see cref="Changed"/>.
     /// Check <see cref="HasPendingEdits"/> first; loading discards the current draft.
     /// Call again to refresh after changes made outside this view.
-    /// </summary>
+    /// </remarks>
     /// <param name="sfo">Caller-Owned SFO To Edit</param>
     /// <param name="isReadOnly">Whether The SFO Must Not Be Changed</param>
     public void Load(ParamSFO sfo, bool isReadOnly = false)
@@ -158,7 +164,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Applies a single pending editor draft after validation.
+    /// Applies a Single Pending Editor Draft After Validation
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The SFO is read-only, drafts conflict, or a draft is invalid.
@@ -198,7 +204,7 @@ public partial class SFOEditorView : ContentView
     #region Private Methods
 
     /// <summary>
-    /// Replaces the supplied SFO entries with a fresh copy of the selected default template.
+    /// Replaces the Supplied SFO Entries with a Fresh Copy of the Selected Default Template
     /// </summary>
     /// <param name="template">Default Template To Load</param>
     private void LoadTemplate(ParamSFO template)
@@ -239,7 +245,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Creates an independent copy of a supported SFO value.
+    /// Creates an Independent Copy of a Supported SFO Value
     /// </summary>
     /// <param name="value">Value To Copy</param>
     /// <returns>Independent Value Copy</returns>
@@ -262,7 +268,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Displays a status message in the visible editor surface.
+    /// Displays a Status Message in the Visible Editor Surface
     /// </summary>
     /// <param name="message">Status Message</param>
     private void SetEditorStatus(string message)
@@ -273,7 +279,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Rebuilds the rows and displays the selected value.
+    /// Rebuilds the Rows and Displays the Selected Value
     /// </summary>
     /// <param name="selected">Value To Select, Or Null</param>
     private void RefreshEntries(ValueModel? selected)
@@ -302,7 +308,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Clears the selection and initializes a new-entry draft.
+    /// Clears the Selection and Initializes a New-Entry Draft
     /// </summary>
     private void ClearEditor()
     {
@@ -316,7 +322,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Displays an entry or a blank draft and records its baseline.
+    /// Displays an Entry or a Blank Draft and Records Its Baseline
     /// </summary>
     /// <param name="value">Value To Display, Or Null For A New Entry</param>
     private void PopulateEditor(ValueModel? value)
@@ -361,7 +367,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Compares lengths numerically when both are valid.
+    /// Compares Lengths Numerically When Both Are Valid
     /// </summary>
     /// <param name="left">Current Length</param>
     /// <param name="right">Baseline Length</param>
@@ -377,7 +383,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Compares values, treating equivalent integer representations as equal.
+    /// Compares Values, Treating Equivalent Integer Representations as Equal
     /// </summary>
     /// <param name="left">Current Value</param>
     /// <param name="right">Baseline Value</param>
@@ -399,7 +405,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Parses a decimal or prefixed hexadecimal integer.
+    /// Parses a Decimal or Prefixed Hexadecimal Integer
     /// </summary>
     /// <param name="text">Entered Value</param>
     /// <param name="value">Parsed Integer</param>
@@ -417,7 +423,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the visible warning for table and guided drafts.
+    /// Updates the Visible Warning for Table and Guided Drafts
     /// </summary>
     private void UpdatePendingIndicator()
     {
@@ -439,7 +445,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Commits the current table draft after validation.
+    /// Commits the Current Table Draft After Validation
     /// </summary>
     /// <param name="update">True To Replace The Selected Entry; False To Add</param>
     private void SaveEntry(bool update)
@@ -451,7 +457,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Validates and commits the current table draft.
+    /// Validates and Commits the Current Table Draft
     /// </summary>
     /// <param name="update">True To Replace The Selected Entry; False To Add</param>
     /// <param name="error">Validation Error, If Any</param>
@@ -525,7 +531,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Gets whether the table editor contains a draft that has not been applied.
+    /// Gets Whether the Table Editor Contains a Draft That Has Not Been Applied
     /// </summary>
     /// <value>True when the table fields differ from their baseline.</value>
     private bool HasTablePendingEdits
@@ -543,7 +549,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Validates the draft and constructs an SFO value.
+    /// Validates the Draft and Constructs an SFO Value
     /// </summary>
     /// <param name="original">Entry Being Replaced, If Any</param>
     /// <param name="result">Validated Value</param>
@@ -700,7 +706,7 @@ public partial class SFOEditorView : ContentView
     #region Event Handlers
 
     /// <summary>
-    /// Loads a fresh copy of the additional-content default template.
+    /// Loads a Fresh Copy of the Additional-Content Default Template
     /// </summary>
     /// <param name="sender">AC Defaults Button</param>
     /// <param name="e">Click Arguments</param>
@@ -710,7 +716,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Loads a fresh copy of the game-digital default template.
+    /// Loads a Fresh Copy of the Game-Digital Default Template
     /// </summary>
     /// <param name="sender">GP Defaults Button</param>
     /// <param name="e">Click Arguments</param>
@@ -720,7 +726,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Shows the table editor tab.
+    /// Shows the Table Editor Tab
     /// </summary>
     /// <param name="sender">Table Tab Button</param>
     /// <param name="e">Click Arguments</param>
@@ -732,7 +738,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Shows the guided editor tab.
+    /// Shows the Guided Editor Tab
     /// </summary>
     /// <param name="sender">Guided Tab Button</param>
     /// <param name="e">Click Arguments</param>
@@ -744,7 +750,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Applies a guided draft after checking for conflicting table edits.
+    /// Applies a Guided Draft After Checking for Conflicting Table Edits
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Apply Request</param>
@@ -768,7 +774,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Refreshes the table after guided changes are applied and forwards the change notification.
+    /// Refreshes the Table After Guided Changes Are Applied and Forwards the Change Notification
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Change Arguments</param>
@@ -783,7 +789,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the table warning when guided draft state changes.
+    /// Updates the Table Warning When Guided Draft State Changes
     /// </summary>
     /// <param name="sender">Guided Editor</param>
     /// <param name="e">Pending State Arguments</param>
@@ -793,7 +799,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Preserves a draft when the user selects another row.
+    /// Preserves a Draft When the User Selects Another Row
     /// </summary>
     /// <param name="sender">List</param>
     /// <param name="e">Selection Change</param>
@@ -825,7 +831,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the integer maximum length and draft warning.
+    /// Updates the Integer Maximum Length and Draft Warning
     /// </summary>
     /// <param name="sender">Type Picker</param>
     /// <param name="e">Event Arguments</param>
@@ -849,7 +855,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the draft warning when a field changes.
+    /// Updates the Draft Warning When a Field Changes
     /// </summary>
     /// <param name="sender">Changed Field</param>
     /// <param name="e">Text Change</param>
@@ -859,7 +865,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Starts a new draft if the current one is not pending.
+    /// Starts a New Draft If the Current One Is Not Pending
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
@@ -876,7 +882,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Discards the current draft explicitly.
+    /// Discards the Current Draft Explicitly
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
@@ -886,7 +892,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Adds the current draft.
+    /// Adds the Current Draft
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
@@ -896,7 +902,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Updates the selected entry.
+    /// Updates the Selected Entry
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
@@ -906,7 +912,7 @@ public partial class SFOEditorView : ContentView
     }
 
     /// <summary>
-    /// Deletes the selected entry when no draft would be lost.
+    /// Deletes the Selected Entry When No Draft Would Be Lost
     /// </summary>
     /// <param name="sender">Button</param>
     /// <param name="e">Event Arguments</param>
