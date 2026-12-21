@@ -6,9 +6,15 @@ using PKGEditorRemastered.PFS.Enums;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PFS.Structures;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace PKGEditorRemastered.PFS.Builders;
 

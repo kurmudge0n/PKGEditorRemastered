@@ -1,6 +1,8 @@
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.PKG.Entries;

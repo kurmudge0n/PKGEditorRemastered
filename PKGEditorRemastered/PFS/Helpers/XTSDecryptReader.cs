@@ -1,6 +1,7 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Models;
+using System;
 using System.Security.Cryptography;
 
 namespace PKGEditorRemastered.PFS.Helpers;

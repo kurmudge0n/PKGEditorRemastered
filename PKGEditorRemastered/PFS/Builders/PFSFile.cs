@@ -1,6 +1,9 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Helpers;
+using System;
+using System.IO;
+using System.Threading;
 
 namespace PKGEditorRemastered.PFS.Builders;
 

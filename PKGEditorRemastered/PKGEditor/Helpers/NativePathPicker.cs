@@ -1,5 +1,8 @@
+using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 

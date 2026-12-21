@@ -2,6 +2,7 @@ using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
+using System.IO;
 
 namespace PKGEditorRemastered.PKG.Models;
 

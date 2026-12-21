@@ -1,3 +1,5 @@
+using Microsoft.Maui;
+
 namespace PKGEditorRemastered.PKGEditor.Models;
 
 /// <summary>

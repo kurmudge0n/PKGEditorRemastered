@@ -1,5 +1,7 @@
 using PKGEditorRemastered.GP4.Models;
 using PKGEditorRemastered.PKGEditor.Enums;
+using System;
+using System.Collections.Generic;
 
 namespace PKGEditorRemastered.PKGEditor.Models;
 

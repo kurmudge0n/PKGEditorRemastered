@@ -6,6 +6,9 @@ using Microsoft.UI.Xaml.Media;
 using PKGEditorRemastered.GP4.Models;
 using PKGEditorRemastered.PKGEditor.Enums;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.UI.ViewManagement;
@@ -44,7 +47,7 @@ public sealed class GP4BrowserPlatformView : Grid
     {
         SelectionMode = ListViewSelectionMode.Extended,
         AllowDrop = true,
-        HorizontalContentAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch
+        HorizontalContentAlignment = HorizontalAlignment.Stretch
     };
     private readonly TextBlock _status = new()
     {
@@ -56,8 +59,8 @@ public sealed class GP4BrowserPlatformView : Grid
     private readonly SolidColorBrush _border = new();
     private readonly SolidColorBrush _headerBackground = new();
     private readonly SolidColorBrush _headerForeground = new();
-    private readonly Microsoft.UI.Xaml.Controls.Button _nameHeader = new();
-    private readonly Microsoft.UI.Xaml.Controls.Button _sourceHeader = new();
+    private readonly Button _nameHeader = new();
+    private readonly Button _sourceHeader = new();
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _uiSettings = new();
     private readonly Dictionary<DirectoryModel, TreeViewNode> _nodes = new(ReferenceEqualityComparer.Instance);
@@ -81,7 +84,7 @@ public sealed class GP4BrowserPlatformView : Grid
     /// </summary>
     public GP4BrowserPlatformView()
     {
-        _tree.ItemTemplate = (Microsoft.UI.Xaml.DataTemplate)XamlReader.Load(
+        _tree.ItemTemplate = (DataTemplate)XamlReader.Load(
             """
             <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
                 <TreeViewItem Content="{Binding Content}" IsExpanded="{Binding IsExpanded, Mode=TwoWay}" MinHeight="30" Padding="0" />
@@ -366,13 +369,13 @@ public sealed class GP4BrowserPlatformView : Grid
     /// </summary>
     /// <param name="button">Column Button</param>
     /// <param name="name">Column Name</param>
-    private void ConfigureSortHeader(Microsoft.UI.Xaml.Controls.Button button, string name)
+    private void ConfigureSortHeader(Button button, string name)
     {
         button.Content = name;
         button.Foreground = _headerForeground;
         button.Background = _headerBackground;
-        button.HorizontalAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch;
-        button.HorizontalContentAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Left;
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Padding = new Thickness(12, 4, 8, 4);
         button.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
     }

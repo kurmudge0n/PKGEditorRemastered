@@ -1,6 +1,9 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Helpers;
+using System;
+using System.IO;
+using System.Threading;
 
 namespace PKGEditorRemastered.PFS.Readers;
 
@@ -89,6 +92,11 @@ public class PFSReaderFile(IMemoryReader r) : PFSReaderNode
 
             size -= toRead;
         }
+    }
+
+    internal void Save(string v, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
     }
 
     #endregion Public Methods

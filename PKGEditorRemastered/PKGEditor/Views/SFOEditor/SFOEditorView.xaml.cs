@@ -1,9 +1,13 @@
+using Microsoft.Maui.Controls;
 using PKGEditorRemastered.PKGEditor.Models;
 using PKGEditorRemastered.SFO;
 using PKGEditorRemastered.SFO.Enums;
 using PKGEditorRemastered.SFO.Models;
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace PKGEditorRemastered.PKGEditor.Views.SFOEditor;

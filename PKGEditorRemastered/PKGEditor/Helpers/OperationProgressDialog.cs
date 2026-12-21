@@ -1,8 +1,12 @@
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using System;
 using System.Numerics;
+using System.Threading;
+using System.Threading.Tasks;
 using NativeColors = Microsoft.UI.Colors;
 using NativeGrid = Microsoft.UI.Xaml.Controls.Grid;
 using NativePoint = Windows.Foundation.Point;
@@ -160,8 +164,8 @@ internal sealed class OperationProgressDialog : IAsyncDisposable
                 ? ElementTheme.Dark
                 : ElementTheme.Light,
 
-            HorizontalAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch,
-            VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Stretch,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
             Title = _dragHandle,
             Content = content,
             CloseButtonText = "Cancel"

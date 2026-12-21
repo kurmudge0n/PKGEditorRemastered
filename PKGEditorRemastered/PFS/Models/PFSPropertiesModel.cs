@@ -3,6 +3,10 @@ using PKGEditorRemastered.GP4.Models;
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.PFS.Builders;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace PKGEditorRemastered.PFS.Models;
 

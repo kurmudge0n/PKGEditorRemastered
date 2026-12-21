@@ -3,6 +3,11 @@ using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 using PKGData = PKGEditorRemastered.PKG.PKG;
 

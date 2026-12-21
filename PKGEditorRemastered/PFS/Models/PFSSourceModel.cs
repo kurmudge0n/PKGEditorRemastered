@@ -1,3 +1,5 @@
+using System;
+
 namespace PKGEditorRemastered.PFS.Models;
 
 /// <summary>

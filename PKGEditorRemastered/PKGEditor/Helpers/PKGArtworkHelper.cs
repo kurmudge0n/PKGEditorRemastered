@@ -1,6 +1,9 @@
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System;
 using System.Buffers.Binary;
+using System.IO;
+using System.Linq;
 using PKGData = PKGEditorRemastered.PKG.PKG;
 
 namespace PKGEditorRemastered.PKGEditor.Helpers;

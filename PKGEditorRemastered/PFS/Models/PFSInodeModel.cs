@@ -1,4 +1,7 @@
 using PKGEditorRemastered.PFS.Enums;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace PKGEditorRemastered.PFS.Models;
 

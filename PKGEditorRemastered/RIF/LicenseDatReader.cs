@@ -1,6 +1,8 @@
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.RIF.Enums;
+using System;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.RIF;

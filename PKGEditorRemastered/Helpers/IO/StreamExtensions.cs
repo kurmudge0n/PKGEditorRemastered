@@ -1,4 +1,6 @@
 using PKGEditorRemastered.Helpers.Enums;
+using System;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.Helpers.IO;

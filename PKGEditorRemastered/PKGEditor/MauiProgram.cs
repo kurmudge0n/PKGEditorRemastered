@@ -1,6 +1,12 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Hosting;
+using Microsoft.Maui.Hosting;
 using PKGEditorRemastered.PKGEditor.Views.Controls;
 using PKGEditorRemastered.PKGEditor.Views.GP4Editor;
+using System;
 
 namespace PKGEditorRemastered.PKGEditor;
 

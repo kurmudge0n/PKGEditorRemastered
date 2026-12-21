@@ -1,5 +1,6 @@
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.RIF.Models;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.RIF;

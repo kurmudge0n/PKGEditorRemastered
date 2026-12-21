@@ -1,6 +1,8 @@
 using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
+using System;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.PFS.Models;

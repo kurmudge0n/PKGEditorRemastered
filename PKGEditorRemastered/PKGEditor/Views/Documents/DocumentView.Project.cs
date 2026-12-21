@@ -3,6 +3,10 @@ using PKGEditorRemastered.GP4.Enums;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using PKGEditorRemastered.SFO;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 

@@ -1,3 +1,6 @@
+using Microsoft.Maui;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Controls;
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
@@ -9,7 +12,12 @@ using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Linq;
+using System.Threading.Tasks;
 using PKGData = PKGEditorRemastered.PKG.PKG;
 
 namespace PKGEditorRemastered.PKGEditor.Views.PFSBrowser;

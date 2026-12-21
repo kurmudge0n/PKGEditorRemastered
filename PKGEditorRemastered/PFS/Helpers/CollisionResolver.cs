@@ -1,5 +1,7 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PFS.Models;
+using System.Collections.Generic;
+using System.IO;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 

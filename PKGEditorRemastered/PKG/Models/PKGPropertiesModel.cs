@@ -1,4 +1,6 @@
 using PKGEditorRemastered.GP4.Enums;
+using System;
+using System.IO;
 
 namespace PKGEditorRemastered.PKG.Models;
 

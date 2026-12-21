@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Security.Cryptography;
 
 namespace PKGEditorRemastered.Helpers.Cryptography;

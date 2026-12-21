@@ -3,6 +3,8 @@ using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System;
+using System.IO;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 
 namespace PKGEditorRemastered.PKG.Helpers;

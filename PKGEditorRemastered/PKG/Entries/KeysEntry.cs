@@ -2,6 +2,7 @@ using PKGEditorRemastered.Helpers.Cryptography;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 

@@ -1,5 +1,10 @@
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Controls;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using WinUI.TableView;
 using TableView = WinUI.TableView.TableView;
 

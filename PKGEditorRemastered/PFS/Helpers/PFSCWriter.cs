@@ -1,6 +1,7 @@
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
+using System.IO;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 

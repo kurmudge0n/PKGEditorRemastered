@@ -32,7 +32,7 @@ internal sealed class GP4BrowserRow
         {
             Text = item.Name,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center
         };
 
         Editor = new TextBox { Visibility = Visibility.Collapsed };
@@ -45,7 +45,7 @@ internal sealed class GP4BrowserRow
             Text = item.Source,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(8, 0, 0, 0),
-            VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center
         };
 
         Grid.SetColumn(source, 1);
@@ -57,7 +57,7 @@ internal sealed class GP4BrowserRow
             Tag = this,
             MinHeight = 30,
             Padding = new Thickness(12, 0, 12, 0),
-            HorizontalContentAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch
+            HorizontalContentAlignment = HorizontalAlignment.Stretch
         };
     }
 

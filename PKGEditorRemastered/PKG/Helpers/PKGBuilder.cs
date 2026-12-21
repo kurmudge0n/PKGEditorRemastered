@@ -9,9 +9,15 @@ using PKGEditorRemastered.PKG.Models;
 using PKGEditorRemastered.RIF;
 using PKGEditorRemastered.RIF.Models;
 using PKGEditorRemastered.SFO;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 
 namespace PKGEditorRemastered.PKG.Helpers;

@@ -3,6 +3,9 @@ using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PlayGo.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 

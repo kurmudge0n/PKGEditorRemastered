@@ -4,6 +4,10 @@ using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Entries;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 

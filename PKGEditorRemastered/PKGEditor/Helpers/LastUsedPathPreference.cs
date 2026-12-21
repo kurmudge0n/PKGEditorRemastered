@@ -1,3 +1,7 @@
+using Microsoft.Maui.Storage;
+using System;
+using System.IO;
+
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
 /// <summary>

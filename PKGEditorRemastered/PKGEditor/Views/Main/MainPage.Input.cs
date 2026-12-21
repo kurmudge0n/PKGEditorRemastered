@@ -1,5 +1,11 @@
+using Microsoft.Maui.Controls;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Views.Documents;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Main;
 

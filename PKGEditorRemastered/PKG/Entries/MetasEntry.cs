@@ -1,5 +1,7 @@
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.PKG.Models;
+using System.Collections.Generic;
+using System.IO;
 
 namespace PKGEditorRemastered.PKG.Entries;
 

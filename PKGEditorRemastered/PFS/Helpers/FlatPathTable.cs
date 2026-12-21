@@ -4,6 +4,10 @@ using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Builders;
 using PKGEditorRemastered.PFS.Enums;
 using PKGEditorRemastered.PFS.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 

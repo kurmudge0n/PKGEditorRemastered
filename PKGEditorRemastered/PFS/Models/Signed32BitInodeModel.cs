@@ -2,6 +2,9 @@ using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PFS.Enums;
 using PKGEditorRemastered.PFS.Structures;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace PKGEditorRemastered.PFS.Models;
 

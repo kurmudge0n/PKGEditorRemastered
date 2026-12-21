@@ -1,4 +1,6 @@
 using PKGEditorRemastered.PFS.Models;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace PKGEditorRemastered.PFS.Builders;
 

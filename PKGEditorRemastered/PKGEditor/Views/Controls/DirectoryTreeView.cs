@@ -1,6 +1,9 @@
+using Microsoft.Maui.Controls;
 using Microsoft.UI.Xaml.Controls;
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Controls;
 

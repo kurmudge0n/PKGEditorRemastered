@@ -1,6 +1,9 @@
 using PKGEditorRemastered.PKGEditor.Models;
 using PKGEditorRemastered.SFO;
 using PKGEditorRemastered.SFO.Models;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 

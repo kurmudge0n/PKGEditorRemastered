@@ -1,5 +1,6 @@
 
 using PKGEditorRemastered.SFO.Models;
+using System.Collections.Generic;
 
 namespace PKGEditorRemastered.SFO;
 

@@ -3,6 +3,9 @@ using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.SFO.Enums;
 using PKGEditorRemastered.SFO.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace PKGEditorRemastered.SFO;

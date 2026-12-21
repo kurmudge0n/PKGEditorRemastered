@@ -6,7 +6,12 @@ using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PFS.Readers;
 using PKGEditorRemastered.PKG.Helpers;
 using PKGEditorRemastered.PKG.Models;
+using System;
+using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using PKGData = PKGEditorRemastered.PKG.PKG;
 
 namespace PKGEditorRemastered.PFS.Helpers;

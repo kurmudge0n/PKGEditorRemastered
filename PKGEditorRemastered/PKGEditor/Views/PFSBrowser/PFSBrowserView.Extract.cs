@@ -1,8 +1,13 @@
+using Microsoft.Maui.Controls;
 using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PFS.Helpers;
 using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
 namespace PKGEditorRemastered.PKGEditor.Views.PFSBrowser;
 
