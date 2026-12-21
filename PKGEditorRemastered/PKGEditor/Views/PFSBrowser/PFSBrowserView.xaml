@@ -16,9 +16,9 @@
                         ToolTipProperties.Text="{Binding Text, Source={x:Reference PathLabel}, x:DataType=Label}" />
                 </Border>
                 <HorizontalStackLayout Grid.Column="1" Spacing="6">
-                    <Button x:Name="ExtractButton" Text="Extract Selected Files..." Padding="12,4,12,4" 
+                    <Button x:Name="ExtractButton" Text="Extract Selected Files..." Padding="12,4,12,4"
                         Clicked="OnExtractClicked" IsEnabled="False" ToolTipProperties.Text="Extract selected files, decompressing them when needed." />
-                    <Button x:Name="ExtractRawButton" Text="Extract Stored Bytes..." Padding="12,4,12,4" 
+                    <Button x:Name="ExtractRawButton" Text="Extract Stored Bytes..." Padding="12,4,12,4"
                         Clicked="OnExtractRawClicked" IsEnabled="False" ToolTipProperties.Text="Extract selected file bytes without decompressing them." />
                 </HorizontalStackLayout>
             </Grid>
