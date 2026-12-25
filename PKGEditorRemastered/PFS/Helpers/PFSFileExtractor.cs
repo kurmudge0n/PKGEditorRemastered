@@ -12,7 +12,7 @@ using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PFS.Helpers;
 
@@ -340,7 +340,7 @@ public static class PFSFileExtractor
 
         if (isPKG)
         {
-            HeaderModel header = new PKGReader(file).ReadHeader();
+            HeaderModel header = new PKGReader(file).ReadPackageHeader();
 
             // If the outer PFS range is empty or outside the file, then the PKG is invalid.
             if (
@@ -407,7 +407,7 @@ public static class PFSFileExtractor
             // If the outer PFS is encrypted, then attempt to recover an embedded key or derive one from the passcode.
             if (header.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
             {
-                PKGData package = new PKGReader(file).ReadPKG();
+                PKGData package = new PKGReader(file).ReadPackage();
                 string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
 
                 // If the passcode matches, then derive the EKPFS key from it; otherwise, attempt to recover

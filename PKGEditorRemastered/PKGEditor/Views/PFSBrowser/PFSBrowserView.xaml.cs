@@ -18,7 +18,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Threading.Tasks;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PKGEditor.Views.PFSBrowser;
 
@@ -415,7 +415,7 @@ public partial class PFSBrowserView : ContentView
 
         if (pkg)
         {
-            HeaderModel header = new PKGReader(file).ReadHeader();
+            HeaderModel header = new PKGReader(file).ReadPackageHeader();
 
             if (
                 header.PFS_image_size == 0
@@ -467,7 +467,7 @@ public partial class PFSBrowserView : ContentView
 
             if (pfsHeader.Mode.HasFlag(PFS_MODE_FLAGS.Encrypted))
             {
-                PKGData package = new PKGReader(file).ReadPKG();
+                PKGData package = new PKGReader(file).ReadPackage();
                 string candidate = passcode ?? Constants.DEFAULT_CODE_KEY;
 
                 if (package.CheckPasscode(candidate))

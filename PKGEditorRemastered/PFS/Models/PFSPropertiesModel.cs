@@ -87,8 +87,7 @@ public class PFSPropertiesModel
             );
         }
 
-        return new PFSPropertiesModel()
-        {
+        return new PFSPropertiesModel() {
             Root = props.RootDirectory,
             BlockSize = Constants.HEX_10000,
 
@@ -122,14 +121,12 @@ public class PFSPropertiesModel
         PFSDirectory pfsRoot = new();
 
         pfsRoot.Files.Add(
-            new PFSFile(innerPFSImage)
-            {
+            new PFSFile(innerPFSImage) {
                 Parent = pfsRoot
             }
         );
 
-        return new()
-        {
+        return new() {
             Root = pfsRoot,
             BlockSize = Constants.HEX_10000,
             Encrypt = encrypt,
@@ -166,8 +163,7 @@ public class PFSPropertiesModel
                 : ResolveDirectory(f.TargetPath[..(lastSlash - 1)], retVal);
 
             parent.Files.Add(
-                new PFSFile(source)
-                {
+                new PFSFile(source) {
                     Parent = parent,
                     Name = name,
                 }
@@ -212,8 +208,7 @@ public class PFSPropertiesModel
                 s.Write(data, 0, data.Length),
                 name,
                 data.Length
-            )
-            {
+            ) {
                 Parent = dir
             }
         );
@@ -247,8 +242,7 @@ public class PFSPropertiesModel
     {
         foreach (DirectoryModel dirModel in gp4Directories)
         {
-            PFSDirectory dir = new()
-            {
+            PFSDirectory dir = new() {
                 Name = dirModel.TargetName,
                 Parent = pfsParentDirectory
             };

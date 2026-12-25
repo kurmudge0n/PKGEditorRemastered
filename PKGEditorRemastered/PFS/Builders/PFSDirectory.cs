@@ -47,7 +47,7 @@ public class PFSDirectory : PFSNode
     /// <summary>
     /// The Directory Entries Describing the Nodes in This <see cref = "PFSDirectory" />
     /// </summary>
-    public List<PFSDirectoryEntryModel> DirectoryEntries{ get; set; } = [];
+    public List<PFSDirectoryEntryModel> DirectoryEntries { get; set; } = [];
 
     /// <summary>
     /// The Files in This <see cref="PFSDirectory"/>

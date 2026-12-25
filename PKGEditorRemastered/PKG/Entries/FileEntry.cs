@@ -8,39 +8,20 @@ using System.Threading;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// FileEntry, Which Lets You Use a Thunk to Write the Entry's Data When It's Needed
+/// Represents a PKG Entry Whose Data Is Written by a Thunk When Needed
 /// </summary>
 /// <remarks>
-/// FileEntry constructor abstraction for any file
+/// The entry can be backed by a file on disk, in which case the file is read and written in chunks.
 /// </remarks>
-/// <param name="id">ID of the file entry</param>
-/// <param name="writer">Thunk to write the file to a stream</param>
-/// <param name="length">Length of the file</param>
-public class FileEntry(ENTRY_ID id, Action<Stream> writer, uint length) : Entry
+/// <param name="id">Entry Identifier</param>
+/// <param name="writer">Callback That Writes the Entry Data</param>
+/// <param name="length">Entry Length in Bytes</param>
+public class FileEntry(
+    ENTRY_ID id,
+    Action<Stream> writer,
+    uint length
+) : Entry
 {
-
-    #region Constructors
-
-    /// <summary>
-    /// FileEntry Constructor for a File on the Hard Drive
-    /// </summary>
-    /// <param name="id">Entry ID</param>
-    /// <param name="path">Path to the file</param>
-    public FileEntry(ENTRY_ID id, string path) : this(
-        id,
-        s =>
-        {
-            using FileStream f = File.OpenRead(path);
-
-            f.CopyTo(s);
-        },
-        (uint)new FileInfo(path).Length
-    )
-    {
-        _filePath = path;
-    }
-
-    #endregion Constructors
 
     #region Fields
 
@@ -59,63 +40,83 @@ public class FileEntry(ENTRY_ID id, Action<Stream> writer, uint length) : Entry
     #region Properties
 
     /// <summary>
-    /// Gets the Entry Identifier
+    /// The Identifier of the File Entry
     /// </summary>
-    /// <value>The entry identifier.</value>
     public override ENTRY_ID ID { get; } = id;
 
     /// <summary>
-    /// Gets the Entry Name
+    /// The Name of the File Entry
     /// </summary>
-    /// <value>The name associated with the entry identifier.</value>
     public override string Name { get; } = EntryNames.IDToName[id];
 
     /// <summary>
-    /// Gets the Entry Length
+    /// The Length of the File Entry in Bytes
     /// </summary>
-    /// <value>The length in bytes.</value>
     public override uint Length { get; } = length;
 
     #endregion Properties
 
+    #region Constructors
+
+    /// <summary>
+    /// FileEntry Constructor for a File on the Hard Drive
+    /// </summary>
+    /// <param name="id">Entry ID</param>
+    /// <param name="path">Path to the file</param>
+    public FileEntry(ENTRY_ID id, string path) : this(
+        id,
+        s => {
+            using FileStream f = File.OpenRead(path);
+            f.CopyTo(s);
+        },
+        (uint)new FileInfo(path).Length
+    )
+    {
+        _filePath = path;
+    }
+
+    #endregion Constructors
+
     #region Public Methods
 
     /// <summary>
-    /// Write
+    /// Writes the Entry Data To a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Destination Stream</param>
+    public override void Write(Stream stream)
     {
-        _writer(s);
+        _writer(stream);
     }
 
     /// <summary>
     /// Writes File-Backed Entries in Chunks While Honoring Cancellation
     /// </summary>
-    /// <param name="s">Destination Stream</param>
+    /// <param name="stream">Destination Stream</param>
     /// <param name="cancellationToken">Cancellation Token</param>
-    public override void Write(Stream s, CancellationToken cancellationToken)
+    public override void Write(Stream stream, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (_filePath is null)
         {
-            _writer(s);
+            _writer(stream);
             cancellationToken.ThrowIfCancellationRequested();
 
             return;
         }
 
+        // Read and write the file in chunks to avoid loading the entire file into memory.
         byte[] buffer = new byte[Constants.HEX_10000];
 
         using FileStream source = File.OpenRead(_filePath);
 
         int bytesRead;
 
+        // Read from the source file and write to the destination stream in chunks.
         while ((bytesRead = source.Read(buffer, 0, buffer.Length)) > 0)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            s.Write(buffer, 0, bytesRead);
+            stream.Write(buffer, 0, bytesRead);
         }
     }
 

@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
@@ -14,7 +15,7 @@ namespace PKGEditorRemastered.PlayGo;
 /// <summary>
 /// Chunk DAT
 /// </summary>
-public class ChunkDat : Entry
+public class ChunkDAT : Entry
 {
 
     #region Fields
@@ -165,14 +166,13 @@ public class ChunkDat : Entry
     /// </summary>
     /// <param name="contentId">Content ID</param>
     /// <returns>Chunk DAT Result</returns>
-    public static ChunkDat FromProject(string contentId)
+    public static ChunkDAT FromProject(string contentId)
     {
         byte[] reserved = new byte[32];
 
         Array.Fill(reserved, (byte)0xff);
 
-        return new()
-        {
+        return new() {
             Magic = 0x6f676c70, // 'plgo'
             VersionMajor = 0x0000,
             VersionMinor = 0x0000,
@@ -282,14 +282,14 @@ public class ChunkDat : Entry
         stream.WriteUnsignedInt(336u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         stream.WriteUnsignedInt(16u, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
 
-        stream.Position = start + 0x100;
+        stream.Position = start + Constants.HEX_100;
 
         foreach (ChunkAttrModel x in ChunkAttrs)
         {
             x.WriteTo(stream);
         }
 
-        stream.Position = start + 0x120;
+        stream.Position = start + Constants.HEX_120;
 
         foreach (ushort x in ChunkMChunks)
         {
@@ -303,7 +303,7 @@ public class ChunkDat : Entry
             stream.Write(Encoding.ASCII.GetBytes(x), 0, x.Length);
         }
 
-        stream.Position = start + 0x140;
+        stream.Position = start + Constants.HEX_140;
 
         foreach (MChunkAttrModel x in MChunkAttrs)
         {
@@ -317,7 +317,7 @@ public class ChunkDat : Entry
             x.WriteTo(stream);
         }
 
-        stream.Position = start + 0x160;
+        stream.Position = start + Constants.HEX_160;
 
         foreach (ScenarioAttrModel x in ScenarioAttrs)
         {

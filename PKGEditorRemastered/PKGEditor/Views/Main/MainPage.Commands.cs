@@ -1,6 +1,7 @@
 using Microsoft.Maui;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Views.Documents;
 using PKGEditorRemastered.PKGEditor.Views.Tools;
@@ -110,7 +111,7 @@ public partial class MainPage
 
         try
         {
-            string? path = await PickDocumentSavePathAsync(project, project ? "Project.gp4" : "param.sfo");
+            string? path = await PickDocumentSavePathAsync(project, project ? "Project.gp4" : Constants.FILE_PARAM_SFO);
 
             if (path is not null)
             {
@@ -144,8 +145,7 @@ public partial class MainPage
     {
         DocumentView document = new(this, path);
 
-        Button tab = new()
-        {
+        Button tab = new() {
             CornerRadius = 4,
             Padding = new Thickness(14, 6),
             MinimumHeightRequest = 36
@@ -269,8 +269,7 @@ public partial class MainPage
 
         authorLine.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "By " });
 
-        Microsoft.UI.Xaml.Documents.Hyperlink authorLink = new()
-        {
+        Microsoft.UI.Xaml.Documents.Hyperlink authorLink = new() {
             NavigateUri = authorProfileURI
         };
 
@@ -296,8 +295,7 @@ public partial class MainPage
             )
         );
 
-        Microsoft.UI.Xaml.Controls.ContentDialog dialog = new()
-        {
+        Microsoft.UI.Xaml.Controls.ContentDialog dialog = new() {
             Title = "About PKG Editor Remastered",
             Content = content,
             CloseButtonText = "OK",

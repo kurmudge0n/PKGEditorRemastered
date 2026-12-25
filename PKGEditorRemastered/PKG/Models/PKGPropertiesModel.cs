@@ -57,12 +57,14 @@ public class PKGPropertiesModel
 
     #endregion Properties
 
+    #region Public Methods
+
     /// <summary>
-    /// From GP4
+    /// Builds the PKG Properties From a GP4 Project
     /// </summary>
-    /// <param name="project">Project</param>
-    /// <param name="projDir">Proj Dir</param>
-    /// <returns>PKG Properties Model Result</returns>
+    /// <param name="project">GP4 Project</param>
+    /// <param name="projDir">GP4 Project Directory</param>
+    /// <returns>The PKG properties model</returns>
     public static PKGPropertiesModel FromGP4(GP4.GP4Project project, string projDir)
     {
         DateTime creationDate;
@@ -87,8 +89,7 @@ public class PKGPropertiesModel
             creationDate = DateTime.Parse(project.Volume.Package.CreationDate).ToUniversalTime();
         }
 
-        return new PKGPropertiesModel
-        {
+        return new PKGPropertiesModel {
             ContentID = project.Volume.Package.ContentID
                 ?? throw new InvalidDataException("The GP4 package content ID is missing."),
             VolumeType = project.Volume.Type,
@@ -101,4 +102,7 @@ public class PKGPropertiesModel
             RootDirectory = PFS.Models.PFSPropertiesModel.BuildPFSTree(project, projDir)
         };
     }
+
+    #endregion Public Methods
+
 }

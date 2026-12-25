@@ -116,15 +116,13 @@ internal sealed class OperationProgressDialog : IAsyncDisposable
         FrameworkElement nativePage = owner.Handler?.PlatformView as FrameworkElement
             ?? throw new InvalidOperationException("The progress dialog owner is unavailable.");
 
-        _message = new TextBlock
-        {
+        _message = new TextBlock {
             Text = title,
             TextWrapping = TextWrapping.NoWrap,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
 
-        _progress = new NativeProgressBar
-        {
+        _progress = new NativeProgressBar {
             IsIndeterminate = true,
             Minimum = 0,
             Maximum = 1
@@ -137,8 +135,7 @@ internal sealed class OperationProgressDialog : IAsyncDisposable
             TextTrimming = TextTrimming.CharacterEllipsis
         };
 
-        StackPanel content = new()
-        {
+        StackPanel content = new() {
             Spacing = 8,
             Width = 560
         };
@@ -147,8 +144,7 @@ internal sealed class OperationProgressDialog : IAsyncDisposable
         content.Children.Add(_progress);
         content.Children.Add(_detail);
 
-        _dragHandle = new NativeGrid
-        {
+        _dragHandle = new NativeGrid {
             Width = 560,
             Background = new NativeSolidColorBrush(NativeColors.Transparent)
         };
@@ -156,8 +152,7 @@ internal sealed class OperationProgressDialog : IAsyncDisposable
         _dragHandle.Children.Add(new TextBlock { Text = title });
         _dragHandle.Loaded += OnDragHandleLoaded;
 
-        _dialog = new ContentDialog
-        {
+        _dialog = new ContentDialog {
             XamlRoot = nativePage.XamlRoot,
 
             RequestedTheme = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark

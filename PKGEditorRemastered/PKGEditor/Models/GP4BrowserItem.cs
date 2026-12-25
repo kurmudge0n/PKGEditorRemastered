@@ -42,8 +42,7 @@ public sealed class GP4BrowserItem
     /// <summary>
     /// Target Basename
     /// </summary>
-    public string Name => Model switch
-    {
+    public string Name => Model switch {
         DirectoryModel directory => directory.TargetName,
 
         GP4FileModel file => file.FileName,

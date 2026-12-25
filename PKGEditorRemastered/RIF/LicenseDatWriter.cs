@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using System.IO;
 using System.Text;
@@ -17,9 +18,9 @@ public class LicenseDatWriter(Stream stream) : WriterBase(true, stream)
     /// Write
     /// </summary>
     /// <param name="dat">DAT</param>
-    public void Write(LicenseDat dat)
+    public void Write(LicenseDAT dat)
     {
-        Write(0x52494600); // "RIF\0";
+        Write(Constants.HEX_52494600); // "RIF\0";
         Write(dat.Version);
         Write(dat.Unknown);
         Write(dat.PsnAccountId);

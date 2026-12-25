@@ -1,6 +1,7 @@
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKGEditor.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using System;
@@ -112,7 +113,7 @@ public partial class DocumentView
 
         DetailsLabel.IsVisible = summary.PKG is null;
 
-        if (summary.PKG is not PKG.PKG pkg)
+        if (summary.PKG is not PKG.Package pkg)
         {
             return;
         }
@@ -121,27 +122,26 @@ public partial class DocumentView
 
         (string Label, string Value)[] fields = [
             ("Content ID", pkg.Header.ContentID),
-            ("Title", sfo?["TITLE"]?.ToString() ?? string.Empty),
-            ("Type", SFO.SFOData.SFOTypes.FirstOrDefault(type => type.Category == sfo?["CATEGORY"]?.ToString())
+            ("Title", sfo?[Constants.SFO_KEY_TITLE]?.ToString() ?? string.Empty),
+            ("Type", SFO.SFOData.SFOTypes
+                .FirstOrDefault(type => type.Category == sfo?[Constants.SFO_KEY_CATEGORY]?.ToString())
                 ?.Description ?? pkg.Header.ContentType.ToString()),
             ("Size", $"{pkg.Header.PackageSize:N0} bytes"),
-            ("PKG version", sfo?["VERSION"]?.ToString() ?? string.Empty),
-            ("App version", sfo?["APP_VER"]?.ToString() ?? string.Empty)
+            ("PKG version", sfo?[Constants.SFO_KEY_VERSION]?.ToString() ?? string.Empty),
+            ("App version", sfo?[Constants.SFO_KEY_APP_VER]?.ToString() ?? string.Empty)
         ];
 
         for (int index = 0; index < fields.Length; index++)
         {
             PackageInfoFields.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
-            Label label = new()
-            {
+            Label label = new() {
                 Text = fields[index].Label,
                 HorizontalTextAlignment = TextAlignment.End,
                 VerticalOptions = LayoutOptions.Center
             };
 
-            Entry value = new()
-            {
+            Entry value = new() {
                 Text = fields[index].Value,
                 IsReadOnly = true,
                 HorizontalTextAlignment = TextAlignment.Start,

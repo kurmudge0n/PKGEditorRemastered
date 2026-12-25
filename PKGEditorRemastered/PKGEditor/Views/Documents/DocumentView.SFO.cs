@@ -98,8 +98,7 @@ public partial class DocumentView
             {
                 int total = sfo?.Values.Count ?? 0;
 
-                Progress<int> progress = new(completed =>
-                {
+                Progress<int> progress = new(completed => {
                     if (
                         generation == _packageSFOGeneration
                         && _packageSFOPreparing

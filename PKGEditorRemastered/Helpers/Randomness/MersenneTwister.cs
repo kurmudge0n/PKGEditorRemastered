@@ -269,7 +269,7 @@ public class MersenneTwister
     /// Generates a Random 31-Bit Unsigned Integer
     /// </summary>
     /// <returns>A random integer in the range from 0 through 2,147,483,647.</returns>
-    public uint Int31() 
+    public uint Int31()
     {
         // Int31 generates a random 31-bit integer by masking off the most significant bit returned by Int32.
         return Int32() & Mask(31);

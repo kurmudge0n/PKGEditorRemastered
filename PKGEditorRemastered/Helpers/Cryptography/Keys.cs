@@ -39,7 +39,7 @@ public static class Keys
     /// Keystone Hash-based Message Authentication Code (HMAC) Key
     /// </summary>
     /// <remarks>
-    /// Key Used For The First Keystone HMAC-SHA256
+    /// Key Used For The First Keystone HMAC-SHA-256
     /// </remarks>
     public static byte[] KeystoneHMACKey { get; set; } =
     [
@@ -51,7 +51,7 @@ public static class Keys
     /// Keystone Hash-based Message Authentication Code (HMAC) Data
     /// </summary>
     /// <remarks>
-    /// Data Used For The Second Keystone HMAC-SHA256
+    /// Data Used For The Second Keystone HMAC-SHA-256
     /// </remarks>
     public static byte[] KeystoneHMACData { get; set; } =
     [

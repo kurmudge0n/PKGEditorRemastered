@@ -4,34 +4,37 @@ using System;
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// PKG Flags
+/// Defines the Flags That Describe the State of a PKG
 /// </summary>
+/// <remarks>
+/// The enum values are bit flags that can be combined to describe package state.
+/// </remarks>
 [Flags]
 public enum PKG_FLAGS : uint
 {
 
     /// <summary>
-    /// Unknown
+    /// An Unknown Flag
     /// </summary>
     Unknown = 0x01,
 
     /// <summary>
-    /// VER 1
+    /// Marks the Package as Version 1
     /// </summary>
-    Ver1 = 0x01000000,
+    Version1 = 0x01000000,
 
     /// <summary>
-    /// VER 2
+    /// Marks the Package as Version 2
     /// </summary>
-    Ver2 = 0x02000000,
+    Version2 = 0x02000000,
 
     /// <summary>
-    /// INTERNAL
+    /// Marks the Package as Internal
     /// </summary>
-    Internal = 0x40000000,
+    Internal = Constants.HEX_40000000,
 
     /// <summary>
-    /// FINALIZED
+    /// Marks the Package as Finalized
     /// </summary>
     Finalized = Constants.HEX_80000000
 

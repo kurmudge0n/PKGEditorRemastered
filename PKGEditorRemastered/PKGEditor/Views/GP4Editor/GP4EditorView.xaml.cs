@@ -226,8 +226,7 @@ public partial class GP4EditorView : ContentView
 
         _changing = true;
 
-        TypePicker.SelectedIndex = project.Volume.VolumeType switch
-        {
+        TypePicker.SelectedIndex = project.Volume.VolumeType switch {
             "pkg_ps4_app" => 0,
             "pkg_ps4_ac_data" => 1,
             "pkg_ps4_ac_nodata" => 2,
@@ -246,8 +245,7 @@ public partial class GP4EditorView : ContentView
 
         string? creation = project.Volume.Package.CreationDate;
 
-        CreationModePicker.SelectedIndex = creation switch
-        {
+        CreationModePicker.SelectedIndex = creation switch {
             null => 0,
             "actual_datetime" => 1,
             _ when creation.Contains(' ') => 3,
@@ -374,8 +372,7 @@ public partial class GP4EditorView : ContentView
 
             try
             {
-                _project.SetType(type switch
-                {
+                _project.SetType(type switch {
                     0 => VOLUME_TYPE.PKGPS4App,
                     1 => VOLUME_TYPE.PKGPS4ACData,
                     _ => VOLUME_TYPE.PKGPS4ACNoData
@@ -412,8 +409,7 @@ public partial class GP4EditorView : ContentView
 
         if (creation != _creation || mode != _creationMode)
         {
-            _project.Volume.Package.CreationDate = mode switch
-            {
+            _project.Volume.Package.CreationDate = mode switch {
                 0 => null,
                 1 => "actual_datetime",
                 _ => creation
@@ -860,8 +856,7 @@ public partial class GP4EditorView : ContentView
             else
             {
                 files.Add(
-                    new GP4FileModel
-                    {
+                    new GP4FileModel {
                         TargetPath = prefix + relative,
                         OriginalPath = Path.GetRelativePath(projectDirectory, source)
                     }

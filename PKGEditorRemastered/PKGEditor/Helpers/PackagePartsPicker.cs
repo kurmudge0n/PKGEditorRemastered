@@ -58,8 +58,7 @@ internal static partial class PackagePartsPicker
         TaskCompletionSource<List<string>> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         Thread pickerThread = new(
-            () =>
-            {
+            () => {
                 try
                 {
                     completion.SetResult(Pick(owner, filter, title, preferenceKey, allowMultiple));

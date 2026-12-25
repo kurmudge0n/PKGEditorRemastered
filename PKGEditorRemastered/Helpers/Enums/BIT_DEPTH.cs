@@ -19,12 +19,12 @@ public enum BIT_DEPTH
     /// Represents a 24-bit depth.
     /// </summary>
     TWENTY_FOUR_BIT = 24,
-    
+
     /// <summary>
     /// Represents a 32-bit depth.
     /// </summary>
     THIRTY_TWO_BIT = 32,
-    
+
     /// <summary>
     /// Represents a 64-bit depth.
     /// </summary>

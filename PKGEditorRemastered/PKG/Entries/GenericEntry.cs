@@ -5,15 +5,17 @@ using System.IO;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// Generic Entry, for When All You Need Is a Bunch O' Bytes
+/// Represents a Generic PKG Entry That Stores a Block of Bytes
 /// </summary>
+/// <param name="id">Entry Identifier</param>
+/// <param name="name">Entry Name</param>
 public class GenericEntry(ENTRY_ID id, string? name = null) : Entry
 {
 
     #region Fields
 
     /// <summary>
-    /// File Data
+    /// The Raw File Data for this Entry
     /// </summary>
     public byte[]? FileData;
 
@@ -22,21 +24,18 @@ public class GenericEntry(ENTRY_ID id, string? name = null) : Entry
     #region Properties
 
     /// <summary>
-    /// ID
+    /// Identifier for the Generic Entry
     /// </summary>
-    /// <value>Entry ID</value>
     public override ENTRY_ID ID { get; } = id;
 
     /// <summary>
-    /// Name
+    /// The Name of the Generic Entry
     /// </summary>
-    /// <value>Entry name, if present.</value>
     public override string? Name { get; } = name;
 
     /// <summary>
-    /// Length
+    /// The Length of the Generic Entry in Bytes
     /// </summary>
-    /// <value>Entry length in bytes</value>
     public override uint Length => (uint)(FileData?.Length ?? 0);
 
     #endregion Properties
@@ -44,15 +43,15 @@ public class GenericEntry(ENTRY_ID id, string? name = null) : Entry
     #region Public Methods
 
     /// <summary>
-    /// Write
+    /// Writes the Entry Data To a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Destination Stream</param>
+    public override void Write(Stream stream)
     {
         byte[] fileData = FileData
             ?? throw new InvalidOperationException($"Entry '{ID}' has no file data.");
 
-        s.Write(fileData, 0, fileData.Length);
+        stream.Write(fileData, 0, fileData.Length);
     }
 
     #endregion Public Methods

@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.SFO;
 using PKGEditorRemastered.SFO.Models;
 using System;
@@ -192,7 +193,7 @@ public partial class SFOGuidedEditorView : ContentView
 
         _changing = true;
 
-        ValueModel? category = sfo["CATEGORY"];
+        ValueModel? category = sfo[Constants.SFO_KEY_CATEGORY];
 
         _loadedCategory = category?.ToString();
 
@@ -200,15 +201,15 @@ public partial class SFOGuidedEditorView : ContentView
             type => type.Category == _loadedCategory
         );
 
-        ContentIdEntry.Text = sfo["CONTENT_ID"]?.ToString() ?? string.Empty;
+        ContentIdEntry.Text = sfo[Constants.SFO_KEY_CONTENT_ID]?.ToString() ?? string.Empty;
 
-        TitleEntry.Text = sfo["TITLE"]?.ToString() ?? string.Empty;
+        TitleEntry.Text = sfo[Constants.SFO_KEY_TITLE]?.ToString() ?? string.Empty;
 
-        AppVersionEntry.Text = sfo["APP_VER"]?.ToString() ?? string.Empty;
+        AppVersionEntry.Text = sfo[Constants.SFO_KEY_APP_VER]?.ToString() ?? string.Empty;
 
-        VersionEntry.Text = sfo["VERSION"]?.ToString() ?? string.Empty;
+        VersionEntry.Text = sfo[Constants.SFO_KEY_VERSION]?.ToString() ?? string.Empty;
 
-        int appType = sfo["APP_TYPE"] is IntegerValueModel appTypeValue
+        int appType = sfo[Constants.SFO_KEY_APP_TYPE] is IntegerValueModel appTypeValue
             ? appTypeValue.Value
             : 0;
 
@@ -216,15 +217,15 @@ public partial class SFOGuidedEditorView : ContentView
             type => type.Type == appType
         );
 
-        int? downloadSize = sfo["DOWNLOAD_DATA_SIZE"] is IntegerValueModel downloadSizeValue
+        int? downloadSize = sfo[Constants.SFO_KEY_DOWNLOAD_DATA_SIZE] is IntegerValueModel downloadSizeValue
             ? downloadSizeValue.Value
             : null;
 
         DownloadSizePicker.SelectedIndex = GetDownloadSizeIndex(downloadSize);
 
-        SetAttributeFlags(_attributeChecks, GetIntegerValue(sfo["ATTRIBUTE"]));
+        SetAttributeFlags(_attributeChecks, GetIntegerValue(sfo[Constants.SFO_KEY_ATTRIBUTE]));
 
-        ValueModel? attribute2 = sfo["ATTRIBUTE2"];
+        ValueModel? attribute2 = sfo[Constants.SFO_KEY_ATTRIBUTE2];
 
         Attribute2EnabledCheckBox.IsChecked = attribute2 is not null;
 
@@ -317,24 +318,21 @@ public partial class SFOGuidedEditorView : ContentView
     {
         for (int index = 0; index < 32; index++)
         {
-            CheckBox checkBox = new()
-            {
+            CheckBox checkBox = new() {
                 IsEnabled = !_isReadOnly,
                 VerticalOptions = LayoutOptions.Center
             };
 
             checkBox.CheckedChanged += OnFlagChanged;
 
-            HorizontalStackLayout row = new()
-            {
+            HorizontalStackLayout row = new() {
                 Spacing = 6
             };
 
             row.Children.Add(checkBox);
 
             row.Children.Add(
-                new Label
-                {
+                new Label {
                     Text = names[index],
                     VerticalOptions = LayoutOptions.Center
                 }
@@ -484,8 +482,7 @@ public partial class SFOGuidedEditorView : ContentView
             return 0;
         }
 
-        return size.Value switch
-        {
+        return size.Value switch {
             0 => 0,
             64 => 1,
             128 => 2,
@@ -533,7 +530,7 @@ public partial class SFOGuidedEditorView : ContentView
 
         if (categoryChanged && category is not null)
         {
-            replacements["CATEGORY"] = new UTF8ValueModel("CATEGORY", category, 4);
+            replacements[Constants.SFO_KEY_CATEGORY] = new UTF8ValueModel(Constants.SFO_KEY_CATEGORY, category, 4);
         }
 
         if (contentIdChanged)
@@ -542,9 +539,9 @@ public partial class SFOGuidedEditorView : ContentView
 
             if (contentId.Length == 0)
             {
-                replacements["CONTENT_ID"] = null;
+                replacements[Constants.SFO_KEY_CONTENT_ID] = null;
 
-                replacements["TITLE_ID"] = null;
+                replacements[Constants.SFO_KEY_TITLE_ID] = null;
             }
             else
             {
@@ -555,9 +552,17 @@ public partial class SFOGuidedEditorView : ContentView
                     return false;
                 }
 
-                replacements["CONTENT_ID"] = new UTF8ValueModel("CONTENT_ID", contentId, 48);
+                replacements[Constants.SFO_KEY_CONTENT_ID] = new UTF8ValueModel(
+                    Constants.SFO_KEY_CONTENT_ID,
+                    contentId,
+                    48
+                );
 
-                replacements["TITLE_ID"] = new UTF8ValueModel("TITLE_ID", contentId.Substring(7, 9), 12);
+                replacements[Constants.SFO_KEY_TITLE_ID] = new UTF8ValueModel(
+                    Constants.SFO_KEY_TITLE_ID,
+                    contentId.Substring(7, 9),
+                    12
+                );
             }
         }
 
@@ -568,7 +573,11 @@ public partial class SFOGuidedEditorView : ContentView
                 return false;
             }
 
-            replacements["TITLE"] = new UTF8ValueModel("TITLE", TitleEntry.Text ?? string.Empty, 128);
+            replacements[Constants.SFO_KEY_TITLE] = new UTF8ValueModel(
+                Constants.SFO_KEY_TITLE,
+                TitleEntry.Text ?? string.Empty,
+                128
+            );
         }
 
         if (versionChanged)
@@ -578,14 +587,18 @@ public partial class SFOGuidedEditorView : ContentView
                 return false;
             }
 
-            replacements["VERSION"] = new UTF8ValueModel("VERSION", VersionEntry.Text ?? string.Empty, 8);
+            replacements[Constants.SFO_KEY_VERSION] = new UTF8ValueModel(
+                Constants.SFO_KEY_VERSION,
+                VersionEntry.Text ?? string.Empty,
+                8
+            );
         }
 
         if (categoryChanged && !gameCategory)
         {
-            replacements["APP_VER"] = null;
+            replacements[Constants.SFO_KEY_APP_VER] = null;
 
-            replacements["APP_TYPE"] = null;
+            replacements[Constants.SFO_KEY_APP_TYPE] = null;
         }
         else if (
             gameCategory
@@ -607,7 +620,7 @@ public partial class SFOGuidedEditorView : ContentView
                 return false;
             }
 
-            replacements["APP_VER"] = new UTF8ValueModel("APP_VER", appVersion, 8);
+            replacements[Constants.SFO_KEY_APP_VER] = new UTF8ValueModel(Constants.SFO_KEY_APP_VER, appVersion, 8);
         }
 
         if (
@@ -627,8 +640,8 @@ public partial class SFOGuidedEditorView : ContentView
                 return false;
             }
 
-            replacements["APP_TYPE"] = new IntegerValueModel(
-                "APP_TYPE",
+            replacements[Constants.SFO_KEY_APP_TYPE] = new IntegerValueModel(
+                Constants.SFO_KEY_APP_TYPE,
                 SFOData.AppTypes[selectedIndex].Type
             );
         }
@@ -652,30 +665,30 @@ public partial class SFOGuidedEditorView : ContentView
 
             int downloadSize = selectedIndex == 0 ? 0 : 64 << (selectedIndex - 1);
 
-            replacements["DOWNLOAD_DATA_SIZE"] = new IntegerValueModel(
-                "DOWNLOAD_DATA_SIZE",
+            replacements[Constants.SFO_KEY_DOWNLOAD_DATA_SIZE] = new IntegerValueModel(
+                Constants.SFO_KEY_DOWNLOAD_DATA_SIZE,
                 downloadSize
             );
         }
 
         if (attributeFlagsChanged)
         {
-            replacements["ATTRIBUTE"] = new IntegerValueModel(
-                "ATTRIBUTE",
+            replacements[Constants.SFO_KEY_ATTRIBUTE] = new IntegerValueModel(
+                Constants.SFO_KEY_ATTRIBUTE,
                 GetAttributeFlags(_attributeChecks)
             );
         }
 
         if (attribute2Enabled != _initialAttribute2Enabled)
         {
-            replacements["ATTRIBUTE2"] = attribute2Enabled
-                ? new IntegerValueModel("ATTRIBUTE2", GetAttributeFlags(_attribute2Checks))
+            replacements[Constants.SFO_KEY_ATTRIBUTE2] = attribute2Enabled
+                ? new IntegerValueModel(Constants.SFO_KEY_ATTRIBUTE2, GetAttributeFlags(_attribute2Checks))
                 : null;
         }
         else if (attribute2Enabled && attribute2FlagsChanged)
         {
-            replacements["ATTRIBUTE2"] = new IntegerValueModel(
-                "ATTRIBUTE2",
+            replacements[Constants.SFO_KEY_ATTRIBUTE2] = new IntegerValueModel(
+                Constants.SFO_KEY_ATTRIBUTE2,
                 GetAttributeFlags(_attribute2Checks)
             );
         }

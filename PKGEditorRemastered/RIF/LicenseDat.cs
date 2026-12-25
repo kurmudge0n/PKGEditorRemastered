@@ -14,7 +14,7 @@ namespace PKGEditorRemastered.RIF;
 /// <summary>
 /// License DAT
 /// </summary>
-public class LicenseDat : Entry
+public class LicenseDAT : Entry
 {
 
     #region Constructors
@@ -22,7 +22,7 @@ public class LicenseDat : Entry
     /// <summary>
     /// License DAT
     /// </summary>
-    public LicenseDat()
+    public LicenseDAT()
     {
     }
 
@@ -30,7 +30,7 @@ public class LicenseDat : Entry
     /// Constructs a Signed Debug license.dat
     /// </summary>
     [SetsRequiredMembers]
-    public LicenseDat(
+    public LicenseDAT(
         string contentID,
         CONTENT_TYPE contentType,
         byte[]? entitlementKey = null

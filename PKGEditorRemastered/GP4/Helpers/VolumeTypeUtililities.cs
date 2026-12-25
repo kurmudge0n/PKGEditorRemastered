@@ -18,8 +18,7 @@ public static class VolumeTypeUtililities
     /// <returns>The corresponding <see cref="VOLUME_TYPE"/> enum value.</returns>
     public static VOLUME_TYPE OfString(string s)
     {
-        return s switch
-        {
+        return s switch {
             "bd25" => VOLUME_TYPE.BD25,
             "bd50" => VOLUME_TYPE.BD50,
             "bd50_50" => VOLUME_TYPE.BD5050,
@@ -47,8 +46,7 @@ public static class VolumeTypeUtililities
     /// <returns>The corresponding string representation of the <see cref="VOLUME_TYPE"/> enum value.</returns>
     public static string ToSerializedString(VOLUME_TYPE type)
     {
-        return type switch
-        {
+        return type switch {
             VOLUME_TYPE.BD25 => "bd25",
             VOLUME_TYPE.BD50 => "bd50",
             VOLUME_TYPE.BD5050 => "bd50_50",

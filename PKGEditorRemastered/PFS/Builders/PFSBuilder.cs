@@ -203,8 +203,7 @@ public class PFSBuilder
                 new ParallelOptions { CancellationToken = _cancellationToken },
                 () => new byte[_properties.BlockSize],
 
-                (sig, status, signatureBuffer) =>
-                {
+                (sig, status, signatureBuffer) => {
                     _cancellationToken.ThrowIfCancellationRequested();
 
                     long position = sig.Block * signatureBuffer.Length;
@@ -258,8 +257,7 @@ public class PFSBuilder
                 () => Tuple.Create(new XTSBlockTransform(dataKey, tweakKey), new byte[Constants.HEX_1000]),
 
                 // Loop body
-                (xtsSector, loopState, localData) =>
-                {
+                (xtsSector, loopState, localData) => {
                     _cancellationToken.ThrowIfCancellationRequested();
 
                     (XTSBlockTransform transformer, byte[] sectorBuffer) = localData;
@@ -275,7 +273,7 @@ public class PFSBuilder
                 },
 
                 // Finalizer
-                _ => {}
+                _ => { }
             );
         }
     }
@@ -365,13 +363,12 @@ public class PFSBuilder
         // Insert header digest to be calculated with the rest of the digests
         _finalSignatures.Push(new PFSBlockSignatureInfoStruct(0, 0x380, 0x5A0));
 
-        _header = new PFSHeaderModel
-        {
+        _header = new PFSHeaderModel {
             BlockSize = _properties.BlockSize,
 
             ReadOnly = 1,
 
-            Mode = (_properties.Sign ? PFS_MODE_FLAGS.Signed: 0)
+            Mode = (_properties.Sign ? PFS_MODE_FLAGS.Signed : 0)
                 | (_properties.Encrypt ? PFS_MODE_FLAGS.Encrypted : 0)
                 | PFS_MODE_FLAGS.CaseInsensitiveFilenames,
 
@@ -459,8 +456,7 @@ public class PFSBuilder
                 ?? throw new InvalidOperationException("The collision resolver inode is missing.");
 
             writeNodes.Add(
-                new PFSFile(_colResolver.WriteToStream, Constants.FILE_COLLISION_RESOLVER, _colResolver.Size)
-                {
+                new PFSFile(_colResolver.WriteToStream, Constants.FILE_COLLISION_RESOLVER, _colResolver.Size) {
                     Inode = collisionInode
                 }
             );
@@ -557,8 +553,7 @@ public class PFSBuilder
             dir.Inode = ino;
 
             dir.DirectoryEntries.Add(
-                new PFSDirectoryEntryModel
-                {
+                new PFSDirectoryEntryModel {
                     Name = Constants.DOT,
                     InodeNumber = ino.Index,
                     Type = DIRECTORY_ENTRY_TYPE.Dot
@@ -566,16 +561,14 @@ public class PFSBuilder
             );
 
             dir.DirectoryEntries.Add(
-                new PFSDirectoryEntryModel
-                {
+                new PFSDirectoryEntryModel {
                     Name = Constants.DOT_DOT,
                     InodeNumber = parent.Inode.Index,
                     Type = DIRECTORY_ENTRY_TYPE.DotDot
                 }
             );
 
-            PFSDirectoryEntryModel directoryEntry = new()
-            {
+            PFSDirectoryEntryModel directoryEntry = new() {
                 Name = dir.Name ?? throw new InvalidDataException("A PFS directory is missing its name."),
                 InodeNumber = (uint)_inodes.Count,
                 Type = DIRECTORY_ENTRY_TYPE.Directory
@@ -617,8 +610,7 @@ public class PFSBuilder
 
             file.Inode = ino;
 
-            PFSDirectoryEntryModel directoryEntry = new()
-            {
+            PFSDirectoryEntryModel directoryEntry = new() {
                 Name = file.Name ?? throw new InvalidDataException("A PFS file is missing its name."),
                 Type = DIRECTORY_ENTRY_TYPE.File,
                 InodeNumber = (uint)_inodes.Count
@@ -1000,8 +992,7 @@ public class PFSBuilder
 
         if (_properties.Sign)
         {
-            retVal = new Signed32BitInodeModel()
-            {
+            retVal = new Signed32BitInodeModel() {
                 Mode = inodeMode,
                 Blocks = allocBlockCount,
                 Size = sizeUncompressed,
@@ -1013,8 +1004,7 @@ public class PFSBuilder
         }
         else
         {
-            retVal = new Unsigned32BitInodeModel()
-            {
+            retVal = new Unsigned32BitInodeModel() {
                 Mode = inodeMode,
                 Blocks = allocBlockCount,
                 Size = sizeUncompressed,
@@ -1088,8 +1078,7 @@ public class PFSBuilder
             hardLinkCount: 3
         );
 
-        _superRoot = new PFSDirectory
-        {
+        _superRoot = new PFSDirectory {
             Inode = _srdInode,
 
             DirectoryEntries =
@@ -1109,8 +1098,7 @@ public class PFSBuilder
                 ?? throw new InvalidOperationException("The collision resolver inode is missing.");
 
             _superRoot.DirectoryEntries.Add(
-                new PFSDirectoryEntryModel
-                {
+                new PFSDirectoryEntryModel {
                     InodeNumber = collisionInode.Index,
                     Name = Constants.FILE_COLLISION_RESOLVER,
                     Type = DIRECTORY_ENTRY_TYPE.File
@@ -1119,8 +1107,7 @@ public class PFSBuilder
         }
 
         _superRoot.DirectoryEntries.Add(
-            new PFSDirectoryEntryModel
-            {
+            new PFSDirectoryEntryModel {
                 InodeNumber = rootInode.Index,
                 Name = Constants.DIRECTORY_UROOT,
                 Type = DIRECTORY_ENTRY_TYPE.Directory

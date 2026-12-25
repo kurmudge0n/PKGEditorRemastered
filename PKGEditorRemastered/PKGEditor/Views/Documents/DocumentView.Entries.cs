@@ -9,7 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Entry = PKGEditorRemastered.PKG.Entries.Entry;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
@@ -120,10 +120,9 @@ public partial class DocumentView
 
             if (_preparedEntries is null)
             {
-                int total = pkg.Metas.Metas.Count;
+                int total = pkg.Metas.Metadata.Count;
 
-                Progress<int> progress = new(completed =>
-                {
+                Progress<int> progress = new(completed => {
                     if (generation == _entriesGeneration && _entriesPreparing && _preparedEntries is null && total > 0)
                     {
                         EntriesProgressBar.Progress = (double)completed / total;
@@ -212,11 +211,11 @@ public partial class DocumentView
     /// <returns>Prepared Rows</returns>
     private static List<object> PrepareEntries(PKGData pkg, IProgress<int> progress)
     {
-        List<object> rows = new(pkg.Metas.Metas.Count);
+        List<object> rows = new(pkg.Metas.Metadata.Count);
 
         long nextReport = 0;
 
-        foreach (MetaEntryModel entry in pkg.Metas.Metas)
+        foreach (MetaEntryModel entry in pkg.Metas.Metadata)
         {
             rows.Add(new PKGEntryRowModel(entry));
 
@@ -335,8 +334,7 @@ public partial class DocumentView
             return;
         }
 
-        await RunOperationAsync("Exporting package entry", async () =>
-        {
+        await RunOperationAsync("Exporting package entry", async () => {
             if (
                 !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240)
                 || Window?.Handler?.PlatformView is not Microsoft.UI.Xaml.Window nativeWindow

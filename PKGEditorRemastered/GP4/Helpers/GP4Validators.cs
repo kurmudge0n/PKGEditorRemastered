@@ -67,7 +67,9 @@ public partial class GP4Validators
 
         // Checks with project and SFO file
         if (
-            proj.Files.Files.FirstOrDefault(f => f.TargetPath == $"{Constants.DIRECTORY_SCE_SYS}/param.sfo")
+            proj.Files.Files.FirstOrDefault(
+                f => f.TargetPath == $"{Constants.DIRECTORY_SCE_SYS}/{Constants.FILE_PARAM_SFO}"
+            )
                 is GP4FileModel sfoFile
             && Path.Combine(projDir, sfoFile.SourcePath) is string sfoPath
             && File.Exists(sfoPath)
@@ -269,7 +271,7 @@ public partial class GP4Validators
     )
     {
         string? pkgContentID = proj.Volume.Package.ContentID;
-        string? sfoContentID = sfo["CONTENT_ID"]?.ToString();
+        string? sfoContentID = sfo[Constants.SFO_KEY_CONTENT_ID]?.ToString();
 
         if (pkgContentID is null || pkgContentID != sfoContentID)
         {
@@ -294,8 +296,8 @@ public partial class GP4Validators
         ParamSFO sfo
     )
     {
-        string? sfoContentID = sfo["CONTENT_ID"]?.ToString();
-        string? sfoTitleID = sfo["TITLE_ID"]?.ToString();
+        string? sfoContentID = sfo[Constants.SFO_KEY_CONTENT_ID]?.ToString();
+        string? sfoTitleID = sfo[Constants.SFO_KEY_TITLE_ID]?.ToString();
 
         if (
             sfoContentID is not null
@@ -325,7 +327,7 @@ public partial class GP4Validators
         ParamSFO sfo
     )
     {
-        string? sfoCategory = sfo["CATEGORY"]?.ToString();
+        string? sfoCategory = sfo[Constants.SFO_KEY_CATEGORY]?.ToString();
         VOLUME_TYPE pkgType = proj.Volume.Type;
         bool ok = true;
 

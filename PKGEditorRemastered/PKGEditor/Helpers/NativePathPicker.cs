@@ -76,8 +76,7 @@ internal static partial class NativePathPicker
         TaskCompletionSource<string?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         Thread thread = new(
-            () =>
-            {
+            () => {
                 try
                 {
                     completion.SetResult(Show(owner, folder, name, filterName, pattern));

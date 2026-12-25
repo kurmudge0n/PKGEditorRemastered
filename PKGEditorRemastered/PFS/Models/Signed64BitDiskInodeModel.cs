@@ -128,8 +128,7 @@ public class Signed64BitDiskInodeModel : PFSInodeModel
     /// <returns>A Signed 64-Bit Disk Inode</returns>
     public static Signed64BitDiskInodeModel ReadFromStream(Stream stream)
     {
-        Signed64BitDiskInodeModel retVal = new()
-        {
+        Signed64BitDiskInodeModel retVal = new() {
             Mode = (INODE_MODE)stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             NumberOfLinks = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             Flag = (INODE_FLAG)stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
@@ -154,8 +153,7 @@ public class Signed64BitDiskInodeModel : PFSInodeModel
 
         for (int i = 0; i < 12; i++)
         {
-            retVal.DirectBlock[i] = new BlockSignature64Struct
-            {
+            retVal.DirectBlock[i] = new BlockSignature64Struct {
                 Signature = stream.ReadBytes(32),
                 Block = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE)
             };
@@ -163,8 +161,7 @@ public class Signed64BitDiskInodeModel : PFSInodeModel
 
         for (int i = 0; i < 5; i++)
         {
-            retVal.IndirectBlock[i] = new BlockSignature64Struct
-            {
+            retVal.IndirectBlock[i] = new BlockSignature64Struct {
                 Signature = stream.ReadBytes(32),
                 Block = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE)
             };

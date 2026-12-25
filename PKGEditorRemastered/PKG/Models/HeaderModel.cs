@@ -1,10 +1,9 @@
-using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKG.Enums;
 
 namespace PKGEditorRemastered.PKG.Models;
 
 /// <summary>
-/// Header Model
+/// Represents the PKG Header Structure (Offsets 0x000 - 0x5A0)
 /// </summary>
 public struct HeaderModel
 {
@@ -12,214 +11,254 @@ public struct HeaderModel
     #region Properties
 
     /// <summary>
-    /// CNT Magic
+    /// CNT Magic Number Identifying a Valid PKG
+    /// <para/>(0x000, String[4])
     /// </summary>
-    public string CNTMagic;
+    public string ContainerMagicNumber;
 
     /// <summary>
-    /// Flags
+    /// Bitmask of Flags Describing the Package State
+    /// <para/>(0x004, UInt32)
     /// </summary>
     public PKG_FLAGS Flags;
 
     /// <summary>
-    /// Unk 0x08
+    /// Unknown Field at Offset 0x008
+    /// <para/>(0x008, UInt32)
     /// </summary>
-    public uint Unk0x08;
+    public uint Unknown0x008;
 
     /// <summary>
-    /// Unk 0x0 C
+    /// Unknown Field at Offset 0x00C
+    /// <para/>(0x00C, UInt32)
     /// </summary>
-    public uint Unk0x0C; /* 0xF */
+    public uint Unknown0x00C; /* 0xF */
 
     /// <summary>
-    /// Entry Count
+    /// Number of Entries in the Entry Table
+    /// <para/>(0x010, UInt32)
     /// </summary>
     public uint EntryCount;
 
     /// <summary>
-    /// Sc Entry Count
+    /// Number of Superroot Container Entries
+    /// <para/>(0x014, UInt16)
     /// </summary>
     public ushort SCEntryCount;
 
     /// <summary>
-    /// Entry Count 2
+    /// Secondary Entry Count
+    /// <para/>(0x016, UInt16)
     /// </summary>
     public ushort EntryCount2; /* same as entry_count */
 
     /// <summary>
-    /// Entry Table Offset
+    /// Offset of the Entry Table in the PKG
+    /// <para/>(0x018, UInt32)
     /// </summary>
     public uint EntryTableOffset;
 
     /// <summary>
-    /// Main Ent Data Size
+    /// Size of the Main Entry Data
+    /// <para/>(0x01C, UInt32)
     /// </summary>
     public uint MainEntDataSize;
 
     /// <summary>
-    /// Body Offset
+    /// Offset of the PKG Body in the PKG
+    /// <para/>(0x020, UInt64)
     /// </summary>
     public ulong BodyOffset;
 
     /// <summary>
-    /// Body Size
+    /// Size of the PKG Body in Bytes
+    /// <para/>(0x028, UInt64)
     /// </summary>
     public ulong BodySize;
 
     /// <summary>
-    /// Content ID
+    /// 36-Character Content ID of the Package
+    /// <para/>(0x040, String[36])
     /// </summary>
     public string ContentID; // Length = PKG_CONTENT_ID_SIZE
 
     /// <summary>
-    /// DRM Type
+    /// DRM Type Used by the Package
+    /// <para/>(0x070, UInt32)
     /// </summary>
     public DRM_TYPE DRMType;
 
     /// <summary>
-    /// Content Type
+    /// Content Type of the Package
+    /// <para/>(0x074, UInt32)
     /// </summary>
     public CONTENT_TYPE ContentType;
 
     /// <summary>
-    /// Content Flags
+    /// Bitmask of Content Flags Describing the Package
+    /// <para/>(0x078, UInt32)
     /// </summary>
     public CONTENT_FLAGS ContentFlags;
 
     /// <summary>
     /// Promote Size
+    /// <para/>(0x07C, UInt32)
     /// </summary>
     public uint PromoteSize;
 
     /// <summary>
     /// Version Date
+    /// <para/>(0x080, UInt32)
     /// </summary>
     public uint VersionDate;
 
     /// <summary>
     /// Version Hash
+    /// <para/>(0x084, UInt32)
     /// </summary>
     public uint VersionHash;
 
     /// <summary>
-    /// Unk 0x88
+    /// Unknown Field at Offset 0x088
+    /// <para/>(0x088, UInt32)
     /// </summary>
-    public uint Unk0x88; /* for delta patches only? */
+    public uint Unknown0x088; /* for delta patches only? */
 
     /// <summary>
-    /// Unk 0x8 C
+    /// Unknown Field at Offset 0x08C
+    /// <para/>(0x08C, UInt32)
     /// </summary>
-    public uint Unk0x8C; /* for delta patches only? */
+    public uint Unknown0x08C; /* for delta patches only? */
 
     /// <summary>
-    /// Unk 0x90
+    /// Unknown Field at Offset 0x090
+    /// <para/>(0x090, UInt32)
     /// </summary>
-    public uint Unk0x90; /* for delta patches only? */
+    public uint Unknown0x090; /* for delta patches only? */
 
     /// <summary>
-    /// Unk 0x94
+    /// Unknown Field at Offset 0x094
+    /// <para/>(0x094, UInt32)
     /// </summary>
-    public uint Unk0x94; /* for delta patches only? */
+    public uint Unknown0x094; /* for delta patches only? */
 
     /// <summary>
-    /// IRO Tag
+    /// IRO Tag Identifying the Theme Type
+    /// <para/>(0x098, UInt32)
     /// </summary>
     public IRO_TAG IROTag;
 
     /// <summary>
-    /// Ekc Version
+    /// Entitlement Key Container Version
+    /// <para/>(0x09C, UInt32)
     /// </summary>
     public uint EKCVersion; /* drm type version */
 
     /// <summary>
-    /// Sc Entries1 Hash
+    /// Hash of the First Set of Superroot Container Entries
+    /// <para/>(0x100, Byte[32])
     /// </summary>
     public byte[] SCEntries1Hash;
 
     /// <summary>
-    /// Sc Entries2 Hash
+    /// Hash of the Second Set of Superroot Container Entries
+    /// <para/>(0x120, Byte[32])
     /// </summary>
     public byte[] SCEntries2Hash;
 
     /// <summary>
-    /// Digest Table Hash
+    /// Hash of the Entry Digest Table
+    /// <para/>(0x140, Byte[32])
     /// </summary>
     public byte[] DigestTableHash;
 
     /// <summary>
-    /// Body Digest
+    /// Hash of the PKG Body (Entry Filesystem)
+    /// <para/>(0x160, Byte[32])
     /// </summary>
     public byte[] BodyDigest;
 
-    // TODO: i think these fields are actually members of element of container array
-
     /// <summary>
-    /// Unknown Field at Offset <see cref="Constants.HEX_400"/>
+    /// Unknown Field at Offset 0x400
+    /// <para/>(0x400, UInt32)
     /// </summary>
-    public uint Unk0x400;
+    public uint Unknown0x400;
 
     /// <summary>
-    /// PFS Image Count
+    /// Number of PFS Images in the Package
+    /// <para/>(0x404, UInt32)
     /// </summary>
     public uint PFS_image_count;
 
     /// <summary>
-    /// PFS Flags
+    /// Bitmask of PFS Flags
+    /// <para/>(0x408, UInt64)
     /// </summary>
     public ulong PFS_flags;
 
     /// <summary>
-    /// PFS Image Offset
+    /// Offset of the PFS Image in the PKG
+    /// <para/>(0x410, UInt64)
     /// </summary>
     public ulong PFS_image_offset;
 
     /// <summary>
-    /// PFS Image Size
+    /// Size of the PFS Image in Bytes
+    /// <para/>(0x418, UInt64)
     /// </summary>
     public ulong PFS_image_size;
 
     /// <summary>
-    /// Mount Image Offset
+    /// Offset of the Mount Image in the PKG
+    /// <para/>(0x420, UInt64)
     /// </summary>
     public ulong MountImageOffset;
 
     /// <summary>
-    /// Mount Image Size
+    /// Size of the Mount Image in Bytes
+    /// <para/>(0x428, UInt64)
     /// </summary>
     public ulong MountImageSize;
 
     /// <summary>
-    /// Package Size
+    /// Total Size of the Package in Bytes
+    /// <para/>(0x430, UInt64)
     /// </summary>
     public ulong PackageSize;
 
     /// <summary>
-    /// PFS Signed Size
+    /// Signed Size of the PFS Image
+    /// <para/>(0x438, UInt32)
     /// </summary>
     public uint PFS_signed_size;
 
     /// <summary>
-    /// PFS Cache Size
+    /// Cache Size of the PFS Image
+    /// <para/>(0x43C, UInt32)
     /// </summary>
     public uint PFS_cache_size;
 
     /// <summary>
-    /// PFS Image Digest
+    /// Hash of the Entire PFS Image
+    /// <para/>(0x440, Byte[32])
     /// </summary>
     public byte[] PFS_image_digest;
 
     /// <summary>
-    /// PFS Signed Digest
+    /// Hash of the First Bytes of the PFS Image
+    /// <para/>(0x460, Byte[32])
     /// </summary>
     public byte[] PFS_signed_digest;
 
     /// <summary>
-    /// PFS Split Size Nth 0
+    /// Split Size of the First PFS Image Segment
+    /// <para/>(0x480, UInt64)
     /// </summary>
     public ulong PFS_split_size_nth_0;
 
     /// <summary>
-    /// PFS Split Size Nth 1
+    /// Split Size of the Second PFS Image Segment
+    /// <para/>(0x488, UInt64)
     /// </summary>
     public ulong PFS_split_size_nth_1;
 

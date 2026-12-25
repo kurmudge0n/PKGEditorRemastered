@@ -16,7 +16,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Threading;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.GP4.Helpers;
 
@@ -100,10 +100,10 @@ public static class GP4Creators
 
         using (MemoryMappedViewStream f = pkgFile.CreateViewStream(0, 0, MemoryMappedFileAccess.Read))
         {
-            pkg = new PKGReader(f).ReadPKG();
+            pkg = new PKGReader(f).ReadPackage();
         }
 
-        int total = pkg.Metas.Metas.Count(
+        int total = pkg.Metas.Metadata.Count(
             meta => !GeneratedEntries.Contains(meta.ID) && EntryNames.IDToName.ContainsKey(meta.ID)
         );
 
@@ -173,7 +173,7 @@ public static class GP4Creators
 
         if (pkg.Header.ContentType == CONTENT_TYPE.AC || pkg.Header.ContentType == CONTENT_TYPE.AL)
         {
-            LicenseDat license = pkg.LicenseDat
+            LicenseDAT license = pkg.LicenseDAT
                 ?? throw new InvalidDataException("The package license could not be read.");
 
             license.DecryptSecretWithDebugKey();
@@ -192,7 +192,7 @@ public static class GP4Creators
 
         _ = Directory.CreateDirectory(sysDir);
 
-        foreach (MetaEntryModel meta in pkg.Metas.Metas)
+        foreach (MetaEntryModel meta in pkg.Metas.Metadata)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -227,8 +227,7 @@ public static class GP4Creators
 
             // Add the entry to the project
             project.Files.Files.Add(
-                new GP4FileModel()
-                {
+                new GP4FileModel() {
                     OriginalPath = $"{Constants.DIRECTORY_SCE_SYS}/{entryName}",
                     TargetPath = $"{Constants.DIRECTORY_SCE_SYS}/{entryName}"
                 }
@@ -257,7 +256,7 @@ public static class GP4Creators
             FileStream f = File.Open(
                 Path.Combine(
                     outputDir,
-                    $"{Constants.DIRECTORY_SCE_SYS}/param.sfo"
+                    $"{Constants.DIRECTORY_SCE_SYS}/{Constants.FILE_PARAM_SFO}"
                 ),
                 FileMode.Open
             )
@@ -265,7 +264,7 @@ public static class GP4Creators
         {
             ParamSFO sfo = ParamSFO.FromStream(f);
 
-            UTF8ValueModel pubtoolValue = sfo["PUBTOOLINFO"] as UTF8ValueModel
+            UTF8ValueModel pubtoolValue = sfo[Constants.SFO_KEY_PUBTOOLINFO] as UTF8ValueModel
                 ?? throw new InvalidDataException("param.sfo is missing a UTF-8 PUBTOOLINFO entry.");
 
             string pubtoolInfo = pubtoolValue.Value;
@@ -299,8 +298,8 @@ public static class GP4Creators
             }
 
             project.Volume.Package.CreationDate = cDate + cTime;
-            sfo["PUBTOOLVER"] = null;
-            sfo["PUBTOOLINFO"] = null;
+            sfo[Constants.SFO_KEY_PUBTOOLVER] = null;
+            sfo[Constants.SFO_KEY_PUBTOOLINFO] = null;
 
             sfo.Write(f);
         }
@@ -342,8 +341,7 @@ public static class GP4Creators
                     string path = file.FullPath[7..];
 
                     project.Files.Files.Add(
-                        new GP4FileModel()
-                        {
+                        new GP4FileModel() {
                             OriginalPath = path,
                             TargetPath = path
                         }
@@ -415,8 +413,7 @@ public static class GP4Creators
     /// <returns>Volume Type Result</returns>
     private static VOLUME_TYPE ContentTypeToVolumeType(CONTENT_TYPE type)
     {
-        return type switch
-        {
+        return type switch {
             CONTENT_TYPE.GD => VOLUME_TYPE.PKGPS4App,
             CONTENT_TYPE.DP => VOLUME_TYPE.PKGPS4Patch,
             CONTENT_TYPE.AC => VOLUME_TYPE.PKGPS4ACData,

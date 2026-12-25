@@ -256,8 +256,7 @@ public class PFSReader
         // 100M blocks is enough for a 6TB file.
         const int MAX_BLOCKS = 100_000_000;
 
-        PFSReaderDirectory retVal = new()
-        {
+        PFSReaderDirectory retVal = new() {
             Name = directoryName,
             Parent = parentDirectory
         };
@@ -418,8 +417,7 @@ public class PFSReader
             }
         }
 
-        return new PFSReaderFile(_reader)
-        {
+        return new PFSReaderFile(_reader) {
             Name = fileName,
             Parent = parentDirectory,
             Offset = _diskInodes[diskInode].StartBlock * _header.BlockSize,

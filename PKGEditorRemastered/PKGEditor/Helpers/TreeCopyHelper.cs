@@ -113,8 +113,7 @@ internal static class TreeCopyHelper
             return;
         }
 
-        MenuFlyoutItem copy = new()
-        {
+        MenuFlyoutItem copy = new() {
             Text = "Copy",
             Tag = (tree, text)
         };
@@ -171,8 +170,7 @@ internal static class TreeCopyHelper
         }
         catch (COMException ex)
         {
-            ContentDialog dialog = new()
-            {
+            ContentDialog dialog = new() {
                 XamlRoot = tree.XamlRoot,
                 Title = "Copy failed",
                 Content = ex.Message,

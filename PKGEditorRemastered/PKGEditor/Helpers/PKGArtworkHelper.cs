@@ -4,7 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.Linq;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PKGEditor.Helpers;
 
@@ -43,7 +43,7 @@ internal static class PKGArtworkHelper
     /// <returns>PNG Data, Or <see langword="null"/> When No Icon Exists</returns>
     public static byte[]? LoadIcon0(PKGData pkg, Stream stream)
     {
-        MetaEntryModel? icon = pkg.Metas.Metas.FirstOrDefault(entry => entry.ID == ENTRY_ID.Icon0PNG);
+        MetaEntryModel? icon = pkg.Metas.Metadata.FirstOrDefault(entry => entry.ID == ENTRY_ID.Icon0PNG);
 
         if (icon is null)
         {

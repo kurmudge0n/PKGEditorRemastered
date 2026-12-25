@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.Enums;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
@@ -8,7 +9,7 @@ using System.IO;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The GENERAL_DIGESTS Entry
+/// Represents a General Digests Entry That Stores the Package's General Digests
 /// </summary>
 public class GeneralDigestsEntry : Entry
 {
@@ -16,22 +17,22 @@ public class GeneralDigestsEntry : Entry
     #region Fields
 
     /// <summary>
-    /// Unk1
+    /// Unknown 16-Bit Field, Usually 0xD256
     /// </summary>
-    public ushort Unk1 = 0xD256;
+    public ushort Unknown1 = 0xD256;
 
     /// <summary>
-    /// Type
+    /// Entry Type (0x100, 0x101, or 0x102)
     /// </summary>
-    public ushort Type = 0x100;
+    public ushort Type = Constants.HEX_100;
 
     /// <summary>
-    /// Set Digests
+    /// Bitmask of the Digests That Are Set
     /// </summary>
-    public GENERAL_DIGEST SetDigests = 0;
+    public GENERAL_DIGEST SetDigests = GENERAL_DIGEST.None;
 
     /// <summary>
-    /// Digests
+    /// Digest Values Indexed by Digest Type
     /// </summary>
     public Dictionary<GENERAL_DIGEST, byte[]> Digests = new()
     {
@@ -53,44 +54,25 @@ public class GeneralDigestsEntry : Entry
 
     #endregion Fields
 
-    #region Public Methods
-
-    /// <summary>
-    /// Set
-    /// </summary>
-    /// <param name="flag">Flag</param>
-    /// <param name="value">Value</param>
-    public void Set(GENERAL_DIGEST flag, byte[] value)
-    {
-        Buffer.BlockCopy(value, 0, Digests[flag], 0, 32);
-
-        SetDigests |= flag;
-    }
-
-    #endregion Public Methods
-
     #region Properties
 
     /// <summary>
-    /// ID
+    /// The Identifier of the General Digests Entry
     /// </summary>
-    /// <value>Entry ID</value>
     public override ENTRY_ID ID => ENTRY_ID.GeneralDigests;
 
     /// <summary>
-    /// Length
+    /// Length of the General Digests Entry, Which Varies Based on the <see cref="Type"/>
     /// </summary>
-    /// <value>Length in bytes</value>
-    public override uint Length => Type == 0x100
+    public override uint Length => Type == Constants.HEX_100
         ? 0x180u
-        : Type == 0x101
+        : Type == Constants.HEX_101
             ? 0x1C0u
             : 0x1E0u;
 
     /// <summary>
-    /// Name
+    /// The Name of the General Digests Entry
     /// </summary>
-    /// <value>Null because the entry has no name.</value>
     public override string? Name => null;
 
     #endregion Properties
@@ -98,16 +80,32 @@ public class GeneralDigestsEntry : Entry
     #region Public Methods
 
     /// <summary>
-    /// Write
+    /// Sets the Value of a Digest and Marks It as Set
     /// </summary>
-    /// <param name="stream">S</param>
+    /// <param name="flag">Digest Flag</param>
+    /// <param name="value">Digest Value</param>
+    public void SetDigestValue(GENERAL_DIGEST flag, byte[] value)
+    {
+        Buffer.BlockCopy(value, 0, Digests[flag], 0, 32);
+
+        // Mark the digest as set.
+        SetDigests |= flag;
+    }
+
+    /// <summary>
+    /// Writes the Entry To a Stream
+    /// </summary>
+    /// <param name="stream">Destination Stream</param>
     public override void Write(Stream stream)
     {
-        stream.WriteUnsignedInt(Unk1, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG);
+        // Write the header fields.
+        stream.WriteUnsignedInt(Unknown1, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG);
         stream.WriteUnsignedInt(Type, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG);
 
+        // Skip 24 bytes for the reserved fields.
         stream.Position += 24;
 
+        // Write the set digests bitmask and the digest values.
         stream.WriteUnsignedInt((uint)SetDigests, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
         stream.Write(Digests[GENERAL_DIGEST.ContentDigest], 0, 32);
         stream.Write(Digests[GENERAL_DIGEST.GameDigest], 0, 32);
@@ -116,7 +114,9 @@ public class GeneralDigestsEntry : Entry
         stream.Write(Digests[GENERAL_DIGEST.MajorParamDigest], 0, 32);
         stream.Write(Digests[GENERAL_DIGEST.ParamDigest], 0, 32);
 
-        if (Type > 0x100)
+        // Write the additional digests for types greater than 0x100, such as PlaygoDigest, TrophyDigest,
+        // ManualDigest, and KeymapDigest.
+        if (Type > Constants.HEX_100)
         {
             stream.Write(Digests[GENERAL_DIGEST.PlaygoDigest], 0, 32);
             stream.Write(Digests[GENERAL_DIGEST.TrophyDigest], 0, 32);
@@ -125,34 +125,37 @@ public class GeneralDigestsEntry : Entry
         }
         else
         {
+            // Set the stream position to skip the unused digest fields for types 0x100 and 0x101.
             stream.Position += 0xA0;
         }
     }
 
     /// <summary>
-    /// Read
+    /// Reads a General Digests Entry From a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    /// <returns>General Digests Entry Result</returns>
-    public static GeneralDigestsEntry Read(Stream s)
+    /// <param name="stream">Source Stream</param>
+    /// <returns>The read general digests entry</returns>
+    public static GeneralDigestsEntry Read(Stream stream)
     {
-        GeneralDigestsEntry retVal = new()
-        {
-            Unk1 = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG),
-            Type = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG)
+        GeneralDigestsEntry retVal = new() {
+            Unknown1 = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG),
+            Type = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.BIG)
         };
 
-        s.Position += 24;
+        // Skip 24 bytes for the reserved fields.
+        stream.Position += 24;
 
-        retVal.SetDigests = (GENERAL_DIGEST)s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        // Read the set digests bitmask.
+        retVal.SetDigests = (GENERAL_DIGEST)stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
 
+        // Read the digest values based on the set digests bitmask.
         for (
             GENERAL_DIGEST digest = GENERAL_DIGEST.ContentDigest;
             (int)digest < 1 << 15;
             digest = (GENERAL_DIGEST)((int)digest << 1)
         )
         {
-            s.ReadExactly(retVal.Digests[digest]);
+            stream.ReadExactly(retVal.Digests[digest]);
         }
 
         return retVal;

@@ -67,9 +67,9 @@ internal static class StreamExtensions
                     // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00,
                     // and shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are
                     // used, preventing any potential sign extension issues when converting to a signed integer.
-                    retVal = buffer[0] & 0x0000FF;
-                    retVal |= (buffer[1] << 8) & 0x00FF00;
-                    retVal |= (buffer[2] << 16) & 0xFF0000;
+                    retVal = buffer[0] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
+                    retVal |= (buffer[2] << 16) & Constants.HEX_FF0000;
 
                     break;
 
@@ -78,9 +78,9 @@ internal static class StreamExtensions
                     // The first, second, and third bytes are masked with 0xFF0000, shifted left by 8 bits to 0x00FF00,
                     // and shifted left by 16 bits to 0x0000FF respectively to ensure that only the relevant bits are
                     // used, preventing any potential sign extension issues when converting to a signed integer.
-                    retVal = buffer[2] & 0x0000FF;
-                    retVal |= (buffer[1] << 8) & 0x00FF00;
-                    retVal |= (buffer[0] << 16) & 0xFF0000;
+                    retVal = buffer[2] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
+                    retVal |= (buffer[0] << 16) & Constants.HEX_FF0000;
 
                     break;
 
@@ -139,8 +139,8 @@ internal static class StreamExtensions
                     // The first and second bytes are masked with 0x00FF and shifted left by 8 bits to 0xFF00
                     // respectively to ensure that only the relevant bits are used, preventing any potential sign
                     // extension issues when converting to a signed short.
-                    retVal = buffer[0] & 0x00FF;
-                    retVal |= (buffer[1] << 8) & 0xFF00;
+                    retVal = buffer[0] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
 
                     break;
 
@@ -149,8 +149,8 @@ internal static class StreamExtensions
                     // The first and second bytes are masked with 0xFF00 and shifted left by 8 bits to 0x00FF
                     // respectively to ensure that only the relevant bits are used, preventing any potential sign
                     // extension issues when converting to a signed short.
-                    retVal = (buffer[0] << 8) & 0xFF00;
-                    retVal |= buffer[1] & 0x00FF;
+                    retVal = (buffer[0] << 8) & Constants.HEX_FF00;
+                    retVal |= buffer[1] & Constants.HEX_FF;
 
                     break;
 
@@ -174,15 +174,15 @@ internal static class StreamExtensions
                     // The first, second, and third bytes are masked with 0x0000FF, shifted left by 8 bits to 0x00FF00,
                     // and shifted left by 16 bits to 0xFF0000 respectively to ensure that only the relevant bits are
                     // used, preventing any potential sign extension issues when converting to a signed integer.
-                    retVal = buffer[0] & 0x0000FF;
-                    retVal |= (buffer[1] << 8) & 0x00FF00;
-                    retVal |= (buffer[2] << 16) & 0xFF0000;
+                    retVal = buffer[0] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
+                    retVal |= (buffer[2] << 16) & Constants.HEX_FF0000;
 
                     // If the most significant bit of the third byte is set, sign-extend the value to 32 bits, shift
                     // the result left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
-                    if ((buffer[2] & 0x80) == 0x80)
+                    if ((buffer[2] & Constants.HEX_80) == Constants.HEX_80)
                     {
-                        retVal |= 0xFF << 24;
+                        retVal |= Constants.HEX_FF << 24;
                     }
 
                     break;
@@ -192,15 +192,15 @@ internal static class StreamExtensions
                     // The first, second, and third bytes are masked with 0xFF0000, shifted left by 8 bits to 0x00FF00,
                     // and shifted left by 16 bits to 0x0000FF respectively to ensure that only the relevant bits are
                     // used, preventing any potential sign extension issues when converting to a signed integer.
-                    retVal = buffer[2] & 0x0000FF;
-                    retVal |= (buffer[1] << 8) & 0x00FF00;
-                    retVal |= (buffer[0] << 16) & 0xFF0000;
+                    retVal = buffer[2] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
+                    retVal |= (buffer[0] << 16) & Constants.HEX_FF0000;
 
                     // If the most significant bit of the first byte is set, sign-extend the value to 32 bits, shift
                     // the result left by 8 bits, and then shift it back right by 8 bits to ensure proper sign extension.
-                    if ((buffer[0] & 0x80) == 0x80)
+                    if ((buffer[0] & Constants.HEX_80) == Constants.HEX_80)
                     {
-                        retVal |= 0xFF << 24;
+                        retVal |= Constants.HEX_FF << 24;
                     }
 
                     break;
@@ -226,9 +226,9 @@ internal static class StreamExtensions
                     // 0x0000FF00, and shifted left by 16 bits to 0x00FF0000 respectively to ensure that only the
                     // relevant bits are used, preventing any potential sign extension issues when converting to
                     // a signed integer.
-                    retVal = buffer[0] & 0x000000FF;
-                    retVal |= (buffer[1] << 8) & 0x0000FF00;
-                    retVal |= (buffer[2] << 16) & 0x00FF0000;
+                    retVal = buffer[0] & Constants.HEX_FF;
+                    retVal |= (buffer[1] << 8) & Constants.HEX_FF00;
+                    retVal |= (buffer[2] << 16) & Constants.HEX_FF0000;
 
                     // The fourth byte is simply shifted left by 24 bits and combined with the previous result to
                     // form the final 32-bit integer.
@@ -243,12 +243,12 @@ internal static class StreamExtensions
                     // relevant bits are used, preventing any potential sign extension issues when converting to
                     // a signed integer.
                     retVal = buffer[0] << 24;
-                    retVal |= (buffer[1] << 16) & 0x00FF0000;
-                    retVal |= (buffer[2] << 8) & 0x0000FF00;
+                    retVal |= (buffer[1] << 16) & Constants.HEX_FF0000;
+                    retVal |= (buffer[2] << 8) & Constants.HEX_FF00;
 
                     // The fourth byte is simply masked with 0x000000FF and combined with the previous result to
                     // form the final 32-bit integer.
-                    retVal |= buffer[3] & 0x000000FF;
+                    retVal |= buffer[3] & Constants.HEX_FF;
 
                     break;
 
@@ -360,16 +360,16 @@ internal static class StreamExtensions
                 // Populate with the least significant byte first, followed by the most significant byte.
                 // This ensures that the integer is represented in little-endian format.
                 ENDIAN_TYPE.LITTLE => [
-                    (byte)(i & 0xFF),
-                    (byte)((i >> 8) & 0xFF)
+                    (byte)(i & Constants.HEX_FF),
+                    (byte)((i >> 8) & Constants.HEX_FF)
                 ],
 
                 // Build a temporary byte array to hold the two bytes of the integer in big-endian order.
                 // Populate with the most significant byte first, followed by the least significant byte.
                 // This ensures that the integer is represented in big-endian format.
                 ENDIAN_TYPE.BIG => [
-                    (byte)((i >> 8) & 0xFF),
-                    (byte)(i & 0xFF)
+                    (byte)((i >> 8) & Constants.HEX_FF),
+                    (byte)(i & Constants.HEX_FF)
                 ],
 
                 _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
@@ -390,10 +390,10 @@ internal static class StreamExtensions
                 // order of increasing significance.
                 // This ensures that the integer is represented in little-endian format.
                 ENDIAN_TYPE.LITTLE => [
-                    (byte)(i & 0xFF),
-                    (byte)((i >> 8) & 0xFF),
-                    (byte)((i >> 16) & 0xFF),
-                    (byte)((i >> 24) & 0xFF)
+                    (byte)(i & Constants.HEX_FF),
+                    (byte)((i >> 8) & Constants.HEX_FF),
+                    (byte)((i >> 16) & Constants.HEX_FF),
+                    (byte)((i >> 24) & Constants.HEX_FF)
                 ],
 
                 // Build a temporary byte array to hold the four bytes of the integer in big-endian order.
@@ -401,10 +401,10 @@ internal static class StreamExtensions
                 // order of decreasing significance.
                 // This ensures that the integer is represented in big-endian format.
                 ENDIAN_TYPE.BIG => [
-                    (byte)((i >> 24) & 0xFF),
-                    (byte)((i >> 16) & 0xFF),
-                    (byte)((i >> 8) & 0xFF),
-                    (byte)(i & 0xFF)
+                    (byte)((i >> 24) & Constants.HEX_FF),
+                    (byte)((i >> 16) & Constants.HEX_FF),
+                    (byte)((i >> 8) & Constants.HEX_FF),
+                    (byte)(i & Constants.HEX_FF)
                 ],
 
                 _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
@@ -427,20 +427,20 @@ internal static class StreamExtensions
                     // Populate the temporary byte array with the least significant byte first, followed by the next
                     // three bytes in order of increasing significance. This ensures that the integer is represented
                     // in little-endian format.
-                    tmp[0] = (byte)(i & 0xFF);
-                    tmp[1] = (byte)((i >> 8) & 0xFF);
-                    tmp[2] = (byte)((i >> 16) & 0xFF);
-                    tmp[3] = (byte)((i >> 24) & 0xFF);
+                    tmp[0] = (byte)(i & Constants.HEX_FF);
+                    tmp[1] = (byte)((i >> 8) & Constants.HEX_FF);
+                    tmp[2] = (byte)((i >> 16) & Constants.HEX_FF);
+                    tmp[3] = (byte)((i >> 24) & Constants.HEX_FF);
 
                     // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
                     i >>= 32;
 
                     // Populate the temporary byte array with the next four bytes in order of increasing significance.
                     // This ensures that the integer is represented in little-endian format.
-                    tmp[4] = (byte)(i & 0xFF);
-                    tmp[5] = (byte)((i >> 8) & 0xFF);
-                    tmp[6] = (byte)((i >> 16) & 0xFF);
-                    tmp[7] = (byte)((i >> 24) & 0xFF);
+                    tmp[4] = (byte)(i & Constants.HEX_FF);
+                    tmp[5] = (byte)((i >> 8) & Constants.HEX_FF);
+                    tmp[6] = (byte)((i >> 16) & Constants.HEX_FF);
+                    tmp[7] = (byte)((i >> 24) & Constants.HEX_FF);
 
                     break;
 
@@ -449,20 +449,20 @@ internal static class StreamExtensions
                     // Populate the temporary byte array with the most significant byte first, followed by the next
                     // three bytes in order of decreasing significance. This ensures that the integer is represented
                     // in big-endian format.
-                    tmp[7] = (byte)(i & 0xFF);
-                    tmp[6] = (byte)((i >> 8) & 0xFF);
-                    tmp[5] = (byte)((i >> 16) & 0xFF);
-                    tmp[4] = (byte)((i >> 24) & 0xFF);
+                    tmp[7] = (byte)(i & Constants.HEX_FF);
+                    tmp[6] = (byte)((i >> 8) & Constants.HEX_FF);
+                    tmp[5] = (byte)((i >> 16) & Constants.HEX_FF);
+                    tmp[4] = (byte)((i >> 24) & Constants.HEX_FF);
 
                     // Shift the integer right by 32 bits to prepare for writing the upper four bytes.
                     i >>= 32;
 
                     // Populate the temporary byte array with the next four bytes in order of decreasing significance.
                     // This ensures that the integer is represented in big-endian format.
-                    tmp[3] = (byte)(i & 0xFF);
-                    tmp[2] = (byte)((i >> 8) & 0xFF);
-                    tmp[1] = (byte)((i >> 16) & 0xFF);
-                    tmp[0] = (byte)((i >> 24) & 0xFF);
+                    tmp[3] = (byte)(i & Constants.HEX_FF);
+                    tmp[2] = (byte)((i >> 8) & Constants.HEX_FF);
+                    tmp[1] = (byte)((i >> 16) & Constants.HEX_FF);
+                    tmp[0] = (byte)((i >> 24) & Constants.HEX_FF);
 
                     break;
 
@@ -509,8 +509,7 @@ internal static class StreamExtensions
         {
             uint value = unchecked((uint)signedInt) & 0xFFFFFF;
 
-            byte[] buffer = endian switch
-            {
+            byte[] buffer = endian switch {
                 ENDIAN_TYPE.LITTLE => [(byte)value, (byte)(value >> 8), (byte)(value >> 16)],
                 ENDIAN_TYPE.BIG => [(byte)(value >> 16), (byte)(value >> 8), (byte)value],
                 _ => throw new ArgumentOutOfRangeException(nameof(endian), endian, "Invalid endianness specified.")
@@ -693,13 +692,13 @@ internal static class StreamExtensions
 
         // The first byte is masked with 0x7F to extract the lower seven bits, which are part of the MIDI
         // variable-length integer. The upper bit (0x80) indicates whether there are more bytes to read.
-        ret += b & 0x7f;
+        ret += b & Constants.HEX_7F;
 
         // If the upper bit of the first byte is set, it indicates that there are more bytes to read for the MIDI
         // variable-length integer. The process is repeated for up to four bytes, with each subsequent byte
         // contributing to the final value. If the upper bit of the fourth byte is set, an exception is thrown, as
         // MIDI variable-length integers cannot exceed four bytes in length.
-        if (0x80 == (b & 0x80))
+        if (Constants.HEX_80 == (b & Constants.HEX_80))
         {
             // Shift the accumulated result left by seven bits to make room for the next seven bits from the
             // second byte.
@@ -709,30 +708,30 @@ internal static class StreamExtensions
 
             // The second byte is masked with 0x7F to extract the lower seven bits, which are combined with the
             // accumulated result to form the final value.
-            ret += b & 0x7f;
+            ret += b & Constants.HEX_7F;
 
             // If the upper bit of the second byte is set, it indicates that there are more bytes to read for the MIDI
             // variable-length integer. The process is repeated for the third byte.
-            if (0x80 == (b & 0x80))
+            if (Constants.HEX_80 == (b & Constants.HEX_80))
             {
                 ret <<= 7;
 
                 b = ReadMIDIByte(stream);
 
-                ret += b & 0x7f;
+                ret += b & Constants.HEX_7F;
 
-                if (0x80 == (b & 0x80))
+                if (Constants.HEX_80 == (b & Constants.HEX_80))
                 {
                     ret <<= 7;
 
                     b = ReadMIDIByte(stream);
 
-                    ret += b & 0x7f;
+                    ret += b & Constants.HEX_7F;
 
                     // If the upper bit of the fourth byte is set, it indicates that the MIDI variable-length integer
                     // exceeds the maximum allowed length of four bytes, and an exception is thrown to indicate
                     // this error.
-                    if (0x80 == (b & 0x80))
+                    if (Constants.HEX_80 == (b & Constants.HEX_80))
                     {
                         throw new InvalidDataException("Variable-length MIDI number > 4 bytes");
                     }

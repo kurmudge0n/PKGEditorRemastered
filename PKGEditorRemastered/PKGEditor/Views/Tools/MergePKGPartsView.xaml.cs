@@ -334,8 +334,7 @@ public partial class MergePKGPartsView : ContentView
                     );
 
                     Progress<(string File, int Completed, int Total, double Fraction)> progress = new(
-                        update =>
-                        {
+                        update => {
                             if (!_mergeWorking || completed != index)
                             {
                                 return;
@@ -446,7 +445,7 @@ public partial class MergePKGPartsView : ContentView
         foreach ((string source, string _) in jobs)
         {
             using FileStream stream = File.OpenRead(source);
-            HeaderModel header = new PKGReader(stream).ReadHeader();
+            HeaderModel header = new PKGReader(stream).ReadPackageHeader();
             long size = checked((long)header.PackageSize);
 
             if (size <= 0)

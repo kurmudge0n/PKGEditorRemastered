@@ -25,7 +25,7 @@ public sealed class ValidationResultModel(
     /// <summary>
     /// Whether the Check Passed
     /// </summary>
-    public bool IsValid { get; } = result == VALIDATION_RESULT.Ok;
+    public bool IsValid { get; } = result == VALIDATION_RESULT.OK;
 
     /// <summary>
     /// Whether the Check Failed
@@ -52,9 +52,8 @@ public sealed class ValidationResultModel(
     /// <returns>Final Result Message</returns>
     private static string GetResultMessage(VALIDATION_RESULT result)
     {
-        return result switch
-        {
-            VALIDATION_RESULT.Ok => "This was validated successfully",
+        return result switch {
+            VALIDATION_RESULT.OK => "This was validated successfully",
 
             VALIDATION_RESULT.Fail => "This was found to be invalid",
 

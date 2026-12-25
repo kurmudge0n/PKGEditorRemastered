@@ -448,8 +448,7 @@ public sealed class KeyDatabaseService
 
                             result.XTS.Add(
                                 entry.Name,
-                                new XTSKeyModel(ReadString(data), ReadString(tweak))
-                                {
+                                new XTSKeyModel(ReadString(data), ReadString(tweak)) {
                                     AdditionalMembers = members
                                 }
                             );

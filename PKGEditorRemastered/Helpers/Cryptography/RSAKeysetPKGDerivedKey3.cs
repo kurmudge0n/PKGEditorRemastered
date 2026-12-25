@@ -10,8 +10,7 @@ public static class RSAKeysetPKGDerivedKey3
 
     #region Private Fields
 
-    private static readonly RSAParameters s_parameters = new()
-    {
+    private static readonly RSAParameters s_parameters = new() {
         P =
         [
             0xF9, 0x67, 0xAD, 0x99, 0x12, 0x31, 0x0C, 0x56, 0xA2, 0x2E, 0x16, 0x1C, 0x46, 0xB3, 0x4D, 0x5B,

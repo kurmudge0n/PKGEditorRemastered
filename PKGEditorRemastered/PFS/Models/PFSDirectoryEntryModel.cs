@@ -122,8 +122,7 @@ public class PFSDirectoryEntryModel
     {
         long startingPosition = stream.Position;
 
-        PFSDirectoryEntryModel retVal = new()
-        {
+        PFSDirectoryEntryModel retVal = new() {
             InodeNumber = stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
             Type = (DIRECTORY_ENTRY_TYPE)stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
             NameLength = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),

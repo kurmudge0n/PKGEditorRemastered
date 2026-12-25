@@ -24,8 +24,7 @@ public static class MauiProgram
     /// <returns>The configured MAUI application.</returns>
     public static MauiApp CreateMauiApp()
     {
-        Microsoft.Maui.Handlers.MenuBarHandler.Mapper.AppendToMapping("MenuBackground", (handler, view) =>
-        {
+        Microsoft.Maui.Handlers.MenuBarHandler.Mapper.AppendToMapping("MenuBackground", (handler, view) => {
             ApplyMenuBackground(handler.PlatformView, EventArgs.Empty);
 
             handler.PlatformView.ActualThemeChanged += ApplyMenuBackground;
@@ -36,8 +35,7 @@ public static class MauiProgram
             {
                 EventHandler<AppThemeChangedEventArgs> themeChanged = CreateMenuThemeChangedHandler(handler.PlatformView);
 
-                handler.PlatformView.Loaded += (_, _) =>
-                {
+                handler.PlatformView.Loaded += (_, _) => {
                     app.RequestedThemeChanged -= themeChanged;
 
                     app.RequestedThemeChanged += themeChanged;
@@ -51,8 +49,7 @@ public static class MauiProgram
 
         _ = builder.UseMauiApp<App>();
 
-        _ = builder.ConfigureMauiHandlers(handlers =>
-        {
+        _ = builder.ConfigureMauiHandlers(handlers => {
             _ = handlers.AddHandler<DirectoryTreeView, DirectoryTreeViewHandler>();
             _ = handlers.AddHandler<GP4BrowserView, GP4BrowserViewHandler>();
             _ = handlers.AddHandler<HeaderTreeView, HeaderTreeViewHandler>();
@@ -154,8 +151,7 @@ public static class MauiProgram
                 presenter.HorizontalAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch;
             }
 
-            if (current is Microsoft.UI.Xaml.Controls.ContentControl
-                { Name: "menuContent" or "ContentControl" } holder)
+            if (current is Microsoft.UI.Xaml.Controls.ContentControl { Name: "menuContent" or "ContentControl" } holder)
             {
                 holder.HorizontalAlignment = Microsoft.UI.Xaml.HorizontalAlignment.Stretch;
 

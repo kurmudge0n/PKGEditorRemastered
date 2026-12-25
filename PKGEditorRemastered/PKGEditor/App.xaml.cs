@@ -45,8 +45,7 @@ public partial class App : Application
 
         string savedTheme = Preferences.Default.Get("AppTheme", string.Empty);
 
-        UserAppTheme = savedTheme switch
-        {
+        UserAppTheme = savedTheme switch {
             "Light" => AppTheme.Light,
             "Dark" => AppTheme.Dark,
             _ => AppTheme.Unspecified
@@ -68,8 +67,7 @@ public partial class App : Application
     {
         _mainPage = new MainPage();
 
-        _themeButton = new Button
-        {
+        _themeButton = new Button {
             AutomationId = "ThemeToggleButton",
             FontFamily = "Segoe UI Symbol",
             FontSize = 18,
@@ -81,11 +79,9 @@ public partial class App : Application
 
         UpdateThemeButton();
 
-        Window window = new(new NavigationPage(_mainPage))
-        {
+        Window window = new(new NavigationPage(_mainPage)) {
             Title = "PKG Editor Remastered",
-            TitleBar = new TitleBar
-            {
+            TitleBar = new TitleBar {
                 Title = "PKG Editor Remastered",
                 Icon = ImageSource.FromFile(Path.Combine(AppContext.BaseDirectory, "pkgtool.png")),
                 TrailingContent = _themeButton
@@ -145,8 +141,7 @@ public partial class App : Application
     {
         if (nativeWindow.Content is Microsoft.UI.Xaml.FrameworkElement root)
         {
-            root.RequestedTheme = UserAppTheme switch
-            {
+            root.RequestedTheme = UserAppTheme switch {
                 AppTheme.Light => Microsoft.UI.Xaml.ElementTheme.Light,
                 AppTheme.Dark => Microsoft.UI.Xaml.ElementTheme.Dark,
                 _ => Microsoft.UI.Xaml.ElementTheme.Default

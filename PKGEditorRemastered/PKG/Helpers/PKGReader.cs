@@ -10,115 +10,121 @@ using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 namespace PKGEditorRemastered.PKG.Helpers;
 
 /// <summary>
-/// PKG Reader
+/// Reads Packages From a Stream
 /// </summary>
-/// <param name="s">S</param>
+/// <remarks>
+/// Assumes exclusive use of the stream (reads are absolute, relative to 0).
+/// </remarks>
+/// <param name="s">Source Stream</param>
 public class PKGReader(Stream s) : ReaderBase(true, s)
 {
 
     #region Public Methods
 
     /// <summary>
-    /// Read PKG
+    /// Reads the Package From the Stream
     /// </summary>
-    /// <returns>PKG Result</returns>
-    public PKG ReadPKG()
+    /// <returns>The read Package</returns>
+    public Package ReadPackage()
     {
-        Stream s = SourceStream;
+        Stream stream = SourceStream;
 
-        HeaderModel header = ReadHeader();
+        HeaderModel header = ReadPackageHeader();
 
-        s.Position = 0xFE0;
+        stream.Position = Constants.HEX_FE0;
 
-        byte[] headerDigest = s.ReadBytes(32);
-        byte[] headerSignature = s.ReadBytes(256);
+        byte[] headerDigest = stream.ReadBytes(32);
+        byte[] headerSignature = stream.ReadBytes(256);
 
-        s.Position = header.EntryTableOffset;
+        stream.Position = header.EntryTableOffset;
 
-        MetasEntry metasEntry = new();
+        MetadataEntry metasEntry = new();
 
         for (int i = 0; i < header.EntryCount; i++)
         {
-            metasEntry.Metas.Add(MetaEntryModel.Read(s));
+            metasEntry.Metadata.Add(MetaEntryModel.Read(stream));
         }
 
-        PKG pkg = new()
-        {
+        Package retVal = new() {
             Header = header,
             HeaderDigest = headerDigest,
             HeaderSignature = headerSignature,
             Metas = metasEntry,
         };
 
-        foreach (MetaEntryModel entry in pkg.Metas.Metas)
+        foreach (MetaEntryModel metaEntry in retVal.Metas.Metadata)
         {
-            switch (entry.ID)
+            switch (metaEntry.ID)
             {
                 case ENTRY_ID.Metas:
-                    pkg.Metas.Metadata = entry;
+                    retVal.Metas.EntryMetadata = metaEntry;
 
                     break;
+
                 case ENTRY_ID.EntryNames:
-                    pkg.EntryNames = NameTableEntry.Read(entry, s);
+                    retVal.EntryNames = NameTableEntry.Read(metaEntry, stream);
 
                     break;
+
                 case ENTRY_ID.ParamSFO:
-                    s.Position = entry.DataOffset;
+                    stream.Position = metaEntry.DataOffset;
 
-                    pkg.ParamSFO = new SFOEntry(SFO.ParamSFO.FromStream(s))
-                    {
-                        Metadata = entry
+                    retVal.ParamSFO = new SFOEntry(SFO.ParamSFO.FromStream(stream)) {
+                        EntryMetadata = metaEntry
                     };
 
                     break;
+
                 case ENTRY_ID.EntryKeys:
-                    pkg.EntryKeys = KeysEntry.Read(entry, s);
+                    retVal.EntryKeys = KeysEntry.Read(metaEntry, stream);
 
-                    pkg.EntryKeys.Metadata = entry;
+                    retVal.EntryKeys.EntryMetadata = metaEntry;
 
                     break;
+
                 case ENTRY_ID.ImageKey:
-                    s.Position = entry.DataOffset;
+                    stream.Position = metaEntry.DataOffset;
 
-                    pkg.ImageKey = new GenericEntry(ENTRY_ID.ImageKey)
-                    {
-                        FileData = s.ReadBytes((int)entry.DataSize),
-                        Metadata = entry
+                    retVal.ImageKey = new GenericEntry(ENTRY_ID.ImageKey) {
+                        FileData = stream.ReadBytes((int)metaEntry.DataSize),
+                        EntryMetadata = metaEntry
                     };
 
                     break;
+
                 case ENTRY_ID.GeneralDigests:
-                    s.Position = entry.DataOffset;
+                    stream.Position = metaEntry.DataOffset;
 
-                    pkg.GeneralDigests = GeneralDigestsEntry.Read(s);
+                    retVal.GeneralDigests = GeneralDigestsEntry.Read(stream);
 
-                    pkg.GeneralDigests.Metadata = entry;
+                    retVal.GeneralDigests.EntryMetadata = metaEntry;
 
                     break;
-                case ENTRY_ID.Digests:
-                    s.Position = entry.DataOffset;
 
-                    pkg.Digests = new GenericEntry(ENTRY_ID.Digests)
-                    {
-                        FileData = s.ReadBytes((int)entry.DataSize),
-                        Metadata = entry,
+                case ENTRY_ID.Digests:
+                    stream.Position = metaEntry.DataOffset;
+
+                    retVal.Digests = new GenericEntry(ENTRY_ID.Digests) {
+                        FileData = stream.ReadBytes((int)metaEntry.DataSize),
+                        EntryMetadata = metaEntry,
                     };
 
                     break;
+
                 case ENTRY_ID.LicenseDAT:
                     try
                     {
-                        byte[] licenseDatBytes = new byte[entry.DataSize];
+                        byte[] licenseDatBytes = new byte[metaEntry.DataSize];
 
-                        s.Position = entry.DataOffset;
+                        stream.Position = metaEntry.DataOffset;
 
-                        s.ReadExactly(licenseDatBytes);
+                        stream.ReadExactly(licenseDatBytes);
 
-                        using MemoryStream ms = new(Entry.Decrypt(licenseDatBytes, pkg, entry));
+                        using MemoryStream ms = new(Entry.Decrypt(licenseDatBytes, retVal, metaEntry));
 
-                        pkg.LicenseDat = new RIF.LicenseDatReader(ms).Read();
+                        retVal.LicenseDAT = new RIF.LicenseDatReader(ms).Read();
 
-                        pkg.LicenseDat.Metadata = entry;
+                        retVal.LicenseDAT.EntryMetadata = metaEntry;
                     }
                     catch (Exception) { }
 
@@ -126,194 +132,152 @@ public class PKGReader(Stream s) : ReaderBase(true, s)
             }
         }
 
-        return pkg;
+        return retVal;
     }
 
     /// <summary>
-    /// Read Header
+    /// Reads the Package Header From the Stream
     /// </summary>
-    /// <returns>Header Model Result</returns>
-    public HeaderModel ReadHeader()
+    /// <returns>The read package header model</returns>
+    public HeaderModel ReadPackageHeader()
     {
-        Stream s = SourceStream;
+        Stream stream = SourceStream;
 
-        HeaderModel hdr = new();
+        HeaderModel retVal = new();
 
-        s.Position = 0x00;
+        stream.Position = Constants.HEX_0;
 
-        hdr.CNTMagic = s.ReadASCIINullTerminated(4);
+        retVal.ContainerMagicNumber = stream.ReadASCIINullTerminated(4);
 
-        if (hdr.CNTMagic != Constants.MAGIC_PKG)
+        if (retVal.ContainerMagicNumber != Constants.MAGIC_PKG)
         {
             throw new Exception("Invalid CNT header");
         }
 
-        s.Position = 0x04;
+        stream.Position = Constants.HEX_4;
+        retVal.Flags = (PKG_FLAGS)NextUnsignedInt;
 
-        hdr.Flags = (PKG_FLAGS)NextUnsignedInt;
+        stream.Position = Constants.HEX_8;
+        retVal.Unknown0x008 = NextUnsignedInt;
 
-        s.Position = 0x08;
+        stream.Position = Constants.HEX_C;
+        retVal.Unknown0x00C = NextUnsignedInt; /* 0xF */
 
-        hdr.Unk0x08 = NextUnsignedInt;
+        stream.Position = Constants.HEX_10;
+        retVal.EntryCount = NextUnsignedInt;
 
-        s.Position = 0x0C;
+        stream.Position = Constants.HEX_14;
+        retVal.SCEntryCount = NextUnsignedShort;
 
-        hdr.Unk0x0C = NextUnsignedInt; /* 0xF */
+        stream.Position = Constants.HEX_16;
+        retVal.EntryCount2 = NextUnsignedShort; /* same as entry_count */
 
-        s.Position = Constants.HEX_10;
+        stream.Position = Constants.HEX_18;
+        retVal.EntryTableOffset = NextUnsignedInt;
 
-        hdr.EntryCount = NextUnsignedInt;
+        stream.Position = Constants.HEX_1C;
+        retVal.MainEntDataSize = NextUnsignedInt;
 
-        s.Position = 0x14;
+        stream.Position = Constants.HEX_20;
+        retVal.BodyOffset = NextUnsignedLong;
 
-        hdr.SCEntryCount = NextUnsignedShort;
+        stream.Position = Constants.HEX_28;
+        retVal.BodySize = NextUnsignedLong;
 
-        s.Position = 0x16;
+        stream.Position = Constants.HEX_40;
+        retVal.ContentID = stream.ReadASCIINullTerminated(Package.PKG_CONTENT_ID_SIZE); // Length = PKG_CONTENT_ID_SIZE
 
-        hdr.EntryCount2 = NextUnsignedShort; /* same as entry_count */
+        stream.Position = Constants.HEX_70;
+        retVal.DRMType = (DRM_TYPE)NextUnsignedInt;
 
-        s.Position = Constants.HEX_18;
+        stream.Position = Constants.HEX_74;
+        retVal.ContentType = (CONTENT_TYPE)NextUnsignedInt;
 
-        hdr.EntryTableOffset = NextUnsignedInt;
+        stream.Position = Constants.HEX_78;
+        retVal.ContentFlags = (CONTENT_FLAGS)NextUnsignedInt;
 
-        s.Position = 0x1C;
+        stream.Position = Constants.HEX_7C;
+        retVal.PromoteSize = NextUnsignedInt;
 
-        hdr.MainEntDataSize = NextUnsignedInt;
+        stream.Position = Constants.HEX_80;
+        retVal.VersionDate = NextUnsignedInt;
 
-        s.Position = 0x20;
+        stream.Position = Constants.HEX_84;
+        retVal.VersionHash = NextUnsignedInt;
 
-        hdr.BodyOffset = NextUnsignedLong;
+        stream.Position = Constants.HEX_88;
+        retVal.Unknown0x088 = NextUnsignedInt; /* for delta patches only? */
 
-        s.Position = 0x28;
+        stream.Position = Constants.HEX_8C;
+        retVal.Unknown0x08C = NextUnsignedInt; /* for delta patches only? */
 
-        hdr.BodySize = NextUnsignedLong;
+        stream.Position = Constants.HEX_90;
+        retVal.Unknown0x090 = NextUnsignedInt; /* for delta patches only? */
 
-        s.Position = 0x40;
+        stream.Position = Constants.HEX_94;
+        retVal.Unknown0x094 = NextUnsignedInt; /* for delta patches only? */
 
-        hdr.ContentID = s.ReadASCIINullTerminated(PKG.PKG_CONTENT_ID_SIZE); // Length = PKG_CONTENT_ID_SIZE
+        stream.Position = Constants.HEX_98;
+        retVal.IROTag = (IRO_TAG)NextUnsignedInt;
 
-        s.Position = 0x70;
+        stream.Position = Constants.HEX_9C;
+        retVal.EKCVersion = NextUnsignedInt; /* drm type version */
 
-        hdr.DRMType = (DRM_TYPE)NextUnsignedInt;
+        stream.Position = Constants.HEX_100;
+        retVal.SCEntries1Hash = ReadBytes(Package.HASH_SIZE);
 
-        s.Position = 0x74;
+        stream.Position = Constants.HEX_120;
+        retVal.SCEntries2Hash = ReadBytes(Package.HASH_SIZE);
 
-        hdr.ContentType = (CONTENT_TYPE)NextUnsignedInt;
+        stream.Position = Constants.HEX_140;
+        retVal.DigestTableHash = ReadBytes(Package.HASH_SIZE);
 
-        s.Position = 0x78;
+        stream.Position = Constants.HEX_160;
+        retVal.BodyDigest = ReadBytes(Package.HASH_SIZE);
 
-        hdr.ContentFlags = (CONTENT_FLAGS)NextUnsignedInt;
+        stream.Position = Constants.HEX_400;
+        retVal.Unknown0x400 = NextUnsignedInt;
 
-        s.Position = 0x7C;
+        stream.Position = Constants.HEX_404;
+        retVal.PFS_image_count = NextUnsignedInt;
 
-        hdr.PromoteSize = NextUnsignedInt;
+        stream.Position = Constants.HEX_408;
+        retVal.PFS_flags = NextUnsignedLong;
 
-        s.Position = 0x80;
+        stream.Position = Constants.HEX_410;
+        retVal.PFS_image_offset = NextUnsignedLong;
 
-        hdr.VersionDate = NextUnsignedInt;
+        stream.Position = Constants.HEX_418;
+        retVal.PFS_image_size = NextUnsignedLong;
 
-        s.Position = 0x84;
+        stream.Position = Constants.HEX_420;
+        retVal.MountImageOffset = NextUnsignedLong;
 
-        hdr.VersionHash = NextUnsignedInt;
+        stream.Position = Constants.HEX_428;
+        retVal.MountImageSize = NextUnsignedLong;
 
-        s.Position = 0x88;
+        stream.Position = Constants.HEX_430;
+        retVal.PackageSize = NextUnsignedLong;
 
-        hdr.Unk0x88 = NextUnsignedInt; /* for delta patches only? */
+        stream.Position = Constants.HEX_438;
+        retVal.PFS_signed_size = NextUnsignedInt;
 
-        s.Position = 0x8C;
+        stream.Position = Constants.HEX_43C;
+        retVal.PFS_cache_size = NextUnsignedInt;
 
-        hdr.Unk0x8C = NextUnsignedInt; /* for delta patches only? */
+        stream.Position = Constants.HEX_440;
+        retVal.PFS_image_digest = ReadBytes(Package.HASH_SIZE);
 
-        s.Position = 0x90;
+        stream.Position = Constants.HEX_460;
+        retVal.PFS_signed_digest = ReadBytes(Package.HASH_SIZE);
 
-        hdr.Unk0x90 = NextUnsignedInt; /* for delta patches only? */
+        stream.Position = Constants.HEX_480;
+        retVal.PFS_split_size_nth_0 = NextUnsignedLong;
 
-        s.Position = 0x94;
+        stream.Position = Constants.HEX_488;
+        retVal.PFS_split_size_nth_1 = NextUnsignedLong;
 
-        hdr.Unk0x94 = NextUnsignedInt; /* for delta patches only? */
-
-        s.Position = 0x98;
-
-        hdr.IROTag = (IRO_TAG)NextUnsignedInt;
-
-        s.Position = 0x9C;
-
-        hdr.EKCVersion = NextUnsignedInt; /* drm type version */
-
-        s.Position = 0x100;
-
-        hdr.SCEntries1Hash = ReadBytes(PKG.HASH_SIZE);
-
-        s.Position = 0x120;
-
-        hdr.SCEntries2Hash = ReadBytes(PKG.HASH_SIZE);
-
-        s.Position = 0x140;
-
-        hdr.DigestTableHash = ReadBytes(PKG.HASH_SIZE);
-
-        s.Position = 0x160;
-
-        hdr.BodyDigest = ReadBytes(PKG.HASH_SIZE);
-
-        // TODO: i think these fields are actually members of element of container array
-        s.Position = Constants.HEX_400;
-
-        hdr.Unk0x400 = NextUnsignedInt;
-
-        s.Position = 0x404;
-
-        hdr.PFS_image_count = NextUnsignedInt;
-
-        s.Position = 0x408;
-
-        hdr.PFS_flags = NextUnsignedLong;
-
-        s.Position = 0x410;
-
-        hdr.PFS_image_offset = NextUnsignedLong;
-
-        s.Position = 0x418;
-
-        hdr.PFS_image_size = NextUnsignedLong;
-
-        s.Position = 0x420;
-
-        hdr.MountImageOffset = NextUnsignedLong;
-
-        s.Position = 0x428;
-
-        hdr.MountImageSize = NextUnsignedLong;
-
-        s.Position = 0x430;
-
-        hdr.PackageSize = NextUnsignedLong;
-
-        s.Position = 0x438;
-
-        hdr.PFS_signed_size = NextUnsignedInt;
-
-        s.Position = 0x43C;
-
-        hdr.PFS_cache_size = NextUnsignedInt;
-
-        s.Position = 0x440;
-
-        hdr.PFS_image_digest = ReadBytes(PKG.HASH_SIZE);
-
-        s.Position = 0x460;
-
-        hdr.PFS_signed_digest = ReadBytes(PKG.HASH_SIZE);
-
-        s.Position = 0x480;
-
-        hdr.PFS_split_size_nth_0 = NextUnsignedLong;
-
-        s.Position = 0x488;
-
-        hdr.PFS_split_size_nth_1 = NextUnsignedLong;
-
-        return hdr;
+        return retVal;
     }
 
     #endregion Public Methods

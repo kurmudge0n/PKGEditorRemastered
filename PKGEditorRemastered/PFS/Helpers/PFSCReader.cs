@@ -181,10 +181,9 @@ public partial class PFSCReader : IMemoryReader
     )
     {
         // Perform the read operation using the Read method that takes a delegate for writing to the buffer.
-        Read(startOffset, byteCount, (sourceBuffer, sourceStartOffset, count) =>
-            {
-                Write(sourceBuffer, sourceStartOffset, count, targetBuffer, ref targetStartOffset);
-            }
+        Read(startOffset, byteCount, (sourceBuffer, sourceStartOffset, count) => {
+            Write(sourceBuffer, sourceStartOffset, count, targetBuffer, ref targetStartOffset);
+        }
         );
     }
 

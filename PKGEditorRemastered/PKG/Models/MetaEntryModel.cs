@@ -15,78 +15,42 @@ public class MetaEntryModel
     #region Properties
 
     /// <summary>
-    /// ID
+    /// Entry Identifier
+    /// <para/>(0x00, UInt32)
     /// </summary>
     public ENTRY_ID ID;
 
     /// <summary>
-    /// Name Table Offset
+    /// Offset of the Entry Name in the Name Table
+    /// <para/>(0x04, UInt32)
     /// </summary>
     public uint NameTableOffset;
 
     /// <summary>
-    /// Flags1
+    /// First Bitmask of Entry Flags (Includes the Encryption Flag)
+    /// <para/>(0x08, UInt32)
     /// </summary>
     public uint Flags1;
 
     /// <summary>
-    /// Flags2
+    /// Second Bitmask of Entry Flags (Includes the Encryption Key Index)
+    /// <para/>(0x0C, UInt32)
     /// </summary>
     public uint Flags2;
 
     /// <summary>
-    /// Data Offset
+    /// Offset of the Entry Data in the PKG
+    /// <para/>(0x10, UInt32)
     /// </summary>
     public uint DataOffset;
 
     /// <summary>
-    /// Data Size
+    /// Size of the Entry Data in Bytes
+    /// <para/>(0x14, UInt32)
     /// </summary>
     public uint DataSize;
 
     // public ulong Pad; // zero-pad
-
-    #endregion Properties
-
-    /// <summary>
-    /// Write
-    /// </summary>
-    /// <param name="s">S</param>
-    public void Write(Stream s)
-    {
-        s.WriteUnsignedInt((uint)ID, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-        s.WriteUnsignedInt(NameTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-        s.WriteUnsignedInt(Flags1, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-        s.WriteUnsignedInt(Flags2, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-        s.WriteUnsignedInt(DataOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-        s.WriteUnsignedInt(DataSize, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
-
-        s.Position += 8; // pad
-    }
-
-    /// <summary>
-    /// Read
-    /// </summary>
-    /// <param name="s">S</param>
-    /// <returns>Meta Entry Model Result</returns>
-    public static MetaEntryModel Read(Stream s)
-    {
-        MetaEntryModel ret = new()
-        {
-            ID = (ENTRY_ID)s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
-            NameTableOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
-            Flags1 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
-            Flags2 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
-            DataOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
-            DataSize = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG)
-        };
-
-        s.Position += 8;
-
-        return ret;
-    }
-
-    #region Properties
 
     /// <summary>
     /// Gets the Entry Encryption Key Index
@@ -102,10 +66,49 @@ public class MetaEntryModel
 
     #endregion Properties
 
+    #region Public Methods
+
     /// <summary>
-    /// Get Bytes
+    /// Writes the Meta Entry To a Stream
     /// </summary>
-    /// <returns>Byte[] Result</returns>
+    /// <param name="s">Destination Stream</param>
+    public void Write(Stream s)
+    {
+        s.WriteUnsignedInt((uint)ID, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(NameTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(Flags1, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(Flags2, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(DataOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+        s.WriteUnsignedInt(DataSize, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG);
+
+        s.Position += 8; // pad
+    }
+
+    /// <summary>
+    /// Reads a Meta Entry From a Stream
+    /// </summary>
+    /// <param name="s">Source Stream</param>
+    /// <returns>The read meta entry model</returns>
+    public static MetaEntryModel Read(Stream s)
+    {
+        MetaEntryModel ret = new() {
+            ID = (ENTRY_ID)s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            NameTableOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            Flags1 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            Flags2 = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            DataOffset = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG),
+            DataSize = s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG)
+        };
+
+        s.Position += 8;
+
+        return ret;
+    }
+
+    /// <summary>
+    /// Gets the Serialized Bytes of the Meta Entry
+    /// </summary>
+    /// <returns>The 32-byte serialized entry</returns>
     public byte[] GetBytes()
     {
         byte[] buf = new byte[32];
@@ -117,4 +120,7 @@ public class MetaEntryModel
 
         return buf;
     }
+
+    #endregion Public Methods
+
 }

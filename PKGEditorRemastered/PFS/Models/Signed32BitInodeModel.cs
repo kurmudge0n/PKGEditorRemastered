@@ -134,8 +134,7 @@ public class Signed32BitInodeModel : PFSInodeModel
     /// <returns>A Signed 32-Bit Inode</returns>
     public static Signed32BitInodeModel ReadFromStream(Stream stream)
     {
-        Signed32BitInodeModel retVal = new()
-        {
+        Signed32BitInodeModel retVal = new() {
             Mode = (INODE_MODE)stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             NumberOfLinks = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             Flag = (INODE_FLAG)stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),
@@ -160,8 +159,7 @@ public class Signed32BitInodeModel : PFSInodeModel
 
         for (int i = 0; i < 12; i++)
         {
-            retVal.DirectBlocks[i] = new BlockSignature32Struct
-            {
+            retVal.DirectBlocks[i] = new BlockSignature32Struct {
                 Signature = stream.ReadBytes(32),
                 Block = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE)
             };
@@ -169,8 +167,7 @@ public class Signed32BitInodeModel : PFSInodeModel
 
         for (int i = 0; i < 5; i++)
         {
-            retVal.IndirectBlocks[i] = new BlockSignature32Struct
-            {
+            retVal.IndirectBlocks[i] = new BlockSignature32Struct {
                 Signature = stream.ReadBytes(32),
                 Block = stream.ReadSignedInt<int>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE)
             };

@@ -8,10 +8,57 @@ using System.Text;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The Table of Names for Entries That Have Filenames
+/// Represents the Name Table Entry - the Table of Names for Entries That Have Filenames
 /// </summary>
 public class NameTableEntry : Entry
 {
+
+    #region Fields
+
+    /// <summary>
+    /// The Length of the Name Table in Bytes
+    /// </summary>
+    private int _length = 1;
+
+    /// <summary>
+    /// The Dictionary of Names and Their Offsets in the Name Table
+    /// </summary>
+    private readonly Dictionary<string, int> _names = new()
+    {
+        {
+            string.Empty,
+            0
+        }
+    };
+
+    /// <summary>
+    /// The List of Names in the Name Table
+    /// </summary>
+    private readonly List<string> _nameList = [string.Empty];
+
+    #endregion Fields
+
+    #region Properties
+
+    /// <summary>
+    /// The Identifier of the Name Table Entry Type
+    /// </summary>
+    /// <remarks>
+    /// Default value is ENTRY_ID.EntryNames for this class.
+    /// </remarks>
+    public override ENTRY_ID ID => ENTRY_ID.EntryNames;
+
+    /// <summary>
+    /// The Name of the Name Table Entry
+    /// </summary>
+    public override string? Name => null;
+
+    /// <summary>
+    /// The Length of the Name Table Entry in Bytes
+    /// </summary>
+    public override uint Length => (uint)_length;
+
+    #endregion Properties
 
     #region Constructors
 
@@ -25,6 +72,7 @@ public class NameTableEntry : Entry
     /// <summary>
     /// Constructor Intended to Be Used When Reading From a PKG
     /// </summary>
+    /// <param name="names">Entry Names</param>
     public NameTableEntry(List<string> names)
     {
         int len = 0;
@@ -45,31 +93,14 @@ public class NameTableEntry : Entry
 
     #endregion Constructors
 
-    #region Fields
-
-    /// <summary>
-    /// Length
-    /// </summary>
-    private int _length = 1;
-
-    /// <summary>
-    /// Names
-    /// </summary>
-    private readonly Dictionary<string, int> _names = new() { { string.Empty, 0 } };
-
-    /// <summary>
-    /// Name List
-    /// </summary>
-    private readonly List<string> _nameList = [string.Empty];
-
-    #endregion Fields
-
     #region Public Methods
 
     /// <summary>
     /// Gets the Offset of a Name, Adding It to the Table If It's Not Here Already
     /// </summary>
-    public uint GetOffset(string? name)
+    /// <param name="name">Entry Name</param>
+    /// <returns>The offset of the entry name</returns>
+    public uint GetNameOffset(string? name)
     {
         if (name is null || name.Length == 0)
         {
@@ -91,11 +122,11 @@ public class NameTableEntry : Entry
     }
 
     /// <summary>
-    /// Get Name
+    /// Gets the Name at the Specified Offset
     /// </summary>
-    /// <param name="offset">Offset</param>
-    /// <returns>String Result</returns>
-    public string? GetName(uint offset)
+    /// <param name="offset">Name Offset</param>
+    /// <returns>The name at the offset, or <see langword="null"/> if the offset is not found</returns>
+    public string? GetNameAtOffset(uint offset)
     {
         int s = 0;
 
@@ -112,70 +143,47 @@ public class NameTableEntry : Entry
         return null;
     }
 
-    #endregion Public Methods
-
-    #region Properties
-
     /// <summary>
-    /// ID
+    /// Writes the Name Table To a Stream
     /// </summary>
-    /// <value>Entry ID</value>
-    public override ENTRY_ID ID => ENTRY_ID.EntryNames;
-
-    /// <summary>
-    /// Name
-    /// </summary>
-    /// <value>Null because the entry has no name.</value>
-    public override string? Name => null;
-
-    /// <summary>
-    /// Length
-    /// </summary>
-    /// <value>Entry length in bytes</value>
-    public override uint Length => (uint)_length;
-
-    #endregion Properties
-
-    #region Public Methods
-
-    /// <summary>
-    /// Write
-    /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Destination Stream</param>
+    public override void Write(Stream stream)
     {
-        foreach (string k in _nameList)
+        foreach (string name in _nameList)
         {
-            byte[] bytes = Encoding.ASCII.GetBytes(k);
+            byte[] bytes = Encoding.ASCII.GetBytes(name);
 
-            s.Write(bytes, 0, bytes.Length);
-            s.WriteByte(0);
+            stream.Write(bytes, 0, bytes.Length);
+            stream.WriteByte(0);
         }
     }
 
     /// <summary>
-    /// Read
+    /// Reads a Name Table Entry From a PKG
     /// </summary>
-    /// <param name="e">E</param>
-    /// <param name="pkg">PKG</param>
-    /// <returns>Name Table Entry Result</returns>
-    public static NameTableEntry Read(MetaEntryModel e, Stream pkg)
+    /// <param name="entryMetadata">Entry Metadata</param>
+    /// <param name="stream">PKG Stream</param>
+    /// <returns>The read Name Table Entry</returns>
+    public static NameTableEntry Read(MetaEntryModel entryMetadata, Stream stream)
     {
-        int sz = 0;
+        int size = 0;
         List<string> names = [];
 
-        pkg.Position = e.DataOffset;
+        stream.Position = entryMetadata.DataOffset;
 
-        while (sz < e.DataSize)
+        // Read the names until we reach the end of the data size.
+        while (size < entryMetadata.DataSize)
         {
-            string name = pkg.ReadASCIINullTerminated((int)e.DataSize);
+            string name = stream.ReadASCIINullTerminated((int)entryMetadata.DataSize);
 
             names.Add(name);
 
-            sz += name.Length + 1;
+            size += name.Length + 1;
         }
 
-        return new NameTableEntry(names) { Metadata = e };
+        return new NameTableEntry(names) {
+            EntryMetadata = entryMetadata
+        };
     }
 
     #endregion Public Methods

@@ -18,229 +18,230 @@ using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 namespace PKGEditorRemastered.PKG;
 
 /// <summary>
-/// PKG
+/// Represents a PlayStation PKG Package Container
 /// </summary>
-public class PKG
+/// <remarks>
+/// Holds the header, key material, digests, and the entries that make up the package.
+/// </remarks>
+public class Package
 {
-    // 0x0 - 0x5A0
-
-    /// <summary>
-    /// Header
-    /// </summary>
-    public HeaderModel Header;
-
-    // 0xFE0 - 0xFFF
-
-    /// <summary>
-    /// Header Digest
-    /// </summary>
-    public required byte[] HeaderDigest;
-
-    // 0x1000 - 0x10FF
-
-    /// <summary>
-    /// Header Signature
-    /// </summary>
-    public required byte[] HeaderSignature;
-
-    // 0x2000 - 0x27FF
-
-    /// <summary>
-    /// Entry Keys
-    /// </summary>
-    public KeysEntry? EntryKeys;
-
-    // 0x2800 - 0x28FF
-
-    /// <summary>
-    /// Image Key
-    /// </summary>
-    public GenericEntry? ImageKey;
-
-    // 0x2900 - 0x2A7F
-
-    /// <summary>
-    /// General Digests
-    /// </summary>
-    public GeneralDigestsEntry? GeneralDigests;
-
-    // 0x2A80 - 0x2xxx
-
-    /// <summary>
-    /// Metas
-    /// </summary>
-    public required MetasEntry Metas;
-
-    // variable...
-
-    /// <summary>
-    /// Digests
-    /// </summary>
-    public GenericEntry? Digests;
-
-    /// <summary>
-    /// Entry Names
-    /// </summary>
-    public NameTableEntry? EntryNames;
-
-    /// <summary>
-    /// License DAT
-    /// </summary>
-    public RIF.LicenseDat? LicenseDat;
-
-    /// <summary>
-    /// License Info
-    /// </summary>
-    public GenericEntry? LicenseInfo;
-
-    /// <summary>
-    /// Param SFO
-    /// </summary>
-    public SFOEntry? ParamSFO;
-
-    /// <summary>
-    /// Ps Reserved DAT
-    /// </summary>
-    public GenericEntry? PsReservedDat;
-
-    /// <summary>
-    /// Chunk DAT
-    /// </summary>
-    public PlayGo.ChunkDat? ChunkDat;
-
-    /// <summary>
-    /// Chunk SHA
-    /// </summary>
-    public GenericEntry? ChunkSha;
-
-    /// <summary>
-    /// Chunk XML
-    /// </summary>
-    public GenericEntry? ChunkXml;
-
-    /// <summary>
-    /// Entries
-    /// </summary>
-    public List<Entry>? Entries;
 
     #region Constants
 
     /// <summary>
-    /// PKG FLAG FINALIZED
+    /// The flag indicating that the package is finalized.
     /// </summary>
     public const uint PKG_FLAG_FINALIZED = 1u << 31;
 
     /// <summary>
-    /// PKG PFS FLAG NESTED IMAGE
+    /// The PlayStation File System flag indicating that the image is nested.
     /// </summary>
     public const ulong PKG_PFS_FLAG_NESTED_IMAGE = 0x8000000000000000UL;
 
     /// <summary>
-    /// PKG TABLE ENTRY SIZE
+    /// The size, in bytes, of each entry in the package entry table.
     /// </summary>
     public const int PKG_TABLE_ENTRY_SIZE = 0x20;
 
     /// <summary>
-    /// PKG ENTRY KEYSET SIZE
+    /// The size, in bytes, of an entry keyset.
     /// </summary>
     public const int PKG_ENTRY_KEYSET_SIZE = 0x20;
 
     /// <summary>
-    /// HASH SIZE
+    /// The size, in bytes, of a SHA-256 hash.
     /// </summary>
     public const int HASH_SIZE = 0x20;
 
     /// <summary>
-    /// PKG ENTRY NAME PARAM SFO
+    /// The entry name of the param.sfo System File Object.
     /// </summary>
     public readonly string PKG_ENTRY_NAME_PARAM_SFO = ENTRY_ID.ParamSFO.GetDescription();
 
     /// <summary>
-    /// PKG ENTRY NAME SHAREPARAM JSON
+    /// The entry name of the shareparam.json file.
     /// </summary>
     public readonly string PKG_ENTRY_NAME_SHAREPARAM_JSON = ENTRY_ID.ShareParamJSON.GetDescription();
 
     /// <summary>
-    /// PKG SC ENTRY ID START
+    /// The starting entry identifier for SC entries.
     /// </summary>
     public const uint PKG_SC_ENTRY_ID_START = (uint)ENTRY_ID.LicenseDAT;
 
     /// <summary>
-    /// PKG MAX ENTRY KEYS
+    /// The maximum number of entry keys.
     /// </summary>
     public const int PKG_MAX_ENTRY_KEYS = 7;
 
     /// <summary>
-    /// PKG CONTENT ID HASH SIZE
+    /// The size, in bytes, of the Content ID hash.
     /// </summary>
     public const int PKG_CONTENT_ID_HASH_SIZE = HASH_SIZE;
 
     /// <summary>
-    /// PKG ENTRY KEYS XHASHES SIZE
+    /// The size, in bytes, of the seven XOR hashes of the derived entry keys.
     /// </summary>
     public const int PKG_ENTRY_KEYS_XHASHES_SIZE = PKG_MAX_ENTRY_KEYS * HASH_SIZE;
 
     /// <summary>
-    /// PKG PASSCODE KEY SIZE
+    /// The size, in bytes, of the passcode key.
     /// </summary>
-    public const int PKG_PASSCODE_KEY_SIZE = 0x100;
+    public const int PKG_PASSCODE_KEY_SIZE = Constants.HEX_100;
 
     /// <summary>
-    /// PKG IMAGE KEY SIZE
+    /// The size, in bytes, of the image key.
     /// </summary>
-    public const int PKG_IMAGE_KEY_SIZE = 0x100;
+    public const int PKG_IMAGE_KEY_SIZE = Constants.HEX_100;
 
     /// <summary>
-    /// PKG ENTRY KEY SIZE
+    /// The size, in bytes, of an entry key.
     /// </summary>
-    public const int PKG_ENTRY_KEY_SIZE = 0x100;
+    public const int PKG_ENTRY_KEY_SIZE = Constants.HEX_100;
 
     /// <summary>
-    /// PKG PLAYGO CHUNK HASH TABLE OFFSET
+    /// The offset, in bytes, of the PlayGo chunk hash table.
     /// </summary>
     public const int PKG_PLAYGO_CHUNK_HASH_TABLE_OFFSET = 0x40;
 
     /// <summary>
-    /// PKG PLAYGO CHUNK HASH SIZE
+    /// The size, in bytes, of a PlayGo chunk hash.
     /// </summary>
     public const int PKG_PLAYGO_CHUNK_HASH_SIZE = Constants.HEX_4;
 
     /// <summary>
-    /// PKG PLAYGO PFS CHUNK SIZE
+    /// The size, in bytes, of a PlayGo PlayStation File System chunk.
     /// </summary>
     public const int PKG_PLAYGO_PFS_CHUNK_SIZE = Constants.HEX_10000;
 
     /// <summary>
-    /// PKG SHAREPARAM FILE VERSION MAJOR
+    /// The major version of the shareparam.json file.
     /// </summary>
     public const int PKG_SHAREPARAM_FILE_VERSION_MAJOR = 1;
 
     /// <summary>
-    /// PKG SHAREPARAM FILE VERSION MINOR
+    /// The minor version of the shareparam.json file.
     /// </summary>
     public const int PKG_SHAREPARAM_FILE_VERSION_MINOR = 10;
 
     /// <summary>
-    /// PKG CONTENT ID SIZE
+    /// The size, in bytes, of the Content ID.
     /// </summary>
     public const int PKG_CONTENT_ID_SIZE = Constants.HEX_30;
 
     /// <summary>
-    /// PKG HEADER SIZE
+    /// The size, in bytes, of the package header.
     /// </summary>
     public const int PKG_HEADER_SIZE = 0x5A0;
 
     /// <summary>
-    /// PKG ENTRY KEYSET ENC SIZE
+    /// The size, in bytes, of the encrypted entry keyset.
     /// </summary>
-    public const int PKG_ENTRY_KEYSET_ENC_SIZE = 0x100;
+    public const int PKG_ENTRY_KEYSET_ENC_SIZE = Constants.HEX_100;
 
     #endregion Constants
 
+    #region Fields
+
     /// <summary>
-    /// Decrypt EKPFS for Fake PKG
+    /// PKG Header Structure
+    /// <para/>(0x000 - 0x5A0, HeaderModel)
     /// </summary>
-    /// <returns>EKPFS Key Or <see langword="null"/> On Failure</returns>
+    public HeaderModel Header;
+
+    /// <summary>
+    /// SHA-256 Digest of the PKG Header
+    /// <para/>(0xFE0 - 0xFFF, Byte[32])
+    /// </summary>
+    public required byte[] HeaderDigest;
+
+    /// <summary>
+    /// RSA-2048 Signature of the PKG Header
+    /// <para/>(0x1000 - 0x10FF, Byte[256])
+    /// </summary>
+    public required byte[] HeaderSignature;
+
+    /// <summary>
+    /// The ENTRY_KEYS Entry
+    /// <para/>(0x2000 - 0x27FF, KeysEntry)
+    /// </summary>
+    public KeysEntry? EntryKeys;
+
+    /// <summary>
+    /// The IMAGE_KEY Entry
+    /// <para/>(0x2800 - 0x28FF, GenericEntry)
+    /// </summary>
+    public GenericEntry? ImageKey;
+
+    /// <summary>
+    /// The GENERAL_DIGESTS Entry
+    /// <para/>(0x2900 - 0x2A7F, GeneralDigestsEntry)
+    /// </summary>
+    public GeneralDigestsEntry? GeneralDigests;
+
+    /// <summary>
+    /// The METAS Entry, the Table of Meta Entries
+    /// <para/>(0x2A80 - 0x2xxx, MetasEntry)
+    /// </summary>
+    public required MetadataEntry Metas;
+
+    /// <summary>
+    /// The DIGESTS Entry, the Table of Entry Digests
+    /// </summary>
+    public GenericEntry? Digests;
+
+    /// <summary>
+    /// The ENTRY_NAMES Entry
+    /// </summary>
+    public NameTableEntry? EntryNames;
+
+    /// <summary>
+    /// The license.dat Entry
+    /// </summary>
+    public RIF.LicenseDAT? LicenseDAT;
+
+    /// <summary>
+    /// The license.info Entry
+    /// </summary>
+    public GenericEntry? LicenseInfo;
+
+    /// <summary>
+    /// The param.sfo Entry
+    /// </summary>
+    public SFOEntry? ParamSFO;
+
+    /// <summary>
+    /// The psreserved.dat Entry
+    /// </summary>
+    public GenericEntry? PSReservedDAT;
+
+    /// <summary>
+    /// The playgo-chunk.dat Entry
+    /// </summary>
+    public PlayGo.ChunkDAT? ChunkDAT;
+
+    /// <summary>
+    /// The playgo-chunk.sha Entry
+    /// </summary>
+    public GenericEntry? ChunkSHA;
+
+    /// <summary>
+    /// The playgo-manifest.xml Entry
+    /// </summary>
+    public GenericEntry? ChunkXML;
+
+    /// <summary>
+    /// The Entries That Make Up the Package Body
+    /// </summary>
+    public List<Entry>? Entries;
+
+    #endregion Fields
+
+    #region Public Methods
+
+    /// <summary>
+    /// Decrypts the EKPFS for a Fake PKG
+    /// </summary>
+    /// <returns>The EKPFS key, or <see langword="null"/> on failure</returns>
     public byte[]? GetEKPFS()
     {
         try
@@ -248,7 +249,7 @@ public class PKG
             KeysEntry entryKeys = EntryKeys ?? throw new InvalidDataException("The package is missing entry keys.");
             byte[] dk3 = Utilities.RSA2048Decrypt(entryKeys.Keys[3].Key, RSAKeysetPKGDerivedKey3.Parameters);
             GenericEntry imageKey = ImageKey ?? throw new InvalidDataException("The package is missing its image key.");
-            byte[] iv_key = SHA256.HashData([.. imageKey.Metadata.GetBytes(), .. dk3]);
+            byte[] iv_key = SHA256.HashData([.. imageKey.EntryMetadata.GetBytes(), .. dk3]);
 
             byte[] imageKeyData = imageKey.FileData
                 ?? throw new InvalidDataException("The image key entry has no data.");
@@ -274,8 +275,8 @@ public class PKG
     /// <summary>
     /// Checks If the Given Passcode Is Valid for This PKG
     /// </summary>
-    /// <param name="passcode"></param>
-    /// <returns>True if the passcode is correct</returns>
+    /// <param name="passcode">Passcode to Check</param>
+    /// <returns><see langword="true"/> if the passcode is correct; otherwise, <see langword="false"/></returns>
     public bool CheckPasscode(string passcode)
     {
         if (passcode is null || passcode.Length != 32)
@@ -291,11 +292,11 @@ public class PKG
     }
 
     /// <summary>
-    /// Check Derived Key
+    /// Checks Whether the Specified Derived Key Is Valid
     /// </summary>
-    /// <param name="dk">Dk</param>
-    /// <param name="index">Index</param>
-    /// <returns>Boolean Result</returns>
+    /// <param name="dk">Derived Key</param>
+    /// <param name="index">Key Index</param>
+    /// <returns><see langword="true"/> if the key is valid; otherwise, <see langword="false"/></returns>
     public bool CheckDerivedKey(byte[] dk, int index)
     {
         if (index < 0 || index > 6)
@@ -316,44 +317,19 @@ public class PKG
     }
 
     /// <summary>
-    /// Check EKPFS
+    /// Checks Whether the Specified Key Is the EKPFS
     /// </summary>
-    /// <param name="dk1">Dk1</param>
-    /// <returns>Boolean Result</returns>
+    /// <param name="dk1">Derived Key</param>
+    /// <returns><see langword="true"/> if the key is the EKPFS; otherwise, <see langword="false"/></returns>
     public bool CheckEKPFS(byte[] dk1)
     {
         return CheckDerivedKey(dk1, 1);
     }
 
     /// <summary>
-    /// Create Major Param String
+    /// Computes the Content Digest
     /// </summary>
-    /// <returns>String Result</returns>
-    private string CreateMajorParamString()
-    {
-        ParamSFO sfo = ParamSFO?.ParamSFO
-            ?? throw new InvalidDataException("The package is missing param.sfo.");
-
-        string majorParamString = "ATTRIBUTE" + sfo["ATTRIBUTE"];
-
-        if (sfo["ATTRIBUTE2"] is SFO.Models.ValueModel v)
-        {
-            majorParamString += "ATTRIBUTE2" + v;
-        }
-
-        majorParamString += "CATEGORY" + sfo["CATEGORY"];
-
-        majorParamString += "FORMAT" + sfo["FORMAT"];
-
-        majorParamString += "PUBTOOLVER" + sfo["PUBTOOLVER"];
-
-        return majorParamString;
-    }
-
-    /// <summary>
-    /// Compute Content Digest
-    /// </summary>
-    /// <returns>Byte[] Result</returns>
+    /// <returns>The content digest</returns>
     internal byte[] ComputeContentDigest()
     {
         byte[] contentDigest;
@@ -384,9 +360,9 @@ public class PKG
     }
 
     /// <summary>
-    /// Compute Header Digest
+    /// Computes the Header Digest
     /// </summary>
-    /// <returns>Byte[] Result</returns>
+    /// <returns>The header digest</returns>
     internal byte[] ComputeHeaderDigest()
     {
         byte[] headerDigest;
@@ -412,9 +388,9 @@ public class PKG
     }
 
     /// <summary>
-    /// Compute Major Param Digest
+    /// Computes the Major Param Digest
     /// </summary>
-    /// <returns>Byte[] Result</returns>
+    /// <returns>The major param digest</returns>
     internal byte[] ComputeMajorParamDigest()
     {
         return SHA256.HashData(Encoding.ASCII.GetBytes(CreateMajorParamString()));
@@ -433,6 +409,7 @@ public class PKG
     ///   - all header values from 0x0 to 0x40
     ///   - all header values from <see cref="Constants.HEX_400"/> to 0x480
     /// </remarks>
+    /// <returns>The calculated general digests</returns>
     public Dictionary<GENERAL_DIGEST, byte[]> CalcGeneralDigests()
     {
         SFOEntry paramSfo = ParamSFO
@@ -454,4 +431,36 @@ public class PKG
 
         return digests;
     }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Creates the Major Param String Used by the Content Digest
+    /// </summary>
+    /// <returns>The major param string</returns>
+    private string CreateMajorParamString()
+    {
+        ParamSFO sfo = ParamSFO?.ParamSFO
+            ?? throw new InvalidDataException("The package is missing param.sfo.");
+
+        string majorParamString = Constants.SFO_KEY_ATTRIBUTE + sfo[Constants.SFO_KEY_ATTRIBUTE];
+
+        if (sfo[Constants.SFO_KEY_ATTRIBUTE2] is SFO.Models.ValueModel v)
+        {
+            majorParamString += Constants.SFO_KEY_ATTRIBUTE2 + v;
+        }
+
+        majorParamString += Constants.SFO_KEY_CATEGORY + sfo[Constants.SFO_KEY_CATEGORY];
+
+        majorParamString += Constants.SFO_KEY_FORMAT + sfo[Constants.SFO_KEY_FORMAT];
+
+        majorParamString += Constants.SFO_KEY_PUBTOOLVER + sfo[Constants.SFO_KEY_PUBTOOLVER];
+
+        return majorParamString;
+    }
+
+    #endregion Private Methods
+
 }

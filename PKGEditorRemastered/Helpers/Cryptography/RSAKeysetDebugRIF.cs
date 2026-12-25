@@ -10,8 +10,7 @@ public static class RSAKeysetDebugRIF
 
     #region Private Fields
 
-    private static readonly RSAParameters s_parameters = new()
-    {
+    private static readonly RSAParameters s_parameters = new() {
         D =
         [
             0x01, 0x61, 0xAD, 0xD8, 0x9C, 0x06, 0x89, 0xD0, 0x60, 0xC8, 0x41, 0xF0, 0xB3, 0x83, 0x01, 0x5D,

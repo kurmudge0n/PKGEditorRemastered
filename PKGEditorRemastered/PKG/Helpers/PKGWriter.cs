@@ -10,10 +10,10 @@ using Entry = PKGEditorRemastered.PKG.Entries.Entry;
 namespace PKGEditorRemastered.PKG.Helpers;
 
 /// <summary>
-/// PKG Writer
+/// Writes Package files to a Stream
 /// </summary>
-/// <param name="s">S</param>
-public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(true, s)
+/// <param name="stream">Destination Stream</param>
+public class PKGWriter(Stream stream) : PKGEditorRemastered.Helpers.IO.WriterBase(true, stream)
 {
 
     #region Public Methods
@@ -21,222 +21,186 @@ public class PKGWriter(Stream s) : PKGEditorRemastered.Helpers.IO.WriterBase(tru
     /// <summary>
     /// Write Body
     /// </summary>
-    /// <param name="pkg">PKG</param>
-    /// <param name="contentId">Content ID</param>
+    /// <param name="package">PKG</param>
+    /// <param name="contentID">Content ID</param>
     /// <param name="passcode">Passcode</param>
     /// <param name="progress">Entry Progress Callback</param>
     /// <param name="cancellationToken">Cancellation Token</param>
     public void WriteBody(
-        PKG pkg,
-        string contentId,
+        Package package,
+        string contentID,
         string passcode,
         IProgress<(int Completed, int Total, string Message)>? progress = null,
         CancellationToken cancellationToken = default
     )
     {
-        Stream s = SourceStream;
+        Stream stream = SourceStream;
 
-        List<Entry> entries = pkg.Entries
+        List<Entry> entries = package.Entries
             ?? throw new InvalidOperationException("The package entry list was not initialized.");
 
+        // Write each entry in the package to the stream
         for (int index = 0; index < entries.Count; index++)
         {
             Entry entry = entries[index];
             string entryName = entry.Name ?? entry.ID.ToString();
 
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report((index, entries.Count, $"Writing package file {index + 1} of {entries.Count}: {entryName}"));
-            s.Position = entry.Metadata.DataOffset;
 
-            if (entry.Metadata.Encrypted)
+            progress?.Report(
+                (index, entries.Count, $"Writing package file {index + 1} of {entries.Count}: {entryName}")
+            );
+
+            stream.Position = entry.EntryMetadata.DataOffset;
+
+            if (entry.EntryMetadata.Encrypted)
             {
-                entry.WriteEncrypted(s, contentId, passcode, cancellationToken);
+                entry.WriteEncrypted(stream, contentID, passcode, cancellationToken);
             }
             else
             {
-                entry.Write(s, cancellationToken);
+                entry.Write(stream, cancellationToken);
             }
 
-            progress?.Report((index + 1, entries.Count, $"Wrote package file {index + 1} of {entries.Count}: {entryName}"));
+            progress?.Report(
+                (index + 1, entries.Count, $"Wrote package file {index + 1} of {entries.Count}: {entryName}")
+            );
         }
     }
 
     /// <summary>
-    /// Write Header
+    /// Writes the Header to the Stream
     /// </summary>
-    /// <param name="hdr">Hdr</param>
-    public void WriteHeader(in HeaderModel hdr)
+    /// <param name="header">Header</param>
+    public void WriteHeader(in HeaderModel header)
     {
-        Stream s = SourceStream;
+        Stream stream = SourceStream;
 
-        s.Position = 0x00;
+        stream.Position = Constants.HEX_0;
+        Write(Encoding.ASCII.GetBytes(header.ContainerMagicNumber));
 
-        Write(Encoding.ASCII.GetBytes(hdr.CNTMagic));
+        stream.Position = Constants.HEX_4;
+        Write((uint)header.Flags);
 
-        s.Position = 0x04;
+        stream.Position = Constants.HEX_8;
+        Write(header.Unknown0x008);
 
-        Write((uint)hdr.Flags);
+        stream.Position = Constants.HEX_C;
+        Write(header.Unknown0x00C); /* 0xF */
 
-        s.Position = 0x08;
+        stream.Position = Constants.HEX_10;
+        Write(header.EntryCount);
 
-        Write(hdr.Unk0x08);
+        stream.Position = Constants.HEX_14;
+        Write(header.SCEntryCount);
 
-        s.Position = 0x0C;
+        stream.Position = Constants.HEX_16;
+        Write(header.EntryCount2); /* same as entry_count */
 
-        Write(hdr.Unk0x0C); /* 0xF */
+        stream.Position = Constants.HEX_18;
+        Write(header.EntryTableOffset);
 
-        s.Position = Constants.HEX_10;
+        stream.Position = Constants.HEX_1C;
+        Write(header.MainEntDataSize);
 
-        Write(hdr.EntryCount);
+        stream.Position = Constants.HEX_20;
+        Write(header.BodyOffset);
 
-        s.Position = 0x14;
+        stream.Position = Constants.HEX_28;
+        Write(header.BodySize);
 
-        Write(hdr.SCEntryCount);
+        stream.Position = Constants.HEX_40;
+        Write(Encoding.ASCII.GetBytes(header.ContentID)); // Length = PKG_CONTENT_ID_SIZE
 
-        s.Position = 0x16;
+        stream.Position = Constants.HEX_70;
+        Write((uint)header.DRMType);
 
-        Write(hdr.EntryCount2); /* same as entry_count */
+        stream.Position = Constants.HEX_74;
+        Write((uint)header.ContentType);
 
-        s.Position = Constants.HEX_18;
+        stream.Position = Constants.HEX_78;
+        Write((uint)header.ContentFlags);
 
-        Write(hdr.EntryTableOffset);
+        stream.Position = Constants.HEX_7C;
+        Write(header.PromoteSize);
 
-        s.Position = 0x1C;
+        stream.Position = Constants.HEX_80;
+        Write(header.VersionDate);
 
-        Write(hdr.MainEntDataSize);
+        stream.Position = Constants.HEX_84;
+        Write(header.VersionHash);
 
-        s.Position = 0x20;
+        stream.Position = Constants.HEX_88;
+        Write(header.Unknown0x088); /* for delta patches only? */
 
-        Write(hdr.BodyOffset);
+        stream.Position = Constants.HEX_8C;
+        Write(header.Unknown0x08C); /* for delta patches only? */
 
-        s.Position = 0x28;
+        stream.Position = Constants.HEX_90;
+        Write(header.Unknown0x090); /* for delta patches only? */
 
-        Write(hdr.BodySize);
+        stream.Position = Constants.HEX_94;
+        Write(header.Unknown0x094); /* for delta patches only? */
 
-        s.Position = 0x40;
+        stream.Position = Constants.HEX_98;
+        Write((uint)header.IROTag);
 
-        Write(Encoding.ASCII.GetBytes(hdr.ContentID)); // Length = PKG_CONTENT_ID_SIZE
+        stream.Position = Constants.HEX_9C;
+        Write(header.EKCVersion); /* drm type version */
 
-        s.Position = 0x70;
+        stream.Position = Constants.HEX_100;
+        Write(header.SCEntries1Hash);
 
-        Write((uint)hdr.DRMType);
+        stream.Position = Constants.HEX_120;
+        Write(header.SCEntries2Hash);
 
-        s.Position = 0x74;
+        stream.Position = Constants.HEX_140;
+        Write(header.DigestTableHash);
 
-        Write((uint)hdr.ContentType);
+        stream.Position = Constants.HEX_160;
+        Write(header.BodyDigest);
 
-        s.Position = 0x78;
+        stream.Position = Constants.HEX_400;
+        Write(header.Unknown0x400);
 
-        Write((uint)hdr.ContentFlags);
+        stream.Position = Constants.HEX_404;
+        Write(header.PFS_image_count);
 
-        s.Position = 0x7C;
+        stream.Position = Constants.HEX_408;
+        Write(header.PFS_flags);
 
-        Write(hdr.PromoteSize);
+        stream.Position = Constants.HEX_410;
+        Write(header.PFS_image_offset);
 
-        s.Position = 0x80;
+        stream.Position = Constants.HEX_418;
+        Write(header.PFS_image_size);
 
-        Write(hdr.VersionDate);
+        stream.Position = Constants.HEX_420;
+        Write(header.MountImageOffset);
 
-        s.Position = 0x84;
+        stream.Position = Constants.HEX_428;
+        Write(header.MountImageSize);
 
-        Write(hdr.VersionHash);
+        stream.Position = Constants.HEX_430;
+        Write(header.PackageSize);
 
-        s.Position = 0x88;
+        stream.Position = Constants.HEX_438;
+        Write(header.PFS_signed_size);
 
-        Write(hdr.Unk0x88); /* for delta patches only? */
+        stream.Position = Constants.HEX_43C;
+        Write(header.PFS_cache_size);
 
-        s.Position = 0x8C;
+        stream.Position = Constants.HEX_440;
+        Write(header.PFS_image_digest);
 
-        Write(hdr.Unk0x8C); /* for delta patches only? */
+        stream.Position = Constants.HEX_460;
+        Write(header.PFS_signed_digest);
 
-        s.Position = 0x90;
+        stream.Position = Constants.HEX_480;
+        Write(header.PFS_split_size_nth_0);
 
-        Write(hdr.Unk0x90); /* for delta patches only? */
-
-        s.Position = 0x94;
-
-        Write(hdr.Unk0x94); /* for delta patches only? */
-
-        s.Position = 0x98;
-
-        Write((uint)hdr.IROTag);
-
-        s.Position = 0x9C;
-
-        Write(hdr.EKCVersion); /* drm type version */
-
-        s.Position = 0x100;
-
-        Write(hdr.SCEntries1Hash);
-
-        s.Position = 0x120;
-
-        Write(hdr.SCEntries2Hash);
-
-        s.Position = 0x140;
-
-        Write(hdr.DigestTableHash);
-
-        s.Position = 0x160;
-
-        Write(hdr.BodyDigest);
-
-        // TODO: i think these fields are actually members of element of container array
-        s.Position = Constants.HEX_400;
-
-        Write(hdr.Unk0x400);
-
-        s.Position = 0x404;
-
-        Write(hdr.PFS_image_count);
-
-        s.Position = 0x408;
-
-        Write(hdr.PFS_flags);
-
-        s.Position = 0x410;
-
-        Write(hdr.PFS_image_offset);
-
-        s.Position = 0x418;
-
-        Write(hdr.PFS_image_size);
-
-        s.Position = 0x420;
-
-        Write(hdr.MountImageOffset);
-
-        s.Position = 0x428;
-
-        Write(hdr.MountImageSize);
-
-        s.Position = 0x430;
-
-        Write(hdr.PackageSize);
-
-        s.Position = 0x438;
-
-        Write(hdr.PFS_signed_size);
-
-        s.Position = 0x43C;
-
-        Write(hdr.PFS_cache_size);
-
-        s.Position = 0x440;
-
-        Write(hdr.PFS_image_digest);
-
-        s.Position = 0x460;
-
-        Write(hdr.PFS_signed_digest);
-
-        s.Position = 0x480;
-
-        Write(hdr.PFS_split_size_nth_0);
-
-        s.Position = 0x488;
-
-        Write(hdr.PFS_split_size_nth_1);
+        stream.Position = Constants.HEX_488;
+        Write(header.PFS_split_size_nth_1);
     }
 
     #endregion Public Methods

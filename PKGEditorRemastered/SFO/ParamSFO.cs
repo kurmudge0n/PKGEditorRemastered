@@ -135,14 +135,14 @@ public class ParamSFO
             start += 0x800;
         }
 
-        if (s.Length - start < 0x14)
+        if (s.Length - start < Constants.HEX_14)
         {
             throw new InvalidDataException("The SFO header is incomplete.");
         }
 
         s.Position = start;
 
-        if (s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG) != 0x00505346)
+        if (s.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG) != Constants.HEX_505346)
         {
             throw new InvalidDataException("File is missing SFO magic");
         }
@@ -157,7 +157,7 @@ public class ParamSFO
 
         if (
             numValues < 0
-            || keyTableStart < 0x14L + (0x10L * numValues)
+            || keyTableStart < Constants.HEX_14L + (Constants.HEX_10L * numValues)
             || dataTableStart < keyTableStart
             || dataTableStart > length
         )
@@ -167,7 +167,7 @@ public class ParamSFO
 
         for (int value = 0; value < numValues; value++)
         {
-            s.Position = (value * 0x10L) + 0x14 + start;
+            s.Position = (value * Constants.HEX_10L) + Constants.HEX_14 + start;
 
             ushort keyOffset = s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
             SFO_ENTRY_TYPE format = (SFO_ENTRY_TYPE)s.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
@@ -245,7 +245,7 @@ public class ParamSFO
     /// Gets the Key Table Offset
     /// </summary>
     /// <value>The offset in bytes.</value>
-    private int KeyTableOffset => 0x14 + (Values.Count * Constants.HEX_10);
+    private int KeyTableOffset => Constants.HEX_14 + (Values.Count * Constants.HEX_10);
 
     /// <summary>
     /// Gets the Serialized File Size
@@ -301,8 +301,8 @@ public class ParamSFO
 
         stream.SetLength(0);
         stream.SetLength(fileSize);
-        stream.WriteSignedInt(0x00505346, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG); // " PSF" magic
-        stream.WriteSignedInt(0x101, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE); // Version?
+        stream.WriteSignedInt(Constants.HEX_505346, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.BIG); // " PSF" magic
+        stream.WriteSignedInt(Constants.HEX_101, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE); // Version?
         stream.WriteSignedInt(KeyTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         stream.WriteSignedInt(dataTableOffset, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
         stream.WriteSignedInt(Values.Count, BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE);
@@ -311,7 +311,7 @@ public class ParamSFO
 
         foreach (ValueModel v in Values)
         {
-            stream.Position = 0x14 + Constants.HEX_10 * index++;
+            stream.Position = Constants.HEX_14 + Constants.HEX_10 * index++;
 
             stream.WriteUnsignedInt((ushort)keyOffset, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
             stream.WriteUnsignedInt((ushort)v.Type, BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE);
@@ -369,17 +369,16 @@ public class ParamSFO
     /// Default AC
     /// </summary>
     /// <value>Default AC Param SFO</value>
-    public static ParamSFO DefaultAC { get; set; } = new()
-    {
+    public static ParamSFO DefaultAC { get; set; } = new() {
         Values =
         [
-            new IntegerValueModel("ATTRIBUTE", 0),
-            new UTF8ValueModel("CATEGORY", "ac", 4),
-            new UTF8ValueModel("CONTENT_ID", "AA0000-BBBB00000_00-ZZZZZZZZZZZZZZZZ", 48),
-            new UTF8ValueModel("FORMAT", "obs", 4),
-            new UTF8ValueModel("TITLE", "Title", 128),
-            new UTF8ValueModel("TITLE_ID", "BBBB00000", 12),
-            new UTF8ValueModel("VERSION", "01.00", 8),
+            new IntegerValueModel(Constants.SFO_KEY_ATTRIBUTE, 0),
+            new UTF8ValueModel(Constants.SFO_KEY_CATEGORY, "ac", 4),
+            new UTF8ValueModel(Constants.SFO_KEY_CONTENT_ID, "AA0000-BBBB00000_00-ZZZZZZZZZZZZZZZZ", 48),
+            new UTF8ValueModel(Constants.SFO_KEY_FORMAT, "obs", 4),
+            new UTF8ValueModel(Constants.SFO_KEY_TITLE, "Title", 128),
+            new UTF8ValueModel(Constants.SFO_KEY_TITLE_ID, "BBBB00000", 12),
+            new UTF8ValueModel(Constants.SFO_KEY_VERSION, "01.00", 8),
         ]
     };
 
@@ -387,22 +386,21 @@ public class ParamSFO
     /// Default GD
     /// </summary>
     /// <value>Default GD Param SFO</value>
-    public static ParamSFO DefaultGD { get; set; } = new()
-    {
+    public static ParamSFO DefaultGD { get; set; } = new() {
         Values =
         [
-            new IntegerValueModel("APP_TYPE", 4),
-            new UTF8ValueModel("APP_VER", "01.00", 8),
-            new IntegerValueModel("ATTRIBUTE", 0),
-            new UTF8ValueModel("CATEGORY", "gd", 4),
-            new UTF8ValueModel("CONTENT_ID", "AA0000-BBBB00000_00-ZZZZZZZZZZZZZZZZ", 48),
-            new IntegerValueModel("DOWNLOAD_DATA_SIZE", 0),
-            new UTF8ValueModel("FORMAT", "obs", 4),
-            new IntegerValueModel("PARENTAL_LEVEL", 1),
-            new UTF8ValueModel("TITLE", "Title", 128),
-            new UTF8ValueModel("TITLE_ID", "BBBB00000", 12),
-            new IntegerValueModel("SYSTEM_VER", 0),
-            new UTF8ValueModel("VERSION", "01.00", 8),
+            new IntegerValueModel(Constants.SFO_KEY_APP_TYPE, 4),
+            new UTF8ValueModel(Constants.SFO_KEY_APP_VER, "01.00", 8),
+            new IntegerValueModel(Constants.SFO_KEY_ATTRIBUTE, 0),
+            new UTF8ValueModel(Constants.SFO_KEY_CATEGORY, "gd", 4),
+            new UTF8ValueModel(Constants.SFO_KEY_CONTENT_ID, "AA0000-BBBB00000_00-ZZZZZZZZZZZZZZZZ", 48),
+            new IntegerValueModel(Constants.SFO_KEY_DOWNLOAD_DATA_SIZE, 0),
+            new UTF8ValueModel(Constants.SFO_KEY_FORMAT, "obs", 4),
+            new IntegerValueModel(Constants.SFO_KEY_PARENTAL_LEVEL, 1),
+            new UTF8ValueModel(Constants.SFO_KEY_TITLE, "Title", 128),
+            new UTF8ValueModel(Constants.SFO_KEY_TITLE_ID, "BBBB00000", 12),
+            new IntegerValueModel(Constants.SFO_KEY_SYSTEM_VER, 0),
+            new UTF8ValueModel(Constants.SFO_KEY_VERSION, "01.00", 8),
         ]
     };
 

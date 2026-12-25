@@ -1,3 +1,4 @@
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.Helpers.IO;
 using PKGEditorRemastered.PKG.Enums;
 using PKGEditorRemastered.RIF.Enums;
@@ -20,9 +21,9 @@ public class LicenseDatReader(Stream stream) : ReaderBase(true, stream)
     /// Read
     /// </summary>
     /// <returns>License DAT Result</returns>
-    public LicenseDat Read()
+    public LicenseDAT Read()
     {
-        if (NextInt != 0x52494600)
+        if (NextInt != Constants.HEX_52494600)
         {
             throw new Exception("License did not have expected RIF header");
         }
@@ -50,8 +51,7 @@ public class LicenseDatReader(Stream stream) : ReaderBase(true, stream)
         byte[] secret = ReadBytes(144);
         byte[] signature = ReadBytes(256);
 
-        return new LicenseDat
-        {
+        return new LicenseDAT {
             Version = version,
             Unknown = unknown,
             PsnAccountId = psnAccountId,

@@ -1,7 +1,7 @@
 using PKGEditorRemastered.GP4;
 using PKGEditorRemastered.PFS.Models;
 using PKGEditorRemastered.SFO;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PKGEditor.Models;
 

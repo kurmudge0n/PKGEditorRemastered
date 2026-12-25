@@ -165,7 +165,7 @@ internal static partial class MergePKGPartsService
                 }
             }
 
-            HeaderModel header = new PKGReader(streams[0]).ReadHeader();
+            HeaderModel header = new PKGReader(streams[0]).ReadPackageHeader();
 
             if (header.PackageSize > long.MaxValue || (long)header.PackageSize != total)
             {

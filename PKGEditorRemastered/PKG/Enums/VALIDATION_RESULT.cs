@@ -1,7 +1,7 @@
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// Validation Result
+/// Defines the Possible Results of a PKG Validation Check
 /// </summary>
 public enum VALIDATION_RESULT
 {
@@ -9,7 +9,7 @@ public enum VALIDATION_RESULT
     /// <summary>
     /// The Hash or Signature Was Successfully Validated
     /// </summary>
-    Ok,
+    OK,
 
     /// <summary>
     /// The Hash or Signature Was Invalid

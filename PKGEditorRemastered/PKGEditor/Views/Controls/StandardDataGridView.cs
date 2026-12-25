@@ -209,14 +209,12 @@ public sealed partial class StandardDataGridView : View
             nativeColumn.Width = new Microsoft.UI.Xaml.GridLength(column.Width.Value,
                 column.Width.IsStar ? Microsoft.UI.Xaml.GridUnitType.Star : Microsoft.UI.Xaml.GridUnitType.Pixel);
 
-            nativeColumn.Binding = new Microsoft.UI.Xaml.Data.Binding
-            {
+            nativeColumn.Binding = new Microsoft.UI.Xaml.Data.Binding {
                 Path = new Microsoft.UI.Xaml.PropertyPath(column.Property),
                 Converter = new GridCellFormatConverter(column.Format)
             };
 
-            nativeColumn.OperationContentBinding = new Microsoft.UI.Xaml.Data.Binding
-            {
+            nativeColumn.OperationContentBinding = new Microsoft.UI.Xaml.Data.Binding {
                 Path = new Microsoft.UI.Xaml.PropertyPath(column.SortProperty)
             };
 
@@ -380,8 +378,7 @@ public sealed partial class StandardDataGridView : View
 
         _restoringSortSelection = true;
 
-        bool queued = grid.DispatcherQueue.TryEnqueue(() =>
-        {
+        bool queued = grid.DispatcherQueue.TryEnqueue(() => {
             try
             {
                 if (ReferenceEquals(_grid, grid) && ReferenceEquals(_items, items))

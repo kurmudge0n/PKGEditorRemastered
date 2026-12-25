@@ -28,8 +28,7 @@ internal sealed class GP4BrowserRow
         Grid content = GP4BrowserPlatformView.CreateColumns();
         Grid nameCell = new();
 
-        Name = new TextBlock
-        {
+        Name = new TextBlock {
             Text = item.Name,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center
@@ -40,8 +39,7 @@ internal sealed class GP4BrowserRow
         nameCell.Children.Add(Editor);
         content.Children.Add(nameCell);
 
-        TextBlock source = new()
-        {
+        TextBlock source = new() {
             Text = item.Source,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(8, 0, 0, 0),
@@ -51,8 +49,7 @@ internal sealed class GP4BrowserRow
         Grid.SetColumn(source, 1);
         content.Children.Add(source);
 
-        Container = new ListViewItem
-        {
+        Container = new ListViewItem {
             Content = content,
             Tag = this,
             MinHeight = 30,

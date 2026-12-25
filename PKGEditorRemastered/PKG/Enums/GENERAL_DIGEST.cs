@@ -3,11 +3,19 @@ using System;
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// General Digest
+/// Defines the General Digests That Can Be Stored in the GENERAL_DIGESTS Entry
 /// </summary>
+/// <remarks>
+/// The enum values are bit flags used to mark which digests are set.
+/// </remarks>
 [Flags]
 public enum GENERAL_DIGEST : int
 {
+
+    /// <summary>
+    /// No Digests Set
+    /// </summary>
+    None = 0,
 
     /// <summary>
     /// Digest Meta Data
@@ -45,7 +53,7 @@ public enum GENERAL_DIGEST : int
     ParamDigest = 1 << 6,
 
     /// <summary>
-    /// Playgo Digest
+    /// PlayGo Digest
     /// </summary>
     PlaygoDigest = 1 << 7,
 

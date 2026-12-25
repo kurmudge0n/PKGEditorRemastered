@@ -59,7 +59,7 @@ public enum INODE_FLAG : uint
     /// <summary>
     /// Unknown 8
     /// </summary>
-    Unknown8 = 0x200,
+    Unknown8 = Constants.HEX_200,
 
     /// <summary>
     /// Unknown 9
@@ -79,7 +79,7 @@ public enum INODE_FLAG : uint
     /// <summary>
     /// Unknown 12
     /// </summary>
-    Unknown12 = 0x2000,
+    Unknown12 = Constants.HEX_2000,
 
     /// <summary>
     /// Unknown 13

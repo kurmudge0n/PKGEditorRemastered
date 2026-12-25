@@ -6,9 +6,9 @@ using System.IO;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// The Table of Meta Entries That Points to the Rest of the Entries
+/// Represents the Metadata Entry - the Table of Meta Entries That Points to the Rest of the Entries
 /// </summary>
-public class MetasEntry : Entry
+public class MetadataEntry : Entry
 {
 
     #region Fields
@@ -16,28 +16,25 @@ public class MetasEntry : Entry
     /// <summary>
     /// Metadata Entries in the Table
     /// </summary>
-    public List<MetaEntryModel> Metas = [];
+    public List<MetaEntryModel> Metadata = [];
 
     #endregion Fields
 
     #region Properties
 
     /// <summary>
-    /// Gets the Entry Identifier
+    /// The Identifier of the Metadata Table Entry
     /// </summary>
-    /// <value>The metadata table entry identifier.</value>
     public override ENTRY_ID ID => ENTRY_ID.Metas;
 
     /// <summary>
-    /// Gets the Serialized Table Length
+    /// The Serialized Metadata Table Length in Bytes
     /// </summary>
-    /// <value>The length in bytes.</value>
-    public override uint Length => (uint)Metas.Count * 32;
+    public override uint Length => (uint)Metadata.Count * 32;
 
     /// <summary>
-    /// Name
+    /// The Name of the Metadata Table Entry
     /// </summary>
-    /// <value>Null because the entry has no name.</value>
     public override string? Name => null;
 
     #endregion Properties
@@ -45,14 +42,14 @@ public class MetasEntry : Entry
     #region Public Methods
 
     /// <summary>
-    /// Write
+    /// Writes the Metadata Entry Table To a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Destination Stream</param>
+    public override void Write(Stream stream)
     {
-        foreach (MetaEntryModel entry in Metas)
+        foreach (MetaEntryModel entry in Metadata)
         {
-            entry.Write(s);
+            entry.Write(stream);
         }
     }
 

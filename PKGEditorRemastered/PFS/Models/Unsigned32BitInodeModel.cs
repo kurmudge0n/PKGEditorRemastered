@@ -108,8 +108,7 @@ public class Unsigned32BitInodeModel : PFSInodeModel
     /// <returns>An Unsigned 32-Bit Inode</returns>
     public static Unsigned32BitInodeModel ReadFromStream(Stream stream)
     {
-        Unsigned32BitInodeModel retVal = new()
-        {
+        Unsigned32BitInodeModel retVal = new() {
             Mode = (INODE_MODE)stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             NumberOfLinks = stream.ReadUnsignedInt<ushort>(BIT_DEPTH.SIXTEEN_BIT, ENDIAN_TYPE.LITTLE),
             Flag = (INODE_FLAG)stream.ReadUnsignedInt<uint>(BIT_DEPTH.THIRTY_TWO_BIT, ENDIAN_TYPE.LITTLE),

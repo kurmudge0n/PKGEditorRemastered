@@ -128,14 +128,12 @@ public partial class MainPage
                 return;
             }
 
-            ProgressBar bar = new()
-            {
+            ProgressBar bar = new() {
                 Progress = 0,
                 WidthRequest = 360
             };
 
-            Label status = new()
-            {
+            Label status = new() {
                 Text = "Updating file metadata",
                 TextColor = Colors.Black
             };
@@ -143,8 +141,7 @@ public partial class MainPage
             overlay = CreateToolsProgress(status, bar);
 
             Progress<(int Done, string Path)> progress = new(
-                value =>
-                {
+                value => {
                     bar.Progress = (double)value.Done / paths.Length;
 
                     status.Text = $"Processed {value.Done} of {paths.Length}: {Path.GetFileName(value.Path)}";
@@ -193,8 +190,7 @@ public partial class MainPage
             throw new InvalidOperationException("The application content is not available.");
         }
 
-        VerticalStackLayout panel = new()
-        {
+        VerticalStackLayout panel = new() {
             Padding = 24,
             Spacing = 12,
             BackgroundColor = Colors.White
@@ -203,8 +199,7 @@ public partial class MainPage
         panel.Children.Add(status);
         panel.Children.Add(bar);
 
-        Grid overlay = new()
-        {
+        Grid overlay = new() {
             BackgroundColor = Color.FromRgba(0, 0, 0, 120)
         };
 
@@ -242,7 +237,7 @@ public partial class MainPage
 
                     if (extension.Equals(".pkg", StringComparison.OrdinalIgnoreCase))
                     {
-                        HeaderModel pkg = new PKGReader(stream).ReadHeader();
+                        HeaderModel pkg = new PKGReader(stream).ReadPackageHeader();
 
                         if (
                             pkg.PFS_image_offset > (ulong)stream.Length

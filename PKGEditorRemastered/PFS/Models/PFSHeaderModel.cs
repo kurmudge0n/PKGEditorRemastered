@@ -153,8 +153,7 @@ public class PFSHeaderModel
     /// Rather than just a signature, this inline inode points directly to the block(s) containing the
     /// root directory (/), acting as the entry point for traversing the entire filesystem hierarchy.
     /// </remarks>
-    public Signed64BitDiskInodeModel InodeBlockSignature = new()
-    {
+    public Signed64BitDiskInodeModel InodeBlockSignature = new() {
         Mode = 0,
         NumberOfLinks = 1,
         Flag = INODE_FLAG.Readonly,
@@ -235,8 +234,7 @@ public class PFSHeaderModel
     {
         long start = stream.Position;
 
-        PFSHeaderModel retVal = new()
-        {
+        PFSHeaderModel retVal = new() {
             Version = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
             Magic = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),
             ID = stream.ReadSignedInt<long>(BIT_DEPTH.SIXTY_FOUR_BIT, ENDIAN_TYPE.LITTLE),

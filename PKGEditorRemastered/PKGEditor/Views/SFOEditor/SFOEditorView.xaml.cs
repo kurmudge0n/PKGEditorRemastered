@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using PKGEditorRemastered.Helpers;
 using PKGEditorRemastered.PKGEditor.Models;
 using PKGEditorRemastered.SFO;
 using PKGEditorRemastered.SFO.Enums;
@@ -256,8 +257,7 @@ public partial class SFOEditorView : ContentView
     /// <exception cref="InvalidOperationException">The value uses an unsupported model type.</exception>
     private static ValueModel CloneValue(ValueModel value)
     {
-        return value switch
-        {
+        return value switch {
             IntegerValueModel integer => new IntegerValueModel(integer.Name, integer.Value),
             UTF8ValueModel utf8 => new UTF8ValueModel(utf8.Name, utf8.Value, utf8.MaxLength),
             UTF8SpecialValueModel special => new UTF8SpecialValueModel(
@@ -337,8 +337,7 @@ public partial class SFOEditorView : ContentView
 
         KeyEntry.Text = value?.Name ?? string.Empty;
 
-        TypePicker.SelectedIndex = value?.Type switch
-        {
+        TypePicker.SelectedIndex = value?.Type switch {
             SFO_ENTRY_TYPE.UTF8Special => 1,
             SFO_ENTRY_TYPE.Integer => 2,
             SFO_ENTRY_TYPE.UTF8 or null => 0,
@@ -581,7 +580,7 @@ public partial class SFOEditorView : ContentView
 
         if (
             string.IsNullOrWhiteSpace(key)
-            || key.Any(character => character < 0x20 || character > 0x7e)
+            || key.Any(character => character < Constants.HEX_20 || character > 0x7e)
         )
         {
             error = "Key must contain printable ASCII characters and cannot be blank";

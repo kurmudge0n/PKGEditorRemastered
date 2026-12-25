@@ -1,62 +1,66 @@
+using PKGEditorRemastered.Helpers;
 using System;
 
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// Content Flags
+/// Defines the Content Flags That Describe the Nature of a PKG
 /// </summary>
+/// <remarks>
+/// The enum values are bit flags that can be combined to describe package attributes.
+/// </remarks>
 [Flags]
 public enum CONTENT_FLAGS : uint
 {
 
     /// <summary>
-    /// FIRST PATCH
+    /// Marks the Package as the First Patch
     /// </summary>
     FirstPatch = 0x00100000,
 
     /// <summary>
-    /// PATCHGO
+    /// Marks the Package as a PatchGo Package
     /// </summary>
-    Patchgo = 0x00200000,
+    PatchGo = 0x00200000,
 
     /// <summary>
-    /// REMASTER
+    /// Marks the Package as a Remaster
     /// </summary>
     Remaster = 0x00400000,
 
     /// <summary>
-    /// PS CLOUD
+    /// Marks the Package as a PlayStation Cloud Package
     /// </summary>
-    PsCloud = 0x00800000,
+    PSCloud = 0x00800000,
 
     /// <summary>
-    /// GD AC
+    /// Marks the Package as a GD (Digital Game) / AC (Add-on Content) Package
     /// </summary>
     GDAC = 0x02000000,
 
     /// <summary>
-    /// NON GAME
+    /// Marks the Package as a Non-Game Package
     /// </summary>
     NonGame = 0x04000000,
 
     /// <summary>
-    /// Unk X8000000
+    /// Unknown Flag at Bit 0x08000000
     /// </summary>
-    UnkX8000000 = 0x08000000, /* has data? */
+    Unknown0x8000000 = 0x08000000, /* has data? */
 
     /// <summary>
-    /// SUBSEQUENT PATCH
+    /// Marks the Package as a Subsequent Patch
     /// </summary>
-    SubsequentPatch = 0x40000000,
+    SubsequentPatch = Constants.HEX_40000000,
 
     /// <summary>
-    /// DELTA PATCH
+    /// Marks the Package as a Delta Patch
     /// </summary>
     DeltaPatch = 0x41000000,
 
     /// <summary>
-    /// CUMULATIVE PATCH
+    /// Marks the Package as a Cumulative Patch
     /// </summary>
-    CumulativePatch = 0x60000000
+    CumulativePatch = Constants.HEX_60000000
 
 }

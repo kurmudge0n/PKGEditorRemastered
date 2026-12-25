@@ -22,7 +22,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using PKGData = PKGEditorRemastered.PKG.PKG;
+using PKGData = PKGEditorRemastered.PKG.Package;
 
 namespace PKGEditorRemastered.PKGEditor.Views.Documents;
 
@@ -221,8 +221,7 @@ public partial class DocumentView : ContentView
     {
         string path = FilePath;
 
-        return await RunOperationAsync("Reading file", async () =>
-        {
+        return await RunOperationAsync("Reading file", async () => {
             FileSummaryModel summary = await Task.Run(() => ReadFile(path));
 
             _loadedPkg = summary.PKG;
@@ -396,8 +395,7 @@ public partial class DocumentView : ContentView
         ParamSFO sfo = _loadedSfo;
         string path = _selectedFilePath;
 
-        await RunOperationAsync("Saving SFO", async () =>
-        {
+        await RunOperationAsync("Saving SFO", async () => {
             await Task.Run(() => SaveSFO(sfo, path));
 
             _sfoModified = false;
@@ -598,8 +596,7 @@ public partial class DocumentView : ContentView
 
         ValidationDetails.Text = string.Empty;
 
-        await RunOperationAsync("Checking PKG digests", async () =>
-        {
+        await RunOperationAsync("Checking PKG digests", async () => {
             await using OperationProgressDialog dialog = new(_owner.CurrentDialogPage, "Checking PKG digests");
 
             IProgress<(double Fraction, string Message)> progress =
@@ -639,8 +636,7 @@ public partial class DocumentView : ContentView
             return;
         }
 
-        await RunOperationAsync("Exporting GP4 project", async () =>
-        {
+        await RunOperationAsync("Exporting GP4 project", async () => {
             string? projectPath = await PickGP4ProjectAsync() ?? throw new OperationCanceledException();
 
             string outputDirectory = Path.GetDirectoryName(projectPath)
@@ -676,8 +672,7 @@ public partial class DocumentView : ContentView
                 )
             );
 
-            await Task.Run(() =>
-            {
+            await Task.Run(() => {
                 KeyDatabaseService database = KeyDatabaseService.Load();
 
                 if (
@@ -742,8 +737,7 @@ public partial class DocumentView : ContentView
             return;
         }
 
-        _ = await RunOperationAsync("Extracting PFS image", async () =>
-        {
+        _ = await RunOperationAsync("Extracting PFS image", async () => {
             await using OperationProgressDialog dialog = new(_owner.CurrentDialogPage, "Extracting PFS image");
             IProgress<(int Completed, int Total, string Message)> progress = new Progress<(int Completed, int Total, string Message)>(
                 update => dialog.Report(
@@ -752,8 +746,7 @@ public partial class DocumentView : ContentView
                 )
             );
 
-            await Task.Run(() =>
-            {
+            await Task.Run(() => {
                 using MemoryMappedFile pfsFile = MemoryMappedFile.CreateFromFile(_loadedPfsPath, FileMode.Open);
                 using MemoryMappedViewAccessor accessor = pfsFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
 
@@ -1055,8 +1048,7 @@ public partial class DocumentView : ContentView
 
         await RunOperationAsync(
             "Reading file system",
-            async () =>
-            {
+            async () => {
                 byte[]? ekpfs = null;
                 byte[]? data = null;
                 byte[]? tweak = null;
@@ -1172,35 +1164,34 @@ public partial class DocumentView : ContentView
                 {
                     try
                     {
-                        await Task.Run(() =>
+                        await Task.Run(() => {
+                            KeyDatabaseService database = KeyDatabaseService.Load();
+                            string contentId = pkg.Header.ContentID;
+
+                            if (method == "Passcode" && passcode is not null)
                             {
-                                KeyDatabaseService database = KeyDatabaseService.Load();
-                                string contentId = pkg.Header.ContentID;
-
-                                if (method == "Passcode" && passcode is not null)
-                                {
-                                    database.SetPasscode(contentId, passcode);
-                                }
-                                else if (method == "EKPFS" && ekpfs is not null)
-                                {
-                                    database.SetEKPFS(contentId, Convert.ToHexString(ekpfs));
-                                }
-                                else if (
-                                    method == "XTS"
-                                    && data is not null
-                                    && tweak is not null
-                                )
-                                {
-                                    database.SetXTS(
-                                        contentId,
-                                        pkg.Header.PFS_image_digest,
-                                        Convert.ToHexString(data),
-                                        Convert.ToHexString(tweak)
-                                    );
-                                }
-
-                                database.Save();
+                                database.SetPasscode(contentId, passcode);
                             }
+                            else if (method == "EKPFS" && ekpfs is not null)
+                            {
+                                database.SetEKPFS(contentId, Convert.ToHexString(ekpfs));
+                            }
+                            else if (
+                                method == "XTS"
+                                && data is not null
+                                && tweak is not null
+                            )
+                            {
+                                database.SetXTS(
+                                    contentId,
+                                    pkg.Header.PFS_image_digest,
+                                    Convert.ToHexString(data),
+                                    Convert.ToHexString(tweak)
+                                );
+                            }
+
+                            database.Save();
+                        }
                         );
                     }
                     catch (Exception ex) when (
@@ -1222,7 +1213,7 @@ public partial class DocumentView : ContentView
 
         // If the file system was already loaded, keep it loaded even if the new attempt failed.
         _pfsBrowserLoaded |= hadSnapshot;
-        
+
         _editingBrowserKeys = !opened;
 
         if (opened)
@@ -1290,8 +1281,7 @@ public partial class DocumentView : ContentView
 
         using ProgressReadStream stream = new(
             path,
-            count =>
-            {
+            count => {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 completedBytes += count;
@@ -1507,7 +1497,7 @@ public partial class DocumentView : ContentView
         {
             case ".pkg":
                 {
-                    PKGData pkg = new PKGReader(stream).ReadPKG();
+                    PKGData pkg = new PKGReader(stream).ReadPackage();
 
                     ParamSFO sfo = pkg.ParamSFO?.ParamSFO
                         ?? throw new InvalidDataException("The package is missing param.sfo.");

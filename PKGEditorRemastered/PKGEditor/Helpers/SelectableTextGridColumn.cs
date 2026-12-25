@@ -31,8 +31,7 @@ public class SelectableTextGridColumn : TableViewTextColumn
     /// <returns>Selectable Cell Text</returns>
     public override FrameworkElement GenerateElement(TableViewCell cell, object? dataItem)
     {
-        TextBox text = new()
-        {
+        TextBox text = new() {
             IsReadOnly = true,
             BorderThickness = new Thickness(0),
             Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),

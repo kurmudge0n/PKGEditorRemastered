@@ -195,7 +195,7 @@ public static class Utilities
     /// <summary>
     /// Verifies a SHA-256 Hash Signature Using RSA-2048 with the Provided Keyset
     /// </summary>
-    /// <param name="sha256Hash">SHA256 Hash</param>
+    /// <param name="sha256Hash">SHA-256 Hash</param>
     /// <param name="signature">Signature Byte Array</param>
     /// <param name="keyset">Keyset</param>
     /// <returns>A boolean value indicating whether the SHA-256 hash signature is valid.</returns>

@@ -10,59 +10,18 @@ using System.Threading;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// Entry
+/// Represents a Single Entry in a PKG Package
 /// </summary>
+/// <remarks>
+/// Provides the entry's identity, length, and serialization, including encrypted write support.
+/// </remarks>
 public abstract class Entry
 {
-
-    #region Properties
-
-    /// <summary>
-    /// ID
-    /// </summary>
-    /// <value>Entry ID</value>
-    public abstract ENTRY_ID ID { get; }
-
-    /// <summary>
-    /// Length
-    /// </summary>
-    /// <value>Entry length in bytes</value>
-    public abstract uint Length { get; }
-
-    /// <summary>
-    /// Name
-    /// </summary>
-    /// <value>Entry name, or null if the entry has no name.</value>
-    public abstract string? Name { get; }
-
-    #endregion Properties
-
-    #region Public Methods
-
-    /// <summary>
-    /// Write
-    /// </summary>
-    /// <param name="s">S</param>
-    public abstract void Write(Stream s);
-
-    /// <summary>
-    /// Writes the Entry While Checking Cancellation Before and After the Write
-    /// </summary>
-    /// <param name="s">Destination Stream</param>
-    /// <param name="cancellationToken">Cancellation Token</param>
-    public virtual void Write(Stream s, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        Write(s);
-        cancellationToken.ThrowIfCancellationRequested();
-    }
-
-    #endregion Public Methods
 
     #region Fields
 
     /// <summary>
-    /// Meta
+    /// The Entry Metadata
     /// </summary>
     private MetaEntryModel? _meta;
 
@@ -71,10 +30,27 @@ public abstract class Entry
     #region Properties
 
     /// <summary>
-    /// Meta
+    /// The Identifier of the Entry
     /// </summary>
-    /// <value>Initialized Entry Metadata</value>
-    public MetaEntryModel Metadata
+    public abstract ENTRY_ID ID { get; }
+
+    /// <summary>
+    /// The Length of the Entry in Bytes
+    /// </summary>
+    public abstract uint Length { get; }
+
+    /// <summary>
+    /// The Name of the Entry (or Null if the Entry Has No Name)
+    /// </summary>
+    public abstract string? Name { get; }
+
+    /// <summary>
+    /// The Entry Metadata
+    /// </summary>
+    /// <remarks>
+    /// Must be initialized before use.
+    /// </remarks>
+    public MetaEntryModel EntryMetadata
     {
         get => _meta ?? throw new InvalidOperationException("The package entry metadata was not initialized.");
         set => _meta = value;
@@ -85,10 +61,32 @@ public abstract class Entry
     #region Public Methods
 
     /// <summary>
+    /// Writes the Entry To a Stream
+    /// </summary>
+    /// <param name="stream">Destination Stream</param>
+    public abstract void Write(Stream stream);
+
+    /// <summary>
+    /// Writes the Entry While Checking Cancellation Before and After the Write
+    /// </summary>
+    /// <param name="stream">Destination Stream</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    public virtual void Write(Stream stream, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Write(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>
     /// Writes the Entry in an Encrypted Form to the Given Stream
     /// </summary>
+    /// <param name="stream">Destination Stream</param>
+    /// <param name="contentID">Content ID</param>
+    /// <param name="passcode">Passcode</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
     public void WriteEncrypted(
-        Stream s,
+        Stream stream,
         string contentID,
         string passcode,
         CancellationToken cancellationToken = default
@@ -98,8 +96,8 @@ public abstract class Entry
 
         byte[] ivKey = SHA256.HashData(
             [
-                .. Metadata.GetBytes(),
-                .. Utilities.ComputeKeys(contentID, passcode, Metadata.KeyIndex)
+                .. EntryMetadata.GetBytes(),
+                .. Utilities.ComputeKeys(contentID, passcode, EntryMetadata.KeyIndex)
             ]
         );
 
@@ -111,9 +109,69 @@ public abstract class Entry
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        _ = Utilities.AESEncrypt(tmp, tmp, tmp.Length, [.. ivKey.Skip(16).Take(16)], [.. ivKey.Take(16)]);
+
+        _ = Utilities.AESEncrypt(
+            tmp,
+            tmp,
+            tmp.Length,
+            [.. ivKey.Skip(16).Take(16)],
+            [.. ivKey.Take(16)]
+        );
+
         cancellationToken.ThrowIfCancellationRequested();
-        s.Write(tmp, 0, tmp.Length);
+        stream.Write(tmp, 0, tmp.Length);
+    }
+
+    /// <summary>
+    /// Decrypts the Given Bytes Using the Entry Encryption
+    /// </summary>
+    /// <param name="entryBytes">Entry Bytes</param>
+    /// <param name="contentID">Content ID</param>
+    /// <param name="passcode">Passcode</param>
+    /// <param name="meta">Entry Metadata</param>
+    /// <returns>The decrypted entry bytes</returns>
+    public static byte[] Decrypt(
+        byte[] entryBytes,
+        string contentID,
+        string passcode,
+        MetaEntryModel meta
+    )
+    {
+        return Decrypt(
+            entryBytes,
+            Utilities.ComputeKeys(contentID, passcode, meta.KeyIndex),
+            meta
+        );
+    }
+
+    /// <summary>
+    /// Decrypts the Given Entry Using the Entry Encryption
+    /// </summary>
+    /// <param name="entryBytes">Entry Bytes</param>
+    /// <param name="pkg">Package</param>
+    /// <param name="meta">Entry Metadata</param>
+    /// <returns>The decrypted entry bytes</returns>
+    /// <exception cref="Exception">Thrown if the entry can't be decrypted.</exception>"
+    public static byte[] Decrypt(
+        byte[] entryBytes,
+        Package pkg,
+        MetaEntryModel meta
+    )
+    {
+        // We only have the key for encryption key 3, so we can only decrypt entries that use that key.
+        if (meta.KeyIndex != 3)
+        {
+            throw new Exception("We only have the key for encryption key 3");
+        }
+
+        KeysEntry entryKeys = pkg.EntryKeys
+            ?? throw new InvalidDataException("The package is missing entry keys.");
+
+        return Decrypt(
+            entryBytes,
+            Utilities.RSA2048Decrypt(entryKeys.Keys[3].Key, RSAKeysetPKGDerivedKey3.Parameters),
+            meta
+        );
     }
 
     #endregion Public Methods
@@ -121,12 +179,12 @@ public abstract class Entry
     #region Private Methods
 
     /// <summary>
-    /// Decrypt
+    /// Decrypts the Entry Bytes Using the Provided Key Seed
     /// </summary>
     /// <param name="entryBytes">Entry Bytes</param>
     /// <param name="keySeed">Key Seed</param>
-    /// <param name="meta">Meta</param>
-    /// <returns>Byte[] Result</returns>
+    /// <param name="meta">Entry Metadata</param>
+    /// <returns>The decrypted entry bytes</returns>
     private static byte[] Decrypt(
         byte[] entryBytes,
         byte[] keySeed,
@@ -154,49 +212,5 @@ public abstract class Entry
     }
 
     #endregion Private Methods
-
-    #region Public Methods
-
-    /// <summary>
-    /// Decrypts the Given Bytes Using the Entry Encryption
-    /// </summary>
-    public static byte[] Decrypt(
-        byte[] entryBytes,
-        string contentID,
-        string passcode,
-        MetaEntryModel meta
-    )
-    {
-        return Decrypt(entryBytes, Utilities.ComputeKeys(contentID, passcode, meta.KeyIndex), meta);
-    }
-
-    /// <summary>
-    /// Decrypts the Given Entry Using the Entry Encryption
-    /// </summary>
-    /// <remarks>
-    /// Throws an exception if it can't be decrypted.
-    /// </remarks>
-    public static byte[] Decrypt(
-        byte[] entryBytes,
-        PKG pkg,
-        MetaEntryModel meta
-    )
-    {
-        if (meta.KeyIndex != 3)
-        {
-            throw new Exception("We only have the key for encryption key 3");
-        }
-
-        KeysEntry entryKeys = pkg.EntryKeys
-            ?? throw new InvalidDataException("The package is missing entry keys.");
-
-        return Decrypt(
-            entryBytes,
-            Utilities.RSA2048Decrypt(entryKeys.Keys[3].Key, RSAKeysetPKGDerivedKey3.Parameters),
-            meta
-        );
-    }
-
-    #endregion Public Methods
 
 }

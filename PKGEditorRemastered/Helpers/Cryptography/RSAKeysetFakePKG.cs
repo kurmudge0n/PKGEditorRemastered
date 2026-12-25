@@ -10,8 +10,7 @@ public static class RSAKeysetFakePKG
 
     #region Private Fields
 
-    private static readonly RSAParameters s_parameters = new()
-    {
+    private static readonly RSAParameters s_parameters = new() {
         D =
         [
             0x7F, 0x76, 0xCD, 0x0E, 0xE2, 0xD4, 0xDE, 0x05, 0x1C, 0xC6, 0xD9, 0xA8, 0x0E, 0x8D, 0xFA, 0x7B,

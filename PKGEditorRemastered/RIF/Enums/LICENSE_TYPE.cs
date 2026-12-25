@@ -1,3 +1,5 @@
+using PKGEditorRemastered.Helpers;
+
 namespace PKGEditorRemastered.RIF.Enums;
 
 /// <summary>
@@ -40,7 +42,7 @@ public enum LICENSE_TYPE
     /// <summary>
     /// Debug 0
     /// </summary>
-    Debug0 = 0x200,
+    Debug0 = Constants.HEX_200,
 
     /// <summary>
     /// Debug 1

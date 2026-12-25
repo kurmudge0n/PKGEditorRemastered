@@ -37,8 +37,7 @@ public partial class DocumentView
 
         LastUsedPathPreference.RememberGP4OutputPath(OutputPathEntry.Text);
 
-        await RunOperationAsync(pfs ? "Building PFS image" : "Building package", async () =>
-        {
+        await RunOperationAsync(pfs ? "Building PFS image" : "Building package", async () => {
             GP4Editor.ApplyChanges();
 
             string projectPath = Path.GetFullPath(_selectedFilePath);

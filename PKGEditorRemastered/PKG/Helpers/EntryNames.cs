@@ -4,15 +4,31 @@ using System.Collections.Generic;
 namespace PKGEditorRemastered.PKG.Helpers;
 
 /// <summary>
-/// Entry Names
+/// Provides the Mappings Between Entry IDs and Entry File Names
 /// </summary>
 public static class EntryNames
 {
 
+    #region Properties
+
+    /// <summary>
+    /// Maps Entry File Names to Entry IDs
+    /// </summary>
+    /// <value>Entry IDs indexed by name</value>
+    public static Dictionary<string, ENTRY_ID> NameToID { get; set; }
+
+    /// <summary>
+    /// Maps Entry IDs to Entry File Names
+    /// </summary>
+    /// <value>Entry names indexed by ID</value>
+    public static Dictionary<ENTRY_ID, string> IDToName { get; set; }
+
+    #endregion Properties
+
     #region Constructors
 
     /// <summary>
-    /// Entry Names
+    /// Initializes the Entry Name Mappings
     /// </summary>
     static EntryNames()
     {
@@ -59,6 +75,7 @@ public static class EntryNames
             { ENTRY_ID.Pic1DDS, ENTRY_ID.Pic1DDS.GetDescription() }
         };
 
+        // Add the dynamic entries for icons, pictures, keymaps, and trophies.
         for (int i = 0; i < 31; i++)
         {
             IDToName.Add((ENTRY_ID)((int)ENTRY_ID.Icon000PNG + i), $"icon0_{i:d2}.png");
@@ -67,11 +84,13 @@ public static class EntryNames
             IDToName.Add((ENTRY_ID)((int)ENTRY_ID.Pic100DDS + i), $"pic1_{i:d2}.dds");
             IDToName.Add((ENTRY_ID)((int)ENTRY_ID.ChangeinfoChangeinfo00XML + i), $"changeinfo/changeinfo_{i:d2}.xml");
 
+            // Add keymap entries for the first 10 keymaps (0-9).
             if (i < 10)
             {
                 IDToName.Add((ENTRY_ID)((int)ENTRY_ID.KeymapRp001PNG + i), $"keymap_rp/0{i + 1:d2}.png");
             }
 
+            // Add keymap entries for the next 10 keymaps (10-19).
             for (int j = 0; j < 10; j++)
             {
                 IDToName.Add(
@@ -81,33 +100,19 @@ public static class EntryNames
             }
         }
 
+        // Add trophy entries for the first 100 trophies (00-99).
         for (int i = 0; i < 100; i++)
         {
             IDToName.Add((ENTRY_ID)((int)ENTRY_ID.TrophyTrophy00TRP + i), $"trophy/trophy{i:d2}.trp");
         }
 
-        foreach (KeyValuePair<ENTRY_ID, string> kv in IDToName)
+        // Add trophy entries for the next 100 trophies (100-199).
+        foreach (KeyValuePair<ENTRY_ID, string> entry in IDToName)
         {
-            NameToID.Add(kv.Value, kv.Key);
+            NameToID.Add(entry.Value, entry.Key);
         }
     }
 
     #endregion Constructors
-
-    #region Properties
-
-    /// <summary>
-    /// Name to ID
-    /// </summary>
-    /// <value>Entry IDs indexed by name</value>
-    public static Dictionary<string, ENTRY_ID> NameToID { get; set; }
-
-    /// <summary>
-    /// ID to Name
-    /// </summary>
-    /// <value>Entry names indexed by ID</value>
-    public static Dictionary<ENTRY_ID, string> IDToName { get; set; }
-
-    #endregion Properties
 
 }

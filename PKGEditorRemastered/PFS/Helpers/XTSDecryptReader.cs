@@ -249,8 +249,7 @@ public partial class XTSDecryptReader(
         tweakCipher.Padding = PaddingMode.None;
         tweakCipher.BlockSize = 128;
 
-        return new XTSDecryptReaderContextModel
-        {
+        return new XTSDecryptReaderContextModel {
             Cipher = cipher,
             TweakCipher = tweakCipher,
             XOR = new byte[16],

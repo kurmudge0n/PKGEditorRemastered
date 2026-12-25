@@ -43,14 +43,12 @@ public sealed class GP4BrowserPlatformView : Grid
     #region Fields
 
     private readonly TreeView _tree = new() { SelectionMode = TreeViewSelectionMode.Single, MinWidth = 140 };
-    private readonly ListView _list = new()
-    {
+    private readonly ListView _list = new() {
         SelectionMode = ListViewSelectionMode.Extended,
         AllowDrop = true,
         HorizontalContentAlignment = HorizontalAlignment.Stretch
     };
-    private readonly TextBlock _status = new()
-    {
+    private readonly TextBlock _status = new() {
         TextWrapping = TextWrapping.Wrap,
         IsTextSelectionEnabled = true,
         Visibility = Visibility.Collapsed
@@ -486,8 +484,7 @@ public sealed class GP4BrowserPlatformView : Grid
     /// <returns>Native Node</returns>
     private TreeViewNode CreateNode(DirectoryModel directory, HashSet<DirectoryModel> expanded)
     {
-        TreeViewNode node = new()
-        {
+        TreeViewNode node = new() {
             Content = directory.TargetName,
             IsExpanded = expanded.Contains(directory)
         };

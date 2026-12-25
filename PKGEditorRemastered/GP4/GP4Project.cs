@@ -71,19 +71,16 @@ public class GP4Project
     /// </returns>
     public static GP4Project Create(VOLUME_TYPE type)
     {
-        GP4Project retVal = new()
-        {
+        GP4Project retVal = new() {
             Files = new FilesModel(),
             Format = "gp4",
             RootDirectory = [],
             Version = 1000,
 
-            Volume = new VolumeModel
-            {
+            Volume = new VolumeModel {
                 VolumeTimestamp = DateTime.UtcNow.ToString("s").Replace('T', ' '),
 
-                Package = new PackageInfoModel
-                {
+                Package = new PackageInfoModel {
                     ContentID = "XXXXXX-CUSA00000_00-ZZZZZZZZZZZZZZZZ",
                     Passcode = Constants.DEFAULT_CODE_KEY
                 }
@@ -206,8 +203,7 @@ public class GP4Project
             return existingDir;
         }
 
-        DirectoryModel retVal = new()
-        {
+        DirectoryModel retVal = new() {
             TargetName = name,
             Parent = parent,
             Children = [],
@@ -331,8 +327,7 @@ public class GP4Project
                 Volume.Package.StorageType = "digital50";
                 Volume.Package.ApplicationType = "full";
 
-                Volume.ChunkInfo = new ChunkInfoModel
-                {
+                Volume.ChunkInfo = new ChunkInfoModel {
                     Chunks = [
                         new()
                         {
@@ -342,8 +337,7 @@ public class GP4Project
                         }
                     ],
                     ChunkCount = 1,
-                    Scenarios = new ScenariosModel
-                    {
+                    Scenarios = new ScenariosModel {
                         DefaultID = 0,
                         Scenarios = [
                             new()

@@ -20,8 +20,7 @@ public sealed class FileSelectionGridColumn : SelectableTextGridColumn
     /// <returns>Cell Content</returns>
     public override FrameworkElement GenerateElement(TableViewCell cell, object? dataItem)
     {
-        Microsoft.UI.Xaml.Controls.Border target = new()
-        {
+        Microsoft.UI.Xaml.Controls.Border target = new() {
             Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Child = base.GenerateElement(cell, dataItem),
             HorizontalAlignment = HorizontalAlignment.Stretch,

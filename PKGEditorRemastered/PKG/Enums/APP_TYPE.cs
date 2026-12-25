@@ -1,28 +1,28 @@
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// App Type
+/// Defines the Application Types That a PKG Can Contain
 /// </summary>
 public enum APP_TYPE : int
 {
 
     /// <summary>
-    /// PAID STANDALONE FULL
+    /// A Paid Standalone Full Application
     /// </summary>
     PaidStandaloneFull = 1,
 
     /// <summary>
-    /// UPGRADABLE
+    /// An Upgradable Application
     /// </summary>
     Upgradable = 2,
 
     /// <summary>
-    /// DEMO
+    /// A Demo Application
     /// </summary>
     Demo = 3,
 
     /// <summary>
-    /// FREEMIUM
+    /// A Freemium Application
     /// </summary>
     Freemium = 4
 

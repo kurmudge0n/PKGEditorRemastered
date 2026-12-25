@@ -3,25 +3,23 @@ using PKGEditorRemastered.Helpers;
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// IRO Tag
+/// Defines the IRO Tags That Identify the Theme Type of a PKG
 /// </summary>
 public enum IRO_TAG : int
 {
 
     /// <summary>
-    /// None
+    /// No IRO Tag
     /// </summary>
     None = 0,
-    /* SHAREfactory theme */
 
     /// <summary>
-    /// SF THEME
+    /// A SHAREfactory Theme
     /// </summary>
     SfTheme = Constants.HEX_1,
-    /* System Software theme */
 
     /// <summary>
-    /// SS THEME
+    /// A System Software Theme
     /// </summary>
     SsTheme = Constants.HEX_2
 

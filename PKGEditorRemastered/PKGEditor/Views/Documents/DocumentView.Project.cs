@@ -79,8 +79,7 @@ public partial class DocumentView
             return;
         }
 
-        await RunOperationAsync("Saving document", async () =>
-        {
+        await RunOperationAsync("Saving document", async () => {
             string path = _selectedFilePath;
 
             if (saveAs)

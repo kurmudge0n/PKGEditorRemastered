@@ -18,8 +18,7 @@ internal static class RSAKeysetHelper
     /// <returns>An independent copy of the parameters.</returns>
     internal static RSAParameters Clone(RSAParameters parameters)
     {
-        return new()
-        {
+        return new() {
             // Note: The .ToArray() calls are used to prevent modification of the originals
             D = parameters.D?.ToArray(),
             DP = parameters.DP?.ToArray(),

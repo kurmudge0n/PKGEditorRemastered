@@ -1,18 +1,18 @@
 namespace PKGEditorRemastered.PKG.Enums;
 
 /// <summary>
-/// DRM Type
+/// Defines the DRM Types That a PKG Can Use
 /// </summary>
 public enum DRM_TYPE : int
 {
 
     /// <summary>
-    /// NONE
+    /// No DRM Protection
     /// </summary>
     None = 0x0,
 
     /// <summary>
-    /// PS4
+    /// PlayStation 4 DRM Protection
     /// </summary>
     PS4 = 0xF
 

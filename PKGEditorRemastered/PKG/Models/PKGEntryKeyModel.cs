@@ -9,12 +9,12 @@ public class PKGEntryKeyModel
     #region Properties
 
     /// <summary>
-    /// Digest
+    /// SHA-256 Digest of the Derived Key
     /// </summary>
     public byte[] Digest = new byte[32];
 
     /// <summary>
-    /// Key
+    /// The RSA-2048 Encrypted Key
     /// </summary>
     public byte[] Key = new byte[256];
 

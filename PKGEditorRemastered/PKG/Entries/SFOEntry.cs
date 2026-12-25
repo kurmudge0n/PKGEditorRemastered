@@ -5,38 +5,36 @@ using System.IO;
 namespace PKGEditorRemastered.PKG.Entries;
 
 /// <summary>
-/// param.sfo File Entry
+/// Represents a System File Object (param.sfo) Entry
 /// </summary>
-public class SFOEntry(SFO.ParamSFO paramSfo) : Entry
+/// <param name="paramSFO">Parameter SFO Data</param>
+public class SFOEntry(SFO.ParamSFO paramSFO) : Entry
 {
 
     #region Fields
 
     /// <summary>
-    /// Parameter SFO Data
+    /// System File Object (param.sfo) Parameter Data
     /// </summary>
-    public readonly SFO.ParamSFO ParamSFO = paramSfo;
+    public readonly SFO.ParamSFO ParamSFO = paramSFO;
 
     #endregion Fields
 
     #region Properties
 
     /// <summary>
-    /// Gets the Entry Identifier
+    /// The Identifier for the System File Object Entry
     /// </summary>
-    /// <value>The parameter SFO entry identifier.</value>
     public override ENTRY_ID ID => ENTRY_ID.ParamSFO;
 
     /// <summary>
-    /// Gets the Entry Name
+    /// The Name of the System File Object Entry
     /// </summary>
-    /// <value>The parameter SFO file name.</value>
     public override string Name => ENTRY_ID.ParamSFO.GetDescription();
 
     /// <summary>
-    /// Gets the Serialized Entry Length
+    /// The Length of the System File Object Entry in Bytes
     /// </summary>
-    /// <value>The length in bytes.</value>
     public override uint Length => (uint)ParamSFO.FileSize;
 
     #endregion Properties
@@ -44,14 +42,14 @@ public class SFOEntry(SFO.ParamSFO paramSfo) : Entry
     #region Public Methods
 
     /// <summary>
-    /// Write
+    /// Writes the Serialized System File Object (param.sfo) To a Stream
     /// </summary>
-    /// <param name="s">S</param>
-    public override void Write(Stream s)
+    /// <param name="stream">Destination Stream</param>
+    public override void Write(Stream stream)
     {
         byte[] sfoBytes = ParamSFO.Serialize();
 
-        s.Write(sfoBytes, 0, sfoBytes.Length);
+        stream.Write(sfoBytes, 0, sfoBytes.Length);
     }
 
     #endregion Public Methods
